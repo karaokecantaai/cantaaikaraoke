@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel do organizador | CantaAí</title>
+<style>
+:root{--panel:rgba(22,0,7,.84);--line:rgba(255,255,255,.22);--text:#fff6f3;--muted:#f3d3d8;--accent:#ffd84d;--ink:#1c0007;
+--rainbow:linear-gradient(90deg,#ffb300,#39ff14,#00e5ff,#4d6bff,#c13bff,#ff3bd0);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;position:relative;isolation:isolate;background:#6d0a1b;color:var(--text);font:400 1.05rem/1.5 system-ui,sans-serif;padding:20px;max-width:720px;margin-inline:auto}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(120% 90% at 50% 0%,transparent 35%,rgba(0,0,0,.6) 100%),repeating-linear-gradient(90deg,rgba(0,0,0,.42) 0,rgba(0,0,0,.05) 18px,rgba(255,255,255,.11) 44px,rgba(0,0,0,.05) 70px,rgba(0,0,0,.42) 96px),linear-gradient(180deg,#6d0a1b 0,#a30f2c 35%,#8c0d26 100%)}
+.lights{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.lights i{position:absolute;top:-2%;width:30vw;min-width:150px;height:92vh;transform-origin:50% 0;clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);background:linear-gradient(180deg,var(--c),transparent 88%);opacity:.38;mix-blend-mode:screen;filter:blur(5px);animation:sway var(--d) ease-in-out infinite alternate}
+.lights i:nth-child(1){left:-4%;--c:#ffb300;--d:7s}.lights i:nth-child(2){left:28%;--c:#39ff14;--d:9s;animation-delay:-3s}
+.lights i:nth-child(3){left:58%;--c:#00e5ff;--d:8s;animation-delay:-5s}.lights i:nth-child(4){left:84%;--c:#c13bff;--d:10s;animation-delay:-2s}
+@keyframes sway{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+h1{font-size:1.8rem;margin:0 0 4px}
+.muted{color:var(--muted)}
+input{width:100%;background:rgba(0,0,0,.55);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;margin:4px 0 12px}
+label{font-size:.9rem;color:var(--muted)}
+button{font:600 1rem system-ui,sans-serif;border-radius:999px;padding:10px 18px;border:2px solid transparent;background:linear-gradient(#1c0007,#1c0007) padding-box,var(--rainbow) border-box;color:#fff;cursor:pointer;box-shadow:0 0 14px rgba(193,59,255,.35)}
+button.o{background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.4);box-shadow:none}
+button.r{background:rgba(0,0,0,.3);color:#ffb3a7;border:2px solid #ffb3a7;box-shadow:none}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+ul{list-style:none;margin:16px 0;padding:0}
+li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+li.now{border-color:var(--accent)}
+li .t{font-weight:600;font-size:1.1rem;overflow-wrap:anywhere}
+li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.judge{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.judge .lb{font-size:.9rem;color:var(--muted);margin:8px 0 4px}
+.nums{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.nums button{padding:8px 0;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.4);box-shadow:none;font-size:.95rem}
+.nums button[aria-pressed="true"]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+[hidden]{display:none!important}
+#msg{color:var(--accent);min-height:1.4em}
+.rk{padding-left:1.6em;margin:0 0 12px}
+.rk li{background:none;border:0;padding:3px 0;margin:0;border-radius:0}
+</style>
+</head>
+<body>
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<h1>Painel do organizador</h1>
+<p class="muted">CantaAí · controle da fila ao vivo</p>
+<p id="msg" role="status"></p>
+
+<form id="login" hidden>
+  <label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
+  <label for="pw">Senha</label><input id="pw" type="password" autocomplete="current-password" required>
+  <button type="submit">Entrar</button>
+</form>
+
+<section id="painel" hidden>
+  <div class="bar"><strong id="cont"></strong><span><a href="tv.html" style="color:var(--accent)">Abrir telão</a> · <button class="o" id="sair" type="button">Sair</button></span></div>
+  <ul id="lista" aria-label="Fila"></ul>
+  <h2 style="font-size:1.2rem;margin:20px 0 6px">Ranking da noite</h2>
+  <ol id="rk" class="rk" aria-label="Ranking"></ol>
+  <button class="r" id="zerar" type="button">Zerar ranking (novo evento)</button>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function(){
+  // ====== CONFIGURAÇÃO ======
+  var SUPABASE_URL = "https://kslruxyvunrqemydcypm.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_a_NNO4c1SjRIlt5arTEKQA_JCsMVtld";
+  // ==========================
+  var $=function(id){return document.getElementById(id)};
+  var msg=$("msg"),login=$("login"),painel=$("painel"),lista=$("lista"),cont=$("cont");
+  var sb=null,started=false,pubTimer=null;
+  try{ if(SUPABASE_URL&&SUPABASE_KEY) sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){}
+  if(!sb){msg.textContent="Preencha SUPABASE_URL e SUPABASE_KEY no início do código deste arquivo.";return}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function fmt(n){return Number(n).toFixed(1).replace(".",",")}
+  function nums(campo,val){
+    var h='<div class="nums">';
+    for(var n=0;n<=10;n++)h+='<button type="button" data-campo="'+campo+'" data-n="'+n+'" aria-pressed="'+(val!=null&&Number(val)===n)+'">'+n+'</button>';
+    return h+'</div>';
+  }
+  async function load(){
+    var r=await sb.from("fila").select("*").order("ordem");
+    if(r.error){msg.textContent="Erro ao carregar a fila.";return}
+    var rows=r.data,wait=rows.filter(function(i){return i.status==="aguardando"}).length;
+    cont.textContent=wait+(wait===1?" na espera":" na espera");
+    lista.innerHTML=rows.length?rows.map(function(i,k){
+      var now=i.status==="cantando";
+      var h='<li class="'+(now?"now":"")+'"><div class="t">'+(now?"No palco: ":k+". ")+esc(i.musica)+'</div><div class="muted">'+esc(i.nome)+'</div><div class="btns">'+
+        (now?'<button data-a="fim" data-id="'+i.id+'">Concluir</button>':'<button data-a="chamar" data-id="'+i.id+'">Chamar ao palco</button>')+
+        '<button class="r" data-a="del" data-id="'+i.id+'">Remover</button></div>';
+      if(now){
+        h+='<div class="judge"><div class="lb">Tempo (0 a 10)</div>'+nums("nota_tempo",i.nota_tempo)+'<div class="lb">Afinação (0 a 10)</div>'+nums("nota_afinacao",i.nota_afinacao)+'<div class="lb" id="pub" data-id="'+i.id+'">Público ao vivo: carregando…</div></div>';
+      }
+      return h+'</li>';
+    }).join(""):'<li class="muted">Nenhum pedido por enquanto.</li>';
+    pubUpdate();loadRank();
+  }
+  async function loadRank(){
+    var r=await sb.from("ranking").select("*").order("posicao").limit(10);
+    if(r.error)return;
+    $("rk").innerHTML=r.data.length?r.data.map(function(x){return "<li>"+esc(x.nome)+" — média "+fmt(x.media)+" ("+x.apresentacoes+(x.apresentacoes===1?" música":" músicas")+")</li>"}).join(""):"<li class=\"muted\">Ainda sem notas.</li>";
+  }
+  async function pubUpdate(){
+    var el=$("pub");if(!el)return;
+    var v=await sb.rpc("votos_resumo",{p_pedido:Number(el.getAttribute("data-id"))});
+    var r=v.data&&v.data[0];
+    el.textContent=(r&&r.total>0)?("Público ao vivo: média "+fmt(r.media)+" ("+r.total+(r.total===1?" voto)":" votos)")):"Público ao vivo: sem votos ainda";
+  }
+  async function show(){
+    var s=await sb.auth.getSession();
+    if(!(s.data&&s.data.session)){login.hidden=false;painel.hidden=true;return}
+    var o=await sb.rpc("e_organizador");
+    if(o.data!==true){
+      login.hidden=true;painel.hidden=false;lista.innerHTML="";
+      msg.textContent="Esta conta não é de organizador. Saia e entre com o login do organizador.";return;
+    }
+    login.hidden=true;painel.hidden=false;
+    if(started)return;started=true;
+    load();
+    sb.channel("admin").on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},load).subscribe();
+    setInterval(load,15000);setInterval(pubUpdate,4000);
+  }
+  login.addEventListener("submit",async function(e){
+    e.preventDefault();
+    var r=await sb.auth.signInWithPassword({email:$("em").value,password:$("pw").value});
+    if(r.error){msg.textContent="E-mail ou senha incorretos.";return}
+    msg.textContent="";location.reload();
+  });
+  $("sair").addEventListener("click",async function(){await sb.auth.signOut();location.reload()});
+  lista.addEventListener("click",async function(e){
+    var j=e.target.closest("button[data-campo]");
+    if(j){
+      var li=j.closest("li"),b=li.querySelector("button[data-id]"),id=Number(b.getAttribute("data-id")),u={};
+      u[j.getAttribute("data-campo")]=Number(j.getAttribute("data-n"));
+      var rr=await sb.from("pedidos").update(u).eq("id",id);
+      if(rr.error)msg.textContent="Não foi possível salvar a nota.";
+      load();return;
+    }
+    var b2=e.target.closest("button[data-a]");if(!b2)return;
+    var id2=Number(b2.getAttribute("data-id")),a=b2.getAttribute("data-a"),r;
+    b2.disabled=true;
+    var agora=new Date().toISOString();
+    if(a==="chamar"){
+      await sb.from("pedidos").update({status:"concluido",concluido_em:agora}).eq("status","cantando");
+      r=await sb.from("pedidos").update({status:"cantando"}).eq("id",id2);
+    }else if(a==="fim"){r=await sb.from("pedidos").update({status:"concluido",concluido_em:agora}).eq("id",id2)}
+    else{r=await sb.from("pedidos").delete().eq("id",id2)}
+    if(r&&r.error)msg.textContent="Não foi possível concluir a ação.";
+    load();
+  });
+  $("zerar").addEventListener("click",async function(){
+    if(!confirm("Zerar o ranking? As notas já dadas continuam salvas, mas o ranking recomeça do zero."))return;
+    var r=await sb.from("evento").update({ranking_desde:new Date().toISOString()}).eq("id",1);
+    msg.textContent=r.error?"Não foi possível zerar o ranking.":"Ranking zerado.";
+    loadRank();
+  });
+  show();
+})();
+</script>
+</body>
+</html>

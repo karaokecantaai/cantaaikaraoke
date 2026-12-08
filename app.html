@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CantaAí | App do cantor</title>
+<meta name="description" content="Entre, busque qualquer música no YouTube, escolha quantas quiser e acompanhe a fila do karaokê.">
+<meta name="theme-color" content="#4a0613">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CantaAí">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--panel:rgba(22,0,7,.84);--line:rgba(255,255,255,.22);--text:#fff6f3;--muted:#f3d3d8;--accent:#ffd84d;--ink:#1c0007;
+--rainbow:linear-gradient(90deg,#ffb300,#39ff14,#00e5ff,#4d6bff,#c13bff,#ff3bd0);color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{position:relative;isolation:isolate;overflow-x:hidden;min-height:100vh;background:#6d0a1b;color:var(--text);font:400 1rem/1.5 Figtree,system-ui,sans-serif;
+padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(120% 90% at 50% 0%,transparent 35%,rgba(0,0,0,.6) 100%),repeating-linear-gradient(90deg,rgba(0,0,0,.42) 0,rgba(0,0,0,.05) 18px,rgba(255,255,255,.11) 44px,rgba(0,0,0,.05) 70px,rgba(0,0,0,.42) 96px),linear-gradient(180deg,#6d0a1b 0,#a30f2c 35%,#8c0d26 100%)}
+.lights{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.lights i{position:absolute;top:-2%;width:40vw;min-width:150px;height:92vh;transform-origin:50% 0;clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);background:linear-gradient(180deg,var(--c),transparent 88%);opacity:.38;mix-blend-mode:screen;filter:blur(5px);animation:sway var(--d) ease-in-out infinite alternate}
+.lights i:nth-child(1){left:-12%;--c:#ffb300;--d:7s}.lights i:nth-child(2){left:20%;--c:#39ff14;--d:9s;animation-delay:-3s}
+.lights i:nth-child(3){left:45%;--c:#00e5ff;--d:8s;animation-delay:-5s}.lights i:nth-child(4){left:70%;--c:#c13bff;--d:10s;animation-delay:-2s}
+@keyframes sway{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@media(prefers-reduced-motion:reduce){.lights i{animation:none}}
+h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;line-height:1.1;margin:0 0 .5em;letter-spacing:-.01em}
+h2{font-size:1.25rem}
+.app{max-width:560px;margin:0 auto;padding:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.brand{font:800 1.6rem "Bricolage Grotesque",sans-serif}
+.neon{background:linear-gradient(90deg,#ffd200,#7dff3a,#00f0ff,#7aa2ff,#d98cff,#ff7ad9,#ffd200);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:shift 6s linear infinite;filter:drop-shadow(0 2px 0 rgba(0,0,0,.55))}
+@keyframes shift{to{background-position:200% 0}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.card.glow{border:2px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--rainbow) border-box;box-shadow:0 0 24px rgba(0,229,255,.22),0 0 50px rgba(193,59,255,.18)}
+label{display:block;font-size:.9rem;color:var(--muted);margin:10px 0 4px}
+input{width:100%;background:rgba(0,0,0,.55);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
+button{font:600 1rem Figtree,system-ui,sans-serif;cursor:pointer}
+.btn{display:inline-block;background:linear-gradient(#1c0007,#1c0007) padding-box,var(--rainbow) border-box;border:2px solid transparent;color:#fff;border-radius:999px;padding:11px 22px;font-weight:800;font-size:1rem;box-shadow:0 0 16px rgba(193,59,255,.4)}
+.btn.full{width:100%;margin-top:14px}
+.sm{background:none;border:2px solid var(--accent);color:var(--accent);border-radius:999px;padding:6px 14px;font-size:.92rem}
+.sm:hover:not(:disabled){background:var(--accent);color:var(--ink)}
+.sm:disabled{opacity:.45;cursor:default}
+.sm.r{border-color:#ffb3a7;color:#ffb3a7}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;padding:4px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:8px;margin-bottom:6px}
+.tabs button{flex:1;background:rgba(0,0,0,.35);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:9px}
+.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.err{color:#ffb3a7;min-height:1.3em;margin:8px 0 0}
+.msg{color:var(--accent);min-height:1.3em;margin:8px 0 0}
+.muted{color:var(--muted)}
+.now-name{font:800 1.8rem "Bricolage Grotesque",sans-serif;color:var(--accent);line-height:1.1;overflow-wrap:anywhere}
+.votes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.votes button{background:rgba(0,0,0,.4);border:1px solid var(--line);color:#fff;border-radius:10px;padding:10px 0}
+.votes button[aria-pressed="true"]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li>span{min-width:0;overflow-wrap:anywhere}
+.list small{display:block;color:var(--muted)}
+.pos{font:800 1.3rem "Bricolage Grotesque",sans-serif;min-width:1.7em;color:var(--muted)}
+.list li.me{background:rgba(255,216,77,.12);border-radius:8px;padding-left:8px;padding-right:8px}
+.list li.me .pos{color:var(--accent)}
+.tag{font-size:.72rem;background:var(--accent);color:var(--ink);border-radius:6px;padding:1px 7px;font-weight:600;margin-left:6px}
+.lead{display:flex;gap:10px;align-items:center}
+.lead>span:last-child{flex:1;min-width:0}
+</style>
+</head>
+<body>
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<main class="app">
+  <header class="top">
+    <div class="brand">Canta<span class="neon">Aí</span></div>
+    <div id="userBox" hidden><span id="who" class="muted"></span> <button class="link" id="sair" type="button">Sair</button></div>
+  </header>
+
+  <button class="btn" id="install" type="button" hidden style="margin-bottom:14px;width:100%">Instalar o app no celular</button>
+  <p class="muted" id="iosHint" hidden style="margin-top:0">No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p>
+
+  <section class="card glow" id="authBox" aria-labelledby="hAuth">
+    <h2 id="hAuth">Entre para escolher suas músicas</h2>
+    <div class="tabs" role="group" aria-label="Entrar ou criar conta">
+      <button type="button" id="tLogin" aria-pressed="true">Entrar</button>
+      <button type="button" id="tSign" aria-pressed="false">Criar conta</button>
+    </div>
+    <form id="form" novalidate>
+      <div id="nmWrap" hidden><label for="nm">Seu nome (aparece no telão)</label><input id="nm" maxlength="20" autocomplete="nickname"></div>
+      <label for="em">E-mail</label><input id="em" type="email" autocomplete="email" inputmode="email">
+      <label for="pw">Senha (mínimo 6 caracteres)</label><input id="pw" type="password" autocomplete="current-password">
+      <button class="link" id="forgot" type="button">Esqueci minha senha</button>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn full" id="go" type="submit">Entrar</button>
+    </form>
+  </section>
+
+  <section class="card glow" id="recBox" hidden aria-labelledby="hRec">
+    <h2 id="hRec">Recuperar senha</h2>
+    <p class="muted" style="margin-top:0">Digite o e-mail da sua conta. Enviaremos um link para criar uma nova senha.</p>
+    <form id="recForm" novalidate>
+      <label for="rem">E-mail</label><input id="rem" type="email" autocomplete="email" inputmode="email">
+      <p class="msg" id="rmsg" role="status"></p>
+      <button class="btn full" id="rgo" type="submit">Enviar link</button>
+    </form>
+    <button class="link" id="recBack" type="button">Voltar para o login</button>
+  </section>
+
+  <section class="card glow" id="newBox" hidden aria-labelledby="hNew">
+    <h2 id="hNew">Crie uma nova senha</h2>
+    <form id="newForm" novalidate>
+      <label for="np1">Nova senha (mínimo 6 caracteres)</label><input id="np1" type="password" autocomplete="new-password">
+      <label for="np2">Repita a nova senha</label><input id="np2" type="password" autocomplete="new-password">
+      <p class="err" id="nerr" role="alert"></p>
+      <button class="btn full" type="submit">Salvar nova senha</button>
+    </form>
+    <button class="link" id="newCancel" type="button">Cancelar</button>
+  </section>
+
+  <div id="appBox" hidden>
+    <section class="card glow" aria-labelledby="hNow">
+      <h2 id="hNow">Cantando agora</h2>
+      <div id="now"><p class="muted">Ninguém no palco no momento.</p></div>
+    </section>
+
+    <section class="card" aria-labelledby="hSearch">
+      <h2 id="hSearch">Escolha sua música</h2>
+      <div class="row">
+        <input id="busca" type="search" placeholder="Música ou artista (YouTube)" autocomplete="off" enterkeyhint="search" aria-label="Buscar música ou artista">
+        <button class="btn" id="buscar" type="button">Buscar</button>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+      <ul class="list" id="results" aria-label="Resultados da busca"></ul>
+      <button class="link" id="fechar" type="button" hidden>Fechar resultados</button>
+    </section>
+
+    <section class="card" aria-labelledby="hQ">
+      <h2 id="hQ">Fila de espera</h2>
+      <ol class="list" id="queue" aria-label="Fila de espera"></ol>
+      <p class="muted" id="more"></p>
+      <p class="muted" id="last"></p>
+    </section>
+
+    <section class="card" aria-labelledby="hRank">
+      <h2 id="hRank">Ranking da noite</h2>
+      <ol class="list" id="rank" aria-label="Ranking dos cantores"></ol>
+      <p class="muted" id="myrank"></p>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function(){
+  // ====== CONFIGURAÇÃO ======
+  var SUPABASE_URL = "https://kslruxyvunrqemydcypm.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_a_NNO4c1SjRIlt5arTEKQA_JCsMVtld";
+  var YOUTUBE_API_KEY = "AIzaSyAoCmj8gzuMRrKnd6CEPNOeK7aSL4M-ecc";
+  // ==========================
+  var $=function(id){return document.getElementById(id)};
+  var hashAtStart=location.hash||"";
+  var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  var me=null,rows=[],mode="login",yt={q:"",items:[]},ID=/^[A-Za-z0-9_-]{11}$/,busy=false,lastUid=undefined,myVote={};
+  var dev="";try{dev=localStorage.getItem("cantaai_dev")||""}catch(e){}
+  if(!dev){dev=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():("d"+Date.now()+Math.random().toString(36).slice(2));try{localStorage.setItem("cantaai_dev",dev)}catch(e){}}
+  try{myVote=JSON.parse(localStorage.getItem("cantaai_votos")||"{}")}catch(e){}
+  function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function trunc(s){s=String(s||"");return s.length>100?s.slice(0,99)+"…":s}
+  function dec(s){var t=document.createElement("textarea");t.innerHTML=s;return t.value}
+  function clean(t){return String(t||"").replace(/#\S+/g,"").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,"").replace(/\s+/g," ").trim()}
+  function nomeDe(u){return (u.user_metadata&&u.user_metadata.nome)||(u.email||"").split("@")[0]||"Cantor"}
+  function fmt(n){return Number(n).toFixed(1).replace(".",",")}
+
+  /* ---------- login ---------- */
+  function setMode(m){
+    mode=m;$("tLogin").setAttribute("aria-pressed",m==="login");$("tSign").setAttribute("aria-pressed",m==="signup");
+    $("nmWrap").hidden=m!=="signup";$("forgot").hidden=m!=="login";$("go").textContent=m==="signup"?"Criar conta":"Entrar";
+    $("pw").autocomplete=m==="signup"?"new-password":"current-password";$("err").textContent="";
+  }
+  $("tLogin").addEventListener("click",function(){setMode("login")});
+  $("tSign").addEventListener("click",function(){setMode("signup")});
+  function traduz(m){
+    m=m||"";
+    if(/Invalid login/i.test(m))return"E-mail ou senha incorretos.";
+    if(/already registered|already been registered/i.test(m))return"Este e-mail já tem conta. Toque em Entrar.";
+    if(/at least 6|Password should/i.test(m))return"A senha precisa ter pelo menos 6 caracteres.";
+    if(/valid email|invalid format|Unable to validate email/i.test(m))return"Digite um e-mail válido.";
+    if(/rate limit|too many/i.test(m))return"Muitas tentativas. Aguarde um pouco e tente de novo.";
+    if(/Signups not allowed/i.test(m))return"Os cadastros estão fechados. Fale com o organizador.";
+    return"Não foi possível entrar agora. Tente de novo.";
+  }
+  $("form").addEventListener("submit",async function(e){
+    e.preventDefault();$("err").textContent="";
+    var em=$("em").value.trim(),pw=$("pw").value,nm=$("nm").value.trim(),r;
+    if(!em||!pw){$("err").textContent="Preencha e-mail e senha.";return}
+    $("go").disabled=true;
+    if(mode==="signup"){
+      if(nm.length<2){$("err").textContent="Digite seu nome (mínimo 2 letras).";$("go").disabled=false;return}
+      r=await sb.auth.signUp({email:em,password:pw,options:{data:{nome:nm.slice(0,20)}}});
+      if(!r.error&&!(r.data&&r.data.session)){$("err").textContent="Conta criada. Confirme o e-mail que enviamos e depois toque em Entrar.";$("go").disabled=false;return}
+    }else{r=await sb.auth.signInWithPassword({email:em,password:pw})}
+    $("go").disabled=false;
+    if(r.error)$("err").textContent=traduz(r.error.message);
+  });
+  $("sair").addEventListener("click",function(){sb.auth.signOut()});
+  var recovering=/type=recovery/.test(hashAtStart),viewRec=false;
+  function view(v){$("authBox").hidden=v!=="auth";$("recBox").hidden=v!=="rec";$("newBox").hidden=v!=="new";$("appBox").hidden=v!=="app";$("userBox").hidden=v!=="app"}
+  function render(){if(recovering){view("new");return}if(me){view("app");return}view(viewRec?"rec":"auth")}
+  function setUser(u){
+    var id=u?u.id:null,changed=id!==lastUid;lastUid=id;me=u||null;
+    if(me)viewRec=false;
+    render();
+    if(me&&!recovering&&changed){$("who").textContent=nomeDe(me);load()}
+  }
+  if(/error_code=|error=access_denied/.test(hashAtStart)){
+    $("err").textContent="O link expirou ou já foi usado. Toque em “Esqueci minha senha” para pedir outro.";
+    try{history.replaceState(null,"",location.pathname)}catch(e){}
+  }
+  sb.auth.getSession().then(function(s){setUser(s.data&&s.data.session?s.data.session.user:null)});
+  sb.auth.onAuthStateChange(function(ev,sess){
+    if(ev==="PASSWORD_RECOVERY")recovering=true;
+    setUser(sess?sess.user:null);
+  });
+
+  /* ---------- recuperar senha ---------- */
+  $("forgot").addEventListener("click",function(){$("rem").value=$("em").value.trim();$("rmsg").textContent="";viewRec=true;render()});
+  $("recBack").addEventListener("click",function(){viewRec=false;render()});
+  $("recForm").addEventListener("submit",async function(e){
+    e.preventDefault();var em=$("rem").value.trim();
+    if(!/^\S+@\S+\.\S+$/.test(em)){$("rmsg").textContent="Digite um e-mail válido.";return}
+    $("rgo").disabled=true;$("rmsg").textContent="Enviando…";
+    var r=await sb.auth.resetPasswordForEmail(em,{redirectTo:new URL("app.html",location.href).href});
+    $("rgo").disabled=false;
+    if(r.error){
+      var m=r.error.message||"";
+      $("rmsg").textContent=/rate limit|too many|seconds/i.test(m)?"Aguarde um minuto e tente de novo.":"Não foi possível enviar agora. Peça ajuda ao organizador.";
+    }else{$("rmsg").textContent="Se esse e-mail tiver conta, enviamos um link para criar uma nova senha. Veja também a caixa de spam."}
+  });
+  $("newForm").addEventListener("submit",async function(e){
+    e.preventDefault();$("nerr").textContent="";
+    var a=$("np1").value,b=$("np2").value;
+    if(a.length<6){$("nerr").textContent="A senha precisa ter pelo menos 6 caracteres.";return}
+    if(a!==b){$("nerr").textContent="As senhas não são iguais.";return}
+    var r=await sb.auth.updateUser({password:a});
+    if(r.error){$("nerr").textContent=/same|different/i.test(r.error.message||"")?"Escolha uma senha diferente da anterior.":"Não foi possível salvar. Peça um novo link.";return}
+    recovering=false;try{history.replaceState(null,"",location.pathname)}catch(e2){}
+    $("np1").value="";$("np2").value="";
+    var ss=await sb.auth.getSession();setUser(ss.data&&ss.data.session?ss.data.session.user:null);
+    if(me){$("who").textContent=nomeDe(me);load()}
+    $("msg").textContent="Senha alterada com sucesso!";
+  });
+  $("newCancel").addEventListener("click",async function(){recovering=false;await sb.auth.signOut();viewRec=false;render()});
+
+  /* ---------- fila ---------- */
+  async function load(){
+    if(!me)return;
+    var r=await sb.from("fila").select("*").order("ordem");
+    if(r.error)return;
+    rows=r.data;renderNow();renderQueue();renderResults();loadLast();loadRank();
+  }
+  function renderNow(){
+    var cur=rows.find(function(i){return i.status==="cantando"}),h;
+    if(!cur){$("now").innerHTML='<p class="muted">Ninguém no palco no momento.</p>';return}
+    h='<div class="now-name">'+esc(cur.nome)+'</div><div>'+esc(cur.musica)+'</div>';
+    if(me&&cur.user_id===me.id){h+='<p class="msg">É a sua vez. Bom show!</p>'}
+    else{
+      var v=myVote[cur.id];
+      h+='<p class="muted" style="margin:12px 0 0">Dê a sua nota para a apresentação:</p><div class="votes">';
+      for(var n=1;n<=10;n++)h+='<button type="button" data-vote="'+n+'" data-p="'+cur.id+'" aria-pressed="'+(v===n)+'">'+n+'</button>';
+      h+='</div>';
+    }
+    $("now").innerHTML=h;
+  }
+  $("now").addEventListener("click",async function(e){
+    var b=e.target.closest("button[data-vote]");if(!b)return;
+    var p=Number(b.getAttribute("data-p")),n=Number(b.getAttribute("data-vote"));
+    var r=await sb.rpc("votar",{p_pedido:p,p_device:dev,p_nota:n});
+    if(r.error)return;
+    myVote[p]=n;try{localStorage.setItem("cantaai_votos",JSON.stringify(myVote))}catch(e2){}
+    renderNow();
+  });
+  function renderQueue(){
+    var wait=rows.filter(function(i){return i.status==="aguardando"});
+    var top=wait.slice(0,10);
+    $("queue").innerHTML=top.length?top.map(function(i,k){
+      var mine=me&&i.user_id===me.id;
+      return '<li class="'+(mine?"me":"")+'"><span class="lead"><span class="pos">'+(k+1)+'</span><span>'+esc(i.musica)+(mine?'<span class="tag">Você</span>':'')+'<small>'+esc(i.nome)+'</small></span></span>'+(mine?'<button class="sm r" type="button" data-del="'+i.id+'">Remover</button>':'')+'</li>';
+    }).join(""):'<li class="muted">A fila está vazia. Escolha uma música!</li>';
+    var mineAll=wait.map(function(i,k){return {i:i,k:k}}).filter(function(x){return me&&x.i.user_id===me.id});
+    var extra=wait.length>10?("+"+(wait.length-10)+" na fila. "):"";
+    var mp=mineAll.filter(function(x){return x.k>=10});
+    $("more").textContent=extra+(mp.length?"Suas músicas estão nas posições "+mp.map(function(x){return x.k+1}).join(", ")+".":"");
+  }
+  $("queue").addEventListener("click",async function(e){
+    var b=e.target.closest("button[data-del]");if(!b)return;
+    b.disabled=true;await sb.from("pedidos").delete().eq("id",Number(b.getAttribute("data-del")));load();
+  });
+  async function loadRank(){
+    var r=await sb.from("ranking").select("*").order("posicao").limit(100);
+    if(r.error)return;
+    var all=r.data,top=all.slice(0,10);
+    $("rank").innerHTML=top.length?top.map(function(x){
+      var mine=me&&x.user_id===me.id;
+      return '<li class="'+(mine?"me":"")+'"><span class="lead"><span class="pos">'+x.posicao+'</span><span>'+esc(x.nome)+(mine?'<span class="tag">Você</span>':'')+'<small>'+x.apresentacoes+(x.apresentacoes===1?" música":" músicas")+'</small></span></span><strong style="color:var(--accent);font-size:1.2rem">'+fmt(x.media)+'</strong></li>';
+    }).join(""):'<li class="muted">Ainda não há notas. Cante e apareça no ranking!</li>';
+    var mi=me&&all.find(function(x){return x.user_id===me.id});
+    $("myrank").textContent=(mi&&mi.posicao>10)?("Você está em "+mi.posicao+"º lugar, com média "+fmt(mi.media)+"."):"";
+  }
+  async function loadLast(){
+    var r=await sb.from("pedidos").select("musica,nota_final").eq("user_id",me.id).eq("status","concluido").not("nota_final","is",null).order("concluido_em",{ascending:false}).limit(1);
+    $("last").textContent=(r.data&&r.data[0])?("Sua última nota: "+fmt(r.data[0].nota_final)+" ("+r.data[0].musica+")"):"";
+  }
+
+  /* ---------- busca no YouTube ---------- */
+  async function ytSearch(raw){
+    var ck=norm(raw).replace(/\s+/g," ").trim().slice(0,80);
+    var c=await sb.from("buscas").select("resultados").eq("consulta",ck).maybeSingle();
+    if(c.data&&c.data.resultados&&c.data.resultados.length)return c.data.resultados;
+    var qq=/karaok/i.test(raw)?raw:"karaokê "+raw;
+    var res=await fetch("https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&videoSyndicated=true&maxResults=10&q="+encodeURIComponent(qq)+"&key="+encodeURIComponent(YOUTUBE_API_KEY));
+    var j=await res.json();
+    if(j.error)throw j.error;
+    var out=(j.items||[]).map(function(i){return {id:i.id&&i.id.videoId,t:dec(i.snippet.title),c:dec(i.snippet.channelTitle)}}).filter(function(x){return x.id&&ID.test(x.id)});
+    if(out.length)sb.from("buscas").insert({consulta:ck,resultados:out}).then(function(){});
+    return out;
+  }
+  async function doSearch(){
+    var raw=$("busca").value.trim();
+    if(raw.length<2||busy)return;
+    busy=true;$("msg").textContent="Buscando no YouTube…";
+    try{
+      var items=await ytSearch(raw);
+      yt={q:raw,items:items};$("msg").textContent=items.length?"":"Nenhum vídeo encontrado. Tente outro nome.";
+    }catch(e){
+      yt={q:"",items:[]};var rs=e&&e.errors&&e.errors[0]&&e.errors[0].reason;
+      $("msg").textContent=rs==="quotaExceeded"?"O limite de buscas de hoje acabou. Tente de novo amanhã.":"Não foi possível buscar agora. Tente de novo.";
+    }
+    busy=false;renderResults();
+  }
+  function renderResults(){
+    $("fechar").hidden=!yt.items.length;
+    $("results").innerHTML=yt.items.map(function(i){
+      var t=trunc(clean(i.t)),done=me&&rows.some(function(r){return r.user_id===me.id&&r.youtube_id===i.id});
+      return '<li><span>'+esc(t)+'<small>'+esc(i.c)+'</small></span><button class="sm" type="button" data-id="'+esc(i.id)+'" data-t="'+esc(t)+'" data-a="'+esc(trunc(i.c))+'"'+(done?' disabled':'')+'>'+(done?'Na fila':'Adicionar')+'</button></li>';
+    }).join("");
+  }
+  $("buscar").addEventListener("click",doSearch);
+  $("busca").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();doSearch()}});
+  $("fechar").addEventListener("click",function(){yt={q:"",items:[]};$("msg").textContent="";renderResults()});
+  $("results").addEventListener("click",async function(e){
+    var b=e.target.closest("button[data-id]");if(!b||!me)return;
+    b.disabled=true;
+    var r=await sb.from("pedidos").insert({nome:nomeDe(me).slice(0,20),musica:b.getAttribute("data-t"),artista:b.getAttribute("data-a"),youtube_id:b.getAttribute("data-id"),user_id:me.id,device_id:dev});
+    if(r.error){$("msg").textContent="Não foi possível adicionar. Tente de novo.";b.disabled=false;return}
+    await load();
+    var wait=rows.filter(function(i){return i.status==="aguardando"}),pos=0;
+    wait.forEach(function(i,k){if(i.user_id===me.id&&i.youtube_id===b.getAttribute("data-id"))pos=k+1});
+    $("msg").textContent="Adicionada! Posição atual na fila: "+(pos||"—")+".";
+  });
+
+  sb.channel("fila").on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},function(){load()}).subscribe();
+  setInterval(load,15000);
+
+  /* ---------- instalar como app ---------- */
+  var deferred=null;
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;$("install").hidden=false});
+  $("install").addEventListener("click",async function(){if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$("install").hidden=true});
+  window.addEventListener("appinstalled",function(){$("install").hidden=true});
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+  if(ios&&!standalone)$("iosHint").hidden=false;
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+})();
+</script>
+</body>
+</html>

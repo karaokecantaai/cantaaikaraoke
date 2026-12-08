@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>QR Code | CantaAí</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;align-content:center;gap:20px;background:#6d0a1b;color:#fff6f3;font:400 1.05rem/1.5 system-ui,sans-serif;padding:20px}
+.card{width:100%;max-width:420px;text-align:center;color:#1c0007;border-radius:24px;padding:26px;border:5px solid transparent;
+background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#ffb300,#39ff14,#00e5ff,#4d6bff,#c13bff,#ff3bd0) border-box}
+.card h1{font-size:1.7rem;margin:0 0 4px}
+.card p{margin:0 0 14px}
+#qr svg{display:block;width:100%;height:auto}
+#link{margin:14px 0 0;font-size:.95rem;word-break:break-all;color:#555}
+.ctrl{width:100%;max-width:420px;display:grid;gap:10px}
+label{font-size:.95rem}
+input{width:100%;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:12px;font:inherit}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button{flex:1;font:700 1rem system-ui,sans-serif;border-radius:999px;padding:12px 18px;border:2px solid #fff;background:#1c0007;color:#fff;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+#msg{min-height:1.4em;color:#ffd84d;margin:0}
+@media print{body{background:#fff}.ctrl{display:none}}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>Peça sua música!</h1>
+  <p>Escaneie, entre e escolha suas músicas.</p>
+  <div id="qr" aria-live="polite"></div>
+  <p id="link"></p>
+</main>
+
+<section class="ctrl">
+  <label for="url">Endereço do app (já preenchido com o endereço desta página)</label>
+  <input id="url" type="url" placeholder="https://seu-usuario.github.io/cantaai/app.html" autocomplete="off">
+  <div class="row">
+    <button id="gerar" type="button">Gerar</button>
+    <button id="baixar" type="button">Baixar imagem</button>
+    <button id="imprimir" type="button">Imprimir</button>
+  </div>
+  <p id="msg" role="status"></p>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var inp=$("url"),box=$("qr"),msg=$("msg");
+  if(location.protocol.indexOf("http")===0) inp.value=new URL("app.html",location.href).href;
+  function make(){
+    msg.textContent="";
+    var u=inp.value.trim();
+    if(!u)return;
+    if(!/^https?:\/\//i.test(u)) u="https://"+u;
+    if(typeof qrcode==="undefined"){msg.textContent="Não consegui carregar o gerador. Verifique a conexão com a internet.";return}
+    var qr=qrcode(0,"M");qr.addData(u);qr.make();
+    box.innerHTML=qr.createSvgTag(10,2);
+    var s=box.querySelector("svg");
+    if(s){s.removeAttribute("width");s.removeAttribute("height");s.setAttribute("role","img");s.setAttribute("aria-label","QR Code para "+u)}
+    $("link").textContent=u;
+  }
+  $("gerar").addEventListener("click",make);
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter")make()});
+  $("imprimir").addEventListener("click",function(){window.print()});
+  $("baixar").addEventListener("click",function(){
+    var s=box.querySelector("svg");
+    if(!s){msg.textContent="Gere o QR Code primeiro.";return}
+    var size=1024,c=s.cloneNode(true);
+    c.setAttribute("width",size);c.setAttribute("height",size);
+    var img=new Image();
+    img.onload=function(){
+      var cv=document.createElement("canvas");cv.width=cv.height=size;
+      var x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,size,size);
+      x.imageSmoothingEnabled=false;x.drawImage(img,0,0,size,size);
+      cv.toBlob(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="qrcode-cantaai.png";a.click()});
+    };
+    img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(c));
+  });
+  make();
+})();
+</script>
+</body>
+</html>

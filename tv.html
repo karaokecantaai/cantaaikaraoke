@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Telão | CantaAí</title>
+<style>
+:root{--panel:rgba(22,0,7,.86);--line:rgba(255,255,255,.22);--text:#fff6f3;--muted:#f3d3d8;--accent:#ffd84d;--ink:#1c0007;
+--rainbow:linear-gradient(90deg,#ffb300,#39ff14,#00e5ff,#4d6bff,#c13bff,#ff3bd0);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{position:relative;isolation:isolate;background:#6d0a1b;color:var(--text);font:400 1.1rem/1.5 system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(120% 90% at 50% 0%,transparent 35%,rgba(0,0,0,.6) 100%),repeating-linear-gradient(90deg,rgba(0,0,0,.42) 0,rgba(0,0,0,.05) 18px,rgba(255,255,255,.11) 44px,rgba(0,0,0,.05) 70px,rgba(0,0,0,.42) 96px),linear-gradient(180deg,#6d0a1b 0,#a30f2c 35%,#8c0d26 100%)}
+.lights{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.lights i{position:absolute;top:-2%;width:26vw;min-width:150px;height:92vh;transform-origin:50% 0;clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);background:linear-gradient(180deg,var(--c),transparent 88%);opacity:.42;mix-blend-mode:screen;filter:blur(5px);animation:sway var(--d) ease-in-out infinite alternate}
+.lights i:nth-child(1){left:-4%;--c:#ffb300;--d:7s}.lights i:nth-child(2){left:14%;--c:#39ff14;--d:9s;animation-delay:-3s}
+.lights i:nth-child(3){left:32%;--c:#00e5ff;--d:8s;animation-delay:-5s}.lights i:nth-child(4){left:50%;--c:#4d6bff;--d:10s;animation-delay:-2s}
+.lights i:nth-child(5){left:68%;--c:#c13bff;--d:7.5s;animation-delay:-6s}.lights i:nth-child(6){left:84%;--c:#ff3bd0;--d:9.5s;animation-delay:-4s}
+@keyframes sway{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+[hidden]{display:none!important}
+.center{min-height:100%;display:grid;place-content:center;gap:14px;padding:24px;max-width:420px;margin:0 auto;text-align:center}
+h1{font-size:2rem;margin:0}
+input{width:100%;background:rgba(0,0,0,.55);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
+button{font:700 1.1rem system-ui,sans-serif;border-radius:999px;padding:12px 26px;border:2px solid transparent;background:linear-gradient(#1c0007,#1c0007) padding-box,var(--rainbow) border-box;color:#fff;cursor:pointer;box-shadow:0 0 16px rgba(193,59,255,.4)}
+button.o{background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.4);box-shadow:none}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.lbl{color:var(--muted);font-size:.95rem}
+#stage{height:100%;display:grid;grid-template-columns:1fr 320px 300px}
+@media(max-width:1100px){#stage{grid-template-columns:1fr;grid-template-rows:56vw auto auto;height:auto;min-height:100%}}
+.video{position:relative}
+#player{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}
+.video.live #player{visibility:visible}
+#gap{position:absolute;inset:0;z-index:5;display:grid;place-content:center;text-align:center;padding:24px;background:rgba(40,0,10,.94)}
+#gap .nome{font-size:clamp(1.6rem,4vw,3rem);font-weight:800}
+#gap .musica{color:var(--muted);font-size:clamp(1.1rem,2.4vw,1.8rem);margin-bottom:10px}
+#gap .nota{font-size:clamp(4.5rem,15vw,10rem);font-weight:800;line-height:1;color:var(--accent);text-shadow:0 0 30px rgba(255,216,77,.55)}
+#gap .det{font-size:clamp(1rem,2.2vw,1.6rem);color:var(--muted);margin-top:6px}
+#gap .prox{margin-top:28px;font-size:clamp(1.2rem,2.8vw,2.2rem)}
+#gap .cont{font-size:clamp(3rem,10vw,7rem);font-weight:800;line-height:1;color:#7dff3a;margin-top:6px}
+aside{padding:22px;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:14px;overflow:auto;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#who{font-size:2.2rem;font-weight:800;color:var(--accent);line-height:1.1;word-break:break-word;text-shadow:0 0 18px rgba(255,216,77,.5)}
+#what{font-size:1.2rem}
+ol{margin:0;padding-left:1.6em}
+ol li{margin-bottom:8px}
+ol small{display:block;color:var(--muted)}
+#msg{color:var(--accent);min-height:1.4em;font-size:.95rem}
+#rk{list-style:none;margin:0;padding:0}
+#rk li{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+#rk .rp{font-weight:800;font-size:1.5rem;min-width:1.4em;color:var(--muted)}
+#rk .p1 .rp{color:#ffd84d}#rk .p2 .rp{color:#e6e6e6}#rk .p3 .rp{color:#e0a070}
+#rk .rn{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+#rk .rn small{display:block;color:var(--muted);font-weight:400}
+#rk .rm{font-weight:800;font-size:1.4rem;color:var(--accent)}
+#rk .vazio{color:var(--muted);display:block}
+.hint{margin-top:auto;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<main class="center" id="loginBox" hidden>
+  <h1>Telão CantaAí</h1>
+  <p class="lbl">Entre com o login do organizador.</p>
+  <form id="login" style="display:grid;gap:10px">
+    <input id="em" type="email" placeholder="E-mail" autocomplete="username" required aria-label="E-mail">
+    <input id="pw" type="password" placeholder="Senha" autocomplete="current-password" required aria-label="Senha">
+    <button type="submit">Entrar</button>
+  </form>
+  <p id="loginMsg" class="lbl" role="status"></p>
+  <button class="o" id="sair" type="button" hidden>Sair</button>
+</main>
+
+<main class="center" id="start" hidden>
+  <h1>Tudo pronto</h1>
+  <p class="lbl">Clique uma vez para liberar o som e iniciar o karaokê neste telão.</p>
+  <button id="go" type="button">Iniciar karaokê</button>
+</main>
+
+<div id="stage" hidden>
+  <div class="video" id="video">
+    <div id="player"></div>
+    <div id="gap" hidden></div>
+  </div>
+  <aside>
+    <div><div class="lbl">Cantando agora</div><div id="who">—</div><div id="what"></div></div>
+    <div><div class="lbl">Próximos</div><ol id="next"></ol></div>
+    <div id="msg" role="status" aria-live="polite"></div>
+    <div class="hint">Tecla P ou botão abaixo: pular a música atual.</div>
+    <button class="o" id="skip" type="button">Pular</button>
+  </aside>
+  <aside id="rank">
+    <div class="lbl">Ranking da noite</div>
+    <ol id="rk"></ol>
+    <div class="hint">Média das notas finais de cada cantor.</div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function(){
+  // ====== CONFIGURAÇÃO ======
+  var SUPABASE_URL = "https://kslruxyvunrqemydcypm.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_a_NNO4c1SjRIlt5arTEKQA_JCsMVtld";
+  var GAP = 10; // segundos entre uma música e outra
+  // ==========================
+  var $=function(id){return document.getElementById(id)};
+  var sb=null;
+  try{ if(SUPABASE_URL&&SUPABASE_KEY) sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){}
+  var rows=[],player=null,ytReady=false,started=false,curId=null,busy=false,gap=null,tick=null,errTimer=null,safeTimer=null;
+  function say(t){$("msg").textContent=t||""}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function fmt(n){return Number(n).toFixed(1).replace(".",",")}
+  window.onYouTubeIframeAPIReady=function(){ytReady=true;sync()};
+
+  if(!sb){$("loginBox").hidden=false;$("login").hidden=true;$("loginMsg").textContent="Preencha SUPABASE_URL e SUPABASE_KEY no início do código deste arquivo.";return}
+
+  async function boot(){
+    var s=await sb.auth.getSession();
+    if(!(s.data&&s.data.session)){$("loginBox").hidden=false;return}
+    var o=await sb.rpc("e_organizador");
+    if(o.data!==true){
+      $("loginBox").hidden=false;$("login").hidden=true;$("sair").hidden=false;
+      $("loginMsg").textContent="Esta conta não é de organizador. Saia e entre com o login do organizador.";return;
+    }
+    $("start").hidden=false;
+  }
+  $("login").addEventListener("submit",async function(e){
+    e.preventDefault();
+    var r=await sb.auth.signInWithPassword({email:$("em").value,password:$("pw").value});
+    if(r.error){$("loginMsg").textContent="E-mail ou senha incorretos.";return}
+    location.reload();
+  });
+  $("sair").addEventListener("click",async function(){await sb.auth.signOut();location.reload()});
+
+  $("go").addEventListener("click",function(){
+    started=true;$("start").hidden=true;$("stage").hidden=false;
+    try{var p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})}catch(e){}
+    var s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s);
+    sb.channel("telao").on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},function(){load()}).subscribe();
+    setInterval(load,10000);
+    load();
+  });
+
+  async function load(){
+    var r=await sb.from("fila").select("*").order("ordem");
+    if(r.error){say("Erro ao atualizar a fila.");return}
+    rows=r.data;renderSide();sync();loadRank();
+  }
+  async function loadRank(){
+    var r=await sb.from("ranking").select("*").order("posicao").limit(10);
+    if(r.error)return;
+    var ol=$("rk");ol.textContent="";
+    if(!r.data.length){var v=document.createElement("li");v.className="vazio";v.textContent="Ainda sem notas.";ol.appendChild(v);return}
+    r.data.forEach(function(x){
+      var li=document.createElement("li");li.className="p"+x.posicao;
+      var pos=document.createElement("span");pos.className="rp";pos.textContent=x.posicao;
+      var nm=document.createElement("span");nm.className="rn";nm.textContent=x.nome;
+      var sm=document.createElement("small");sm.textContent=x.apresentacoes+(x.apresentacoes===1?" música":" músicas");nm.appendChild(sm);
+      var md=document.createElement("span");md.className="rm";md.textContent=fmt(x.media);
+      li.appendChild(pos);li.appendChild(nm);li.appendChild(md);ol.appendChild(li);
+    });
+  }
+  function cur(){return rows.find(function(i){return i.status==="cantando"})}
+  function nextWaiting(){return rows.find(function(i){return i.status==="aguardando"})}
+  function renderSide(){
+    var c=cur();
+    $("who").textContent=c?c.nome:"—";
+    $("what").textContent=c?c.musica:"";
+    var ol=$("next");ol.textContent="";
+    rows.filter(function(i){return i.status==="aguardando"}).slice(0,10).forEach(function(i){
+      var li=document.createElement("li"),sm=document.createElement("small");
+      li.textContent=i.nome;sm.textContent=i.musica;li.appendChild(sm);ol.appendChild(li);
+    });
+  }
+
+  function sync(){
+    if(!started||!ytReady||busy)return;
+    var c=cur();
+    if(c){if(c.id!==curId)play(c);return}
+    if(curId!==null){curId=null;live(false)}
+    if(!gap&&nextWaiting())openGap(null);
+  }
+
+  /* ---------- vídeo ---------- */
+  function live(on){$("video").classList.toggle("live",!!on)}
+  function play(c){
+    curId=c.id;clearTimeout(errTimer);say("");
+    if(!/^[A-Za-z0-9_-]{11}$/.test(c.youtube_id||"")){fail(c.id);return}
+    live(true);
+    if(player&&player.loadVideoById){player.loadVideoById(c.youtube_id)}
+    else{player=new YT.Player("player",{width:"100%",height:"100%",videoId:c.youtube_id,playerVars:{autoplay:1,rel:0,playsinline:1},events:{onStateChange:onState,onError:function(){fail(curId)}}})}
+  }
+  function onState(e){
+    if(e.data===1){closeGap()}
+    if(e.data===0){finish(curId,false)}
+  }
+  function fail(id){
+    say("Este vídeo não pode ser exibido aqui. Pulando…");
+    clearTimeout(errTimer);errTimer=setTimeout(function(){finish(id,true)},3000);
+  }
+
+  /* ---------- fim da música, nota e intervalo ---------- */
+  async function finish(id,noScore){
+    if(id==null||id!==curId||busy)return;
+    busy=true;clearTimeout(errTimer);
+    var c=rows.find(function(i){return i.id===id})||{},score=null,upd={status:"concluido",concluido_em:new Date().toISOString()};
+    if(!noScore){
+      await new Promise(function(r){setTimeout(r,1500)});
+      var p=await sb.from("pedidos").select("nota_tempo,nota_afinacao").eq("id",id).single();
+      var v=await sb.rpc("votos_resumo",{p_pedido:id});
+      var vr=v.data&&v.data[0],pub=(vr&&vr.total>0&&vr.media!=null)?Number(vr.media):null;
+      var t=p.data&&p.data.nota_tempo!=null?Number(p.data.nota_tempo):null;
+      var a=p.data&&p.data.nota_afinacao!=null?Number(p.data.nota_afinacao):null;
+      var parts=[t,a,pub].filter(function(x){return x!=null});
+      var fin=parts.length?Math.round(parts.reduce(function(s,x){return s+x},0)/parts.length*10)/10:null;
+      upd.nota_publico=pub;upd.nota_final=fin;
+      if(fin!=null)score={nome:c.nome,musica:c.musica,tempo:t,afin:a,pub:pub,final:fin};
+    }
+    await sb.from("pedidos").update(upd).eq("id",id);
+    curId=null;busy=false;live(false);
+    try{player&&player.stopVideo&&player.stopVideo()}catch(e){}
+    openGap(score);
+    load();
+  }
+  function openGap(score){
+    gap={score:score,counting:false,left:GAP,idle:GAP};
+    clearInterval(tick);tick=setInterval(tickGap,1000);
+    clearTimeout(safeTimer);
+    renderGap(nextWaiting());tickGap(true);
+  }
+  function closeGap(){
+    gap=null;clearInterval(tick);tick=null;clearTimeout(safeTimer);$("gap").hidden=true;$("gap").innerHTML="";
+  }
+  function tickGap(first){
+    if(!gap)return;
+    var nx=nextWaiting();
+    if(nx){
+      if(!gap.counting){gap.counting=true;gap.left=GAP}
+      if(!first)gap.left--;
+      renderGap(nx);
+      if(gap.left<=0){
+        clearInterval(tick);tick=null;
+        var id=nx.id;
+        safeTimer=setTimeout(closeGap,8000);
+        busy=true;
+        sb.from("pedidos").update({status:"cantando"}).eq("id",id).eq("status","aguardando").then(function(){busy=false;load()});
+      }
+    }else{
+      gap.counting=false;
+      if(!gap.score){closeGap();return}
+      if(!first)gap.idle--;
+      renderGap(null);
+      if(gap.idle<=0)closeGap();
+    }
+  }
+  function renderGap(nx){
+    if(!gap)return;
+    var h="",s=gap.score;
+    if(s){
+      var d=[];
+      if(s.tempo!=null)d.push("Tempo "+fmt(s.tempo));
+      if(s.afin!=null)d.push("Afinação "+fmt(s.afin));
+      if(s.pub!=null)d.push("Público "+fmt(s.pub));
+      h+='<div class="nome">'+esc(s.nome)+'</div><div class="musica">'+esc(s.musica)+'</div><div class="nota">'+fmt(s.final)+'</div><div class="det">'+esc(d.join("  ·  "))+'</div>';
+    }
+    if(nx){
+      h+='<div class="prox">Próximo: <strong>'+esc(nx.nome)+'</strong><br><span style="color:var(--muted)">'+esc(nx.musica)+'</span></div><div class="cont">'+Math.max(gap.left,0)+'</div>';
+    }
+    $("gap").innerHTML=h;$("gap").hidden=!h;
+  }
+
+  $("skip").addEventListener("click",function(){finish(curId,true)});
+  document.addEventListener("keydown",function(e){if(e.key==="p"||e.key==="P")finish(curId,true)});
+  boot();
+})();
+</script>
+</body>
+</html>
