@@ -5,11 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Telão | CantaAí</title>
+<meta name="theme-color" content="#4a0613">
+<link rel="manifest" href="manifest-tv.json">
+<link rel="icon" type="image/png" href="tv-192.png">
+<link rel="apple-touch-icon" href="tv-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Telão CantaAí">
 <style>
 :root{--panel:rgba(22,0,7,.86);--line:rgba(255,255,255,.22);--text:#fff6f3;--muted:#f3d3d8;--accent:#ffd84d;--ink:#1c0007;
 --rainbow:linear-gradient(90deg,#ffb300,#39ff14,#00e5ff,#4d6bff,#c13bff,#ff3bd0);color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
+html{font-size:clamp(16px,1.05vw,26px)}
+body.nocursor,body.nocursor *{cursor:none!important}
 body{position:relative;isolation:isolate;background:#6d0a1b;color:var(--text);font:400 1.1rem/1.5 system-ui,sans-serif}
 body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(120% 90% at 50% 0%,transparent 35%,rgba(0,0,0,.6) 100%),repeating-linear-gradient(90deg,rgba(0,0,0,.42) 0,rgba(0,0,0,.05) 18px,rgba(255,255,255,.11) 44px,rgba(0,0,0,.05) 70px,rgba(0,0,0,.42) 96px),linear-gradient(180deg,#6d0a1b 0,#a30f2c 35%,#8c0d26 100%)}
 .lights{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
@@ -26,7 +35,7 @@ button{font:700 1.1rem system-ui,sans-serif;border-radius:999px;padding:12px 26p
 button.o{background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.4);box-shadow:none}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 .lbl{color:var(--muted);font-size:.95rem}
-#stage{height:100%;display:grid;grid-template-columns:1fr 320px 300px}
+#stage{height:100%;display:grid;grid-template-columns:1fr minmax(320px,22vw) minmax(300px,19vw)}
 @media(max-width:1100px){#stage{grid-template-columns:1fr;grid-template-rows:56vw auto auto;height:auto;min-height:100%}}
 .video{position:relative}
 #player{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}
@@ -59,6 +68,8 @@ ol small{display:block;color:var(--muted)}
 <body>
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
+<button class="o" id="install" type="button" hidden style="position:fixed;top:12px;right:12px;z-index:20">Instalar como app</button>
+
 <main class="center" id="loginBox" hidden>
   <h1>Telão CantaAí</h1>
   <p class="lbl">Entre com o login do organizador.</p>
@@ -86,7 +97,7 @@ ol small{display:block;color:var(--muted)}
     <div><div class="lbl">Cantando agora</div><div id="who">—</div><div id="what"></div></div>
     <div><div class="lbl">Próximos</div><ol id="next"></ol></div>
     <div id="msg" role="status" aria-live="polite"></div>
-    <div class="hint">Tecla P ou botão abaixo: pular a música atual.</div>
+    <div class="hint">Teclas: P pula a música atual, F alterna tela cheia.</div>
     <button class="o" id="skip" type="button">Pular</button>
   </aside>
   <aside id="rank">
@@ -123,7 +134,7 @@ ol small{display:block;color:var(--muted)}
       $("loginBox").hidden=false;$("login").hidden=true;$("sair").hidden=false;
       $("loginMsg").textContent="Esta conta não é de organizador. Saia e entre com o login do organizador.";return;
     }
-    $("start").hidden=false;
+    $("start").hidden=false;$("go").focus();
   }
   $("login").addEventListener("submit",async function(e){
     e.preventDefault();
@@ -134,7 +145,7 @@ ol small{display:block;color:var(--muted)}
   $("sair").addEventListener("click",async function(){await sb.auth.signOut();location.reload()});
 
   $("go").addEventListener("click",function(){
-    started=true;$("start").hidden=true;$("stage").hidden=false;
+    started=true;$("start").hidden=true;$("stage").hidden=false;$("install").hidden=true;keepAwake();cursorIdle();
     try{var p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})}catch(e){}
     var s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s);
     sb.channel("telao").on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},function(){load()}).subscribe();
@@ -271,7 +282,38 @@ ol small{display:block;color:var(--muted)}
   }
 
   $("skip").addEventListener("click",function(){finish(curId,true)});
-  document.addEventListener("keydown",function(e){if(e.key==="p"||e.key==="P")finish(curId,true)});
+  document.addEventListener("keydown",function(e){
+    if(/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||""))return;
+    if(e.key==="p"||e.key==="P")finish(curId,true);
+    if(e.key==="f"||e.key==="F")toggleFs();
+  });
+  function toggleFs(){
+    try{
+      var p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+      if(p&&p.catch)p.catch(function(){});
+    }catch(e){}
+  }
+  /* ---------- app do telão: tela sempre ligada, cursor escondido e instalação ---------- */
+  var wl=null;
+  async function keepAwake(){
+    try{
+      if("wakeLock" in navigator&&!wl){
+        wl=await navigator.wakeLock.request("screen");
+        wl.addEventListener("release",function(){wl=null});
+      }
+    }catch(e){}
+  }
+  document.addEventListener("visibilitychange",function(){if(started&&document.visibilityState==="visible")keepAwake()});
+  var curT=null;
+  function cursorIdle(){
+    function mostra(){document.body.classList.remove("nocursor");clearTimeout(curT);curT=setTimeout(function(){document.body.classList.add("nocursor")},3000)}
+    document.addEventListener("mousemove",mostra);mostra();
+  }
+  var deferred=null;
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;if(!started)$("install").hidden=false});
+  $("install").addEventListener("click",async function(){if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(x){}deferred=null;$("install").hidden=true});
+  window.addEventListener("appinstalled",function(){$("install").hidden=true});
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
   boot();
 })();
 </script>

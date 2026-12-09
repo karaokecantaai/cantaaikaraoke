@@ -320,40 +320,51 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
   }
 
   /* ---------- busca no YouTube ---------- */
-  async function ytSearch(raw){
-    var ck=norm(raw).replace(/\s+/g," ").trim().slice(0,80);
+  async function ytFetch(q,ck){
     var c=await sb.from("buscas").select("resultados").eq("consulta",ck).maybeSingle();
     if(c.data&&c.data.resultados&&c.data.resultados.length)return c.data.resultados;
-    var qq=/karaok/i.test(raw)?raw:"karaokê "+raw;
-    var res=await fetch("https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&videoSyndicated=true&maxResults=10&q="+encodeURIComponent(qq)+"&key="+encodeURIComponent(YOUTUBE_API_KEY));
+    var res=await fetch("https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=25&q="+encodeURIComponent(q)+"&key="+encodeURIComponent(YOUTUBE_API_KEY));
     var j=await res.json();
     if(j.error)throw j.error;
     var out=(j.items||[]).map(function(i){return {id:i.id&&i.id.videoId,t:dec(i.snippet.title),c:dec(i.snippet.channelTitle)}}).filter(function(x){return x.id&&ID.test(x.id)});
     if(out.length)sb.from("buscas").insert({consulta:ck,resultados:out}).then(function(){});
     return out;
   }
-  async function doSearch(){
-    var raw=$("busca").value.trim();
+  async function ytSearch(raw,more){
+    var base=norm(raw).replace(/\s+/g," ").trim();
+    var q=more?raw+" karaoke letra":(/karaok/i.test(raw)?raw:"karaokê "+raw);
+    return ytFetch(q,((more?"v2b:":"v2:")+base).slice(0,80));
+  }
+  async function doSearch(more){
+    var raw=more?yt.q:$("busca").value.trim();
     if(raw.length<2||busy)return;
     busy=true;$("msg").textContent="Buscando no YouTube…";
     try{
-      var items=await ytSearch(raw);
-      yt={q:raw,items:items};$("msg").textContent=items.length?"":"Nenhum vídeo encontrado. Tente outro nome.";
+      var items=await ytSearch(raw,more);
+      if(more){
+        var seen={};yt.items.forEach(function(i){seen[i.id]=1});
+        yt={q:raw,items:yt.items.concat(items.filter(function(i){return !seen[i.id]})),more:true};
+      }else{yt={q:raw,items:items,more:false}}
+      $("msg").textContent=yt.items.length?"":"Nenhum vídeo encontrado. Tente outro nome.";
     }catch(e){
-      yt={q:"",items:[]};var rs=e&&e.errors&&e.errors[0]&&e.errors[0].reason;
+      if(!more)yt={q:"",items:[],more:false};
+      var rs=e&&e.errors&&e.errors[0]&&e.errors[0].reason;
       $("msg").textContent=rs==="quotaExceeded"?"O limite de buscas de hoje acabou. Tente de novo amanhã.":"Não foi possível buscar agora. Tente de novo.";
     }
     busy=false;renderResults();
   }
   function renderResults(){
     $("fechar").hidden=!yt.items.length;
-    $("results").innerHTML=yt.items.map(function(i){
+    var h=yt.items.map(function(i){
       var t=trunc(clean(i.t)),done=me&&rows.some(function(r){return r.user_id===me.id&&r.youtube_id===i.id});
       return '<li><span>'+esc(t)+'<small>'+esc(i.c)+'</small></span><button class="sm" type="button" data-id="'+esc(i.id)+'" data-t="'+esc(t)+'" data-a="'+esc(trunc(i.c))+'"'+(done?' disabled':'')+'>'+(done?'Na fila':'Adicionar')+'</button></li>';
     }).join("");
+    if(yt.items.length&&!yt.more)h+='<li style="justify-content:center"><button class="sm" type="button" data-more="1">Não achou? Ver mais resultados</button></li>';
+    $("results").innerHTML=h;
   }
-  $("buscar").addEventListener("click",doSearch);
-  $("busca").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();doSearch()}});
+  $("buscar").addEventListener("click",function(){doSearch(false)});
+  $("results").addEventListener("click",function(e){if(e.target.closest("button[data-more]"))doSearch(true)});
+  $("busca").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();doSearch(false)}});
   $("fechar").addEventListener("click",function(){yt={q:"",items:[]};$("msg").textContent="";renderResults()});
   $("results").addEventListener("click",async function(e){
     var b=e.target.closest("button[data-id]");if(!b||!me)return;
