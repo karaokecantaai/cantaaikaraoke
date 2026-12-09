@@ -58,7 +58,10 @@ button{font:600 1rem Figtree,system-ui,sans-serif;cursor:pointer}
 .msg{color:var(--accent);min-height:1.3em;margin:8px 0 0}
 .muted{color:var(--muted)}
 .now-name{font:800 1.8rem "Bricolage Grotesque",sans-serif;color:var(--accent);line-height:1.1;overflow-wrap:anywhere}
-.votes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.votes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
+.praise{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.praise button{background:rgba(0,0,0,.4);border:1px solid var(--line);color:#fff;border-radius:999px;padding:8px 12px;font-size:.95rem}
+.praise button:active{background:var(--accent);color:var(--ink)}
 .votes button{background:rgba(0,0,0,.4);border:1px solid var(--line);color:#fff;border-radius:10px;padding:10px 0}
 .votes button[aria-pressed="true"]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
 .row{display:flex;gap:8px}
@@ -128,6 +131,7 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
     <section class="card glow" aria-labelledby="hNow">
       <h2 id="hNow">Cantando agora</h2>
       <div id="now"><p class="muted">Ninguém no palco no momento.</p></div>
+      <p class="msg" id="pmsg" role="status"></p>
     </section>
 
     <section class="card" aria-labelledby="hSearch">
@@ -266,6 +270,19 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
     if(r.error)return;
     rows=r.data;renderNow();renderQueue();renderResults();loadLast();loadRank();
   }
+  var ELOGIOS=["🔥 Mandou bem!","👏 Que voz!","🎤 Arrasou!","😍 Perfeito!","🎉 Show!","🙌 Lindo demais!","⭐ Estrela!","💃 Bora!"];
+  var chE=sb.channel("elogios");chE.subscribe();
+  var lastPraise=0;
+  $("now").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-k]");if(!b)return;
+    var cur=rows.find(function(i){return i.status==="cantando"});
+    if(!cur){$("pmsg").textContent="Ninguém está cantando agora.";return}
+    if(Date.now()-lastPraise<1500)return;
+    lastPraise=Date.now();
+    chE.send({type:"broadcast",event:"elogio",payload:{k:Number(b.getAttribute("data-k"))}});
+    $("pmsg").textContent="Elogio enviado!";
+    setTimeout(function(){$("pmsg").textContent=""},1500);
+  });
   function renderNow(){
     var cur=rows.find(function(i){return i.status==="cantando"}),h;
     if(!cur){$("now").innerHTML='<p class="muted">Ninguém no palco no momento.</p>';return}
@@ -273,9 +290,10 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
     if(me&&cur.user_id===me.id){h+='<p class="msg">É a sua vez. Bom show!</p>'}
     else{
       var v=myVote[cur.id];
-      h+='<p class="muted" style="margin:12px 0 0">Dê a sua nota para a apresentação:</p><div class="votes">';
-      for(var n=1;n<=10;n++)h+='<button type="button" data-vote="'+n+'" data-p="'+cur.id+'" aria-pressed="'+(v===n)+'">'+n+'</button>';
+      h+='<p class="muted" style="margin:12px 0 0">Dê a sua nota de 0 a 10:</p><div class="votes">';
+      for(var n=0;n<=10;n++)h+='<button type="button" data-vote="'+n+'" data-p="'+cur.id+'" aria-pressed="'+(v===n)+'">'+n+'</button>';
       h+='</div>';
+      h+='<p class="muted" style="margin:14px 0 0">Mande um elogio ao vivo para o telão:</p><div class="praise">'+ELOGIOS.map(function(t,k){return '<button type="button" data-k="'+k+'">'+esc(t)+'</button>'}).join("")+'</div>';
     }
     $("now").innerHTML=h;
   }

@@ -62,6 +62,9 @@ ol small{display:block;color:var(--muted)}
 #rk .rn small{display:block;color:var(--muted);font-weight:400}
 #rk .rm{font-weight:800;font-size:1.4rem;color:var(--accent)}
 #rk .vazio{color:var(--muted);display:block}
+#bolhas{position:absolute;top:0;right:0;bottom:0;width:24%;overflow:hidden;pointer-events:none;z-index:4}
+.bolha{position:absolute;bottom:-70px;max-width:92%;padding:8px 14px;border-radius:999px;border:2px solid transparent;background:linear-gradient(rgba(22,0,7,.82),rgba(22,0,7,.82)) padding-box,var(--rainbow) border-box;font-weight:700;font-size:1.05rem;line-height:1.2;box-shadow:0 0 14px rgba(193,59,255,.45);animation:subir 7s ease-in forwards}
+@keyframes subir{0%{transform:translate(0,0) scale(.7);opacity:0}8%{opacity:1;transform:translate(0,-6vh) scale(1)}50%{transform:translate(-10%,-45vh)}85%{opacity:1}100%{transform:translate(8%,-110vh);opacity:0}}
 .hint{margin-top:auto;color:var(--muted);font-size:.9rem}
 </style>
 </head>
@@ -92,6 +95,7 @@ ol small{display:block;color:var(--muted)}
   <div class="video" id="video">
     <div id="player"></div>
     <div id="gap" hidden></div>
+    <div id="bolhas" aria-hidden="true"></div>
   </div>
   <aside>
     <div><div class="lbl">Cantando agora</div><div id="who">—</div><div id="what"></div></div>
@@ -149,6 +153,11 @@ ol small{display:block;color:var(--muted)}
     try{var p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})}catch(e){}
     var s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s);
     sb.channel("telao").on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},function(){load()}).subscribe();
+    sb.channel("elogios").on("broadcast",{event:"elogio"},function(m){
+      var k=Number((m&&m.payload||{}).k);
+      if(curId==null||!(k>=0&&k<ELOGIOS.length))return;
+      bolha(ELOGIOS[k]);
+    }).subscribe();
     setInterval(load,10000);
     load();
   });
@@ -269,11 +278,7 @@ ol small{display:block;color:var(--muted)}
     if(!gap)return;
     var h="",s=gap.score;
     if(s){
-      var d=[];
-      if(s.tempo!=null)d.push("Tempo "+fmt(s.tempo));
-      if(s.afin!=null)d.push("Afinação "+fmt(s.afin));
-      if(s.pub!=null)d.push("Público "+fmt(s.pub));
-      h+='<div class="nome">'+esc(s.nome)+'</div><div class="musica">'+esc(s.musica)+'</div><div class="nota">'+fmt(s.final)+'</div><div class="det">'+esc(d.join("  ·  "))+'</div>';
+      h+='<div class="nome">'+esc(s.nome)+'</div><div class="musica">'+esc(s.musica)+'</div><div class="nota">'+fmt(s.final)+'</div>';
     }
     if(nx){
       h+='<div class="prox">Próximo: <strong>'+esc(nx.nome)+'</strong><br><span style="color:var(--muted)">'+esc(nx.musica)+'</span></div><div class="cont">'+Math.max(gap.left,0)+'</div>';
@@ -287,6 +292,14 @@ ol small{display:block;color:var(--muted)}
     if(e.key==="p"||e.key==="P")finish(curId,true);
     if(e.key==="f"||e.key==="F")toggleFs();
   });
+  var ELOGIOS=["🔥 Mandou bem!","👏 Que voz!","🎤 Arrasou!","😍 Perfeito!","🎉 Show!","🙌 Lindo demais!","⭐ Estrela!","💃 Bora!"];
+  function bolha(t){
+    var box=$("bolhas");if(box.children.length>=18)return;
+    var b=document.createElement("div");b.className="bolha";b.textContent=t;
+    b.style.left=(Math.random()*50)+"%";b.style.animationDuration=(6+Math.random()*3)+"s";
+    b.addEventListener("animationend",function(){b.remove()});
+    box.appendChild(b);
+  }
   function toggleFs(){
     try{
       var p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
