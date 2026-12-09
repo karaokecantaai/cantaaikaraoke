@@ -62,8 +62,8 @@ ol small{display:block;color:var(--muted)}
 #rk .rn small{display:block;color:var(--muted);font-weight:400}
 #rk .rm{font-weight:800;font-size:1.4rem;color:var(--accent)}
 #rk .vazio{color:var(--muted);display:block}
-#bolhas{position:absolute;top:0;right:0;bottom:0;width:24%;overflow:hidden;pointer-events:none;z-index:4}
-.bolha{position:absolute;bottom:-70px;max-width:92%;padding:8px 14px;border-radius:999px;border:2px solid transparent;background:linear-gradient(rgba(22,0,7,.82),rgba(22,0,7,.82)) padding-box,var(--rainbow) border-box;font-weight:700;font-size:1.05rem;line-height:1.2;box-shadow:0 0 14px rgba(193,59,255,.45);animation:subir 7s ease-in forwards}
+#bolhas{--bs:1;position:absolute;top:0;right:0;bottom:0;width:30%;overflow:hidden;pointer-events:none;z-index:4}
+.bolha{position:absolute;bottom:-25vh;max-width:94%;text-align:center;padding:.3em .7em;border-radius:1.4em;border:3px solid transparent;background:linear-gradient(rgba(22,0,7,.85),rgba(22,0,7,.85)) padding-box,var(--rainbow) border-box;font-weight:800;font-size:calc(2.1vw*var(--bs));line-height:1.15;box-shadow:0 0 18px rgba(193,59,255,.5);animation:subir 7s ease-in forwards}
 @keyframes subir{0%{transform:translate(0,0) scale(.7);opacity:0}8%{opacity:1;transform:translate(0,-6vh) scale(1)}50%{transform:translate(-10%,-45vh)}85%{opacity:1}100%{transform:translate(8%,-110vh);opacity:0}}
 .hint{margin-top:auto;color:var(--muted);font-size:.9rem}
 </style>
@@ -101,7 +101,7 @@ ol small{display:block;color:var(--muted)}
     <div><div class="lbl">Cantando agora</div><div id="who">—</div><div id="what"></div></div>
     <div><div class="lbl">Próximos</div><ol id="next"></ol></div>
     <div id="msg" role="status" aria-live="polite"></div>
-    <div class="hint">Teclas: P pula a música atual, F alterna tela cheia.</div>
+    <div class="hint">Teclas: P pula a música, F tela cheia, + e − mudam o tamanho dos balões.</div>
     <button class="o" id="skip" type="button">Pular</button>
   </aside>
   <aside id="rank">
@@ -291,8 +291,18 @@ ol small{display:block;color:var(--muted)}
     if(/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||""))return;
     if(e.key==="p"||e.key==="P")finish(curId,true);
     if(e.key==="f"||e.key==="F")toggleFs();
+    if(e.key==="+"||e.key==="="){setBs(bs+0.2);bolha("👏 Que voz!")}
+    if(e.key==="-"||e.key==="_"){setBs(bs-0.2);bolha("👏 Que voz!")}
+    if(e.key==="0"){setBs(1);bolha("👏 Que voz!")}
   });
   var ELOGIOS=["🔥 Mandou bem!","👏 Que voz!","🎤 Arrasou!","😍 Perfeito!","🎉 Show!","🙌 Lindo demais!","⭐ Estrela!","💃 Bora!"];
+  var bs=1;try{bs=parseFloat(localStorage.getItem("cantaai_bs"))||1}catch(e){}
+  function setBs(v){
+    bs=Math.max(0.5,Math.min(3,Math.round(v*10)/10));
+    $("bolhas").style.setProperty("--bs",bs);
+    try{localStorage.setItem("cantaai_bs",String(bs))}catch(e){}
+  }
+  setBs(bs);
   function bolha(t){
     var box=$("bolhas");if(box.children.length>=18)return;
     var b=document.createElement("div");b.className="bolha";b.textContent=t;
