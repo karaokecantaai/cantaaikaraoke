@@ -88,6 +88,7 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
 
   <button class="btn" id="install" type="button" hidden style="margin-bottom:14px;width:100%">Instalar o app no celular</button>
   <p class="muted" id="iosHint" hidden style="margin-top:0">No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p>
+  <p class="muted" id="instHint" hidden style="margin-top:0">Para instalar no Android: toque nos três pontinhos do Chrome e escolha “Instalar app” ou “Adicionar à tela inicial”. Se você abriu por um link do WhatsApp, abra no Chrome.</p>
 
   <section class="card glow" id="authBox" aria-labelledby="hAuth">
     <h2 id="hAuth">Entre para escolher suas músicas</h2>
@@ -405,6 +406,7 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
   window.addEventListener("appinstalled",function(){$("install").hidden=true});
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
   if(ios&&!standalone)$("iosHint").hidden=false;
+  setTimeout(function(){if(!deferred&&!standalone&&/android/i.test(navigator.userAgent))$("instHint").hidden=false},5000);
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
 </script>

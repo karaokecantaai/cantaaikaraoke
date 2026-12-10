@@ -52,6 +52,7 @@ li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <button class="o" id="install" type="button" hidden style="position:fixed;top:12px;right:12px;z-index:20">Instalar como app</button>
 <p class="muted" id="iosHint" hidden style="margin:0 0 8px">No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p>
+  <p class="muted" id="instHint" hidden style="margin-top:0">Para instalar no Android: toque nos três pontinhos do Chrome e escolha “Instalar app” ou “Adicionar à tela inicial”. Se você abriu por um link do WhatsApp, abra no Chrome.</p>
 <h1>Painel do organizador</h1>
 <p class="muted">CantaAí · controle da fila ao vivo</p>
 <p id="msg" role="status"></p>
@@ -172,6 +173,7 @@ li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   window.addEventListener("appinstalled",function(){$("install").hidden=true});
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
   if(ios&&!standalone)$("iosHint").hidden=false;
+  setTimeout(function(){if(!deferred&&!standalone&&/android/i.test(navigator.userAgent))$("instHint").hidden=false},5000);
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
   show();
 })();
