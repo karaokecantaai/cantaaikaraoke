@@ -1,6 +1,6 @@
-var C = "cantaai-v2";
+var C = "cantaai-v3";
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(C).then(function (c) { return c.addAll(["app.html", "tv.html", "icon-192.png", "tv-192.png"]); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(C).then(function (c) { return c.addAll(["app.html", "tv.html", "admin.html", "icon-192.png", "tv-192.png", "adm-192.png"]); }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (ks) {

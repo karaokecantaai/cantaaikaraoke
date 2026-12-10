@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Painel do organizador | CantaAí</title>
+<meta name="theme-color" content="#4a0613">
+<link rel="manifest" href="manifest-admin.json">
+<link rel="icon" type="image/png" href="adm-192.png">
+<link rel="apple-touch-icon" href="adm-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Painel CantaAí">
 <style>
 :root{--panel:rgba(22,0,7,.84);--line:rgba(255,255,255,.22);--text:#fff6f3;--muted:#f3d3d8;--accent:#ffd84d;--ink:#1c0007;
 --rainbow:linear-gradient(90deg,#ffb300,#39ff14,#00e5ff,#4d6bff,#c13bff,#ff3bd0);color-scheme:dark}
@@ -43,6 +50,8 @@ li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 </head>
 <body>
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<button class="o" id="install" type="button" hidden style="position:fixed;top:12px;right:12px;z-index:20">Instalar como app</button>
+<p class="muted" id="iosHint" hidden style="margin:0 0 8px">No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p>
 <h1>Painel do organizador</h1>
 <p class="muted">CantaAí · controle da fila ao vivo</p>
 <p id="msg" role="status"></p>
@@ -156,6 +165,14 @@ li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
     msg.textContent=r.error?"Não foi possível zerar o ranking.":"Ranking zerado.";
     loadRank();
   });
+  /* ---------- instalar como app ---------- */
+  var deferred=null;
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;$("install").hidden=false});
+  $("install").addEventListener("click",async function(){if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(x){}deferred=null;$("install").hidden=true});
+  window.addEventListener("appinstalled",function(){$("install").hidden=true});
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+  if(ios&&!standalone)$("iosHint").hidden=false;
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
   show();
 })();
 </script>
