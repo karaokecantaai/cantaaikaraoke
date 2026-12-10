@@ -60,7 +60,7 @@ button{font:600 1rem Figtree,system-ui,sans-serif;cursor:pointer}
 .now-name{font:800 1.8rem "Bricolage Grotesque",sans-serif;color:var(--accent);line-height:1.1;overflow-wrap:anywhere}
 .votes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
 .praise{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.praise button{background:rgba(0,0,0,.4);border:1px solid var(--line);color:#fff;border-radius:999px;padding:8px 12px;font-size:.95rem}
+.praise button{background:rgba(0,0,0,.4);border:1px solid var(--line);color:#fff;border-radius:50%;width:3rem;height:3rem;padding:0;font-size:1.6rem;line-height:1}
 .praise button:active{background:var(--accent);color:var(--ink)}
 .votes button{background:rgba(0,0,0,.4);border:1px solid var(--line);color:#fff;border-radius:10px;padding:10px 0}
 .votes button[aria-pressed="true"]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
@@ -270,17 +270,17 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
     if(r.error)return;
     rows=r.data;renderNow();renderQueue();renderResults();loadLast();loadRank();
   }
-  var ELOGIOS=["🔥 Mandou bem!","👏 Que voz!","🎤 Arrasou!","😍 Perfeito!","🎉 Show!","🙌 Lindo demais!","⭐ Estrela!","💃 Bora!"];
+  var ELOGIOS=["🔥","👏","😍","🤩","🎉","🙌","💃","🎤","❤️","👑"];
   var chE=sb.channel("elogios");chE.subscribe();
   var lastPraise=0;
   $("now").addEventListener("click",function(e){
-    var b=e.target.closest("button[data-k]");if(!b)return;
+    var b=e.target.closest("button[data-e]");if(!b)return;
     var cur=rows.find(function(i){return i.status==="cantando"});
     if(!cur){$("pmsg").textContent="Ninguém está cantando agora.";return}
     if(Date.now()-lastPraise<1500)return;
     lastPraise=Date.now();
-    chE.send({type:"broadcast",event:"elogio",payload:{k:Number(b.getAttribute("data-k"))}});
-    $("pmsg").textContent="Elogio enviado!";
+    chE.send({type:"broadcast",event:"elogio",payload:{e:b.getAttribute("data-e")}});
+    $("pmsg").textContent="Reação enviada!";
     setTimeout(function(){$("pmsg").textContent=""},1500);
   });
   function renderNow(){
@@ -293,7 +293,7 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
       h+='<p class="muted" style="margin:12px 0 0">Dê a sua nota de 0 a 10:</p><div class="votes">';
       for(var n=0;n<=10;n++)h+='<button type="button" data-vote="'+n+'" data-p="'+cur.id+'" aria-pressed="'+(v===n)+'">'+n+'</button>';
       h+='</div>';
-      h+='<p class="muted" style="margin:14px 0 0">Mande um elogio ao vivo para o telão:</p><div class="praise">'+ELOGIOS.map(function(t,k){return '<button type="button" data-k="'+k+'">'+esc(t)+'</button>'}).join("")+'</div>';
+      h+='<p class="muted" style="margin:14px 0 0">Mande uma reação ao vivo para o telão:</p><div class="praise">'+ELOGIOS.map(function(t){return '<button type="button" data-e="'+t+'" aria-label="Reação '+t+'">'+t+'</button>'}).join("")+'</div>';
     }
     $("now").innerHTML=h;
   }
