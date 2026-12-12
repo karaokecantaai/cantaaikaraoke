@@ -127,7 +127,22 @@ ol small{display:block;color:var(--muted)}
   function say(t){$("msg").textContent=t||""}
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function fmt(n){return Number(n).toFixed(1).replace(".",",")}
-  window.onYouTubeIframeAPIReady=function(){ytReady=true;sync()};
+  window.onYouTubeIframeAPIReady=function(){ytReady=true;say("");sync()};
+  var ytTries=0;
+  function loadYt(){
+    if(ytReady)return;
+    ytTries++;
+    var s=document.createElement("script");
+    s.src="https://www.youtube.com/iframe_api";
+    s.onerror=function(){say("Carregando o tocador de vídeo… verifique a internet do telão.")};
+    document.head.appendChild(s);
+    setTimeout(function(){
+      if(!ytReady){
+        say("Carregando o tocador de vídeo… se demorar, verifique a internet do telão.");
+        if(ytTries<6)loadYt();
+      }
+    },8000);
+  }
 
   if(!sb){$("loginBox").hidden=false;$("login").hidden=true;$("loginMsg").textContent=(SUPABASE_URL&&SUPABASE_KEY)?"Não foi possível carregar o sistema de login. Verifique a internet e recarregue a página.":"Preencha SUPABASE_URL e SUPABASE_KEY no início do código deste arquivo.";return}
 
@@ -152,14 +167,14 @@ ol small{display:block;color:var(--muted)}
   $("go").addEventListener("click",function(){
     started=true;$("start").hidden=true;$("stage").hidden=false;$("install").hidden=true;keepAwake();cursorIdle();
     try{var p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})}catch(e){}
-    var s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s);
+    loadYt();
     sb.channel("telao").on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},function(){load()}).subscribe();
     sb.channel("elogios").on("broadcast",{event:"elogio"},function(m){
       var e=String((m&&m.payload||{}).e||"");
       if(curId==null||ELOGIOS.indexOf(e)<0)return;
       bolha(e);
     }).subscribe();
-    setInterval(load,10000);
+    setInterval(load,5000);
     load();
   });
 
@@ -196,9 +211,13 @@ ol small{display:block;color:var(--muted)}
   }
 
   function sync(){
-    if(!started||!ytReady||busy)return;
+    if(!started||busy)return;
     var c=cur();
-    if(c){if(c.id!==curId)play(c);return}
+    if(!ytReady){
+      if(c)say("Música recebida: "+c.musica+" — aguardando o tocador de vídeo carregar…");
+      return;
+    }
+    if(c){closeGap();if(c.id!==curId)play(c);return}
     if(curId!==null){curId=null;live(false)}
     if(!gap&&nextWaiting())openGap(null);
   }
@@ -209,8 +228,14 @@ ol small{display:block;color:var(--muted)}
     curId=c.id;clearTimeout(errTimer);say("");
     if(!/^[A-Za-z0-9_-]{11}$/.test(c.youtube_id||"")){fail(c.id);return}
     live(true);
-    if(player&&player.loadVideoById){player.loadVideoById(c.youtube_id)}
-    else{player=new YT.Player("player",{width:"100%",height:"100%",videoId:c.youtube_id,playerVars:{autoplay:1,rel:0,playsinline:1},events:{onStateChange:onState,onError:function(){fail(curId)}}})}
+    try{
+      if(player&&player.loadVideoById){player.loadVideoById(c.youtube_id)}
+      else{player=new YT.Player("player",{width:"100%",height:"100%",videoId:c.youtube_id,playerVars:{autoplay:1,rel:0,playsinline:1},events:{onStateChange:onState,onError:function(){fail(curId)}}})}
+    }catch(e){
+      player=null;curId=null;
+      say("O tocador de vídeo travou. Tentando de novo…");
+      setTimeout(load,1500);
+    }
   }
   function onState(e){
     if(e.data===1){closeGap()}
@@ -225,21 +250,34 @@ ol small{display:block;color:var(--muted)}
   async function finish(id,noScore){
     if(id==null||id!==curId||busy)return;
     busy=true;clearTimeout(errTimer);
-    var c=rows.find(function(i){return i.id===id})||{},score=null,upd={status:"concluido",concluido_em:new Date().toISOString()};
-    if(!noScore){
-      await new Promise(function(r){setTimeout(r,1500)});
-      var p=await sb.from("pedidos").select("nota_tempo,nota_afinacao").eq("id",id).single();
-      var v=await sb.rpc("votos_resumo",{p_pedido:id});
-      var vr=v.data&&v.data[0],pub=(vr&&vr.total>0&&vr.media!=null)?Number(vr.media):null;
-      var t=p.data&&p.data.nota_tempo!=null?Number(p.data.nota_tempo):null;
-      var a=p.data&&p.data.nota_afinacao!=null?Number(p.data.nota_afinacao):null;
-      var parts=[t,a,pub].filter(function(x){return x!=null});
-      var fin=parts.length?Math.round(parts.reduce(function(s,x){return s+x},0)/parts.length*10)/10:null;
-      upd.nota_publico=pub;upd.nota_final=fin;
-      if(fin!=null)score={nome:c.nome,musica:c.musica,tempo:t,afin:a,pub:pub,final:fin};
+    var c=rows.find(function(i){return i.id===id})||{},score=null,upd={status:"concluido",concluido_em:new Date().toISOString()},gravou=false;
+    try{
+      if(!noScore){
+        await new Promise(function(r){setTimeout(r,1500)});
+        var p=await sb.from("pedidos").select("nota_tempo,nota_afinacao").eq("id",id).single();
+        var v=await sb.rpc("votos_resumo",{p_pedido:id});
+        var vr=v.data&&v.data[0],pub=(vr&&vr.total>0&&vr.media!=null)?Number(vr.media):null;
+        var t=p.data&&p.data.nota_tempo!=null?Number(p.data.nota_tempo):null;
+        var a=p.data&&p.data.nota_afinacao!=null?Number(p.data.nota_afinacao):null;
+        var parts=[t,a,pub].filter(function(x){return x!=null});
+        var fin=parts.length?Math.round(parts.reduce(function(s,x){return s+x},0)/parts.length*10)/10:null;
+        upd.nota_publico=pub;upd.nota_final=fin;
+        if(fin!=null)score={nome:c.nome,musica:c.musica,tempo:t,afin:a,pub:pub,final:fin};
+      }
+      var u=await sb.from("pedidos").update(upd).eq("id",id).eq("status","cantando").select("id");
+      gravou=!u.error&&!!(u.data&&u.data.length);
+      if(!gravou){
+        // já concluída pelo painel conta como ok; senão avisa e não repete a música
+        var chk=await sb.from("pedidos").select("status").eq("id",id).maybeSingle();
+        gravou=!!(chk.data&&chk.data.status==="concluido");
+      }
+    }catch(e){gravou=false}
+    busy=false;
+    if(!gravou){
+      say("Não consegui concluir a música no sistema. Conclua pelo painel do organizador.");
+      load();return;
     }
-    await sb.from("pedidos").update(upd).eq("id",id);
-    curId=null;busy=false;live(false);
+    curId=null;live(false);
     try{player&&player.stopVideo&&player.stopVideo()}catch(e){}
     openGap(score);
     load();
@@ -255,6 +293,7 @@ ol small{display:block;color:var(--muted)}
   }
   function tickGap(first){
     if(!gap)return;
+    if(cur()){closeGap();sync();return} // painel chamou alguém: não chama outro por cima
     var nx=nextWaiting();
     if(nx){
       if(!gap.counting){gap.counting=true;gap.left=GAP}
@@ -265,7 +304,21 @@ ol small{display:block;color:var(--muted)}
         var id=nx.id;
         safeTimer=setTimeout(closeGap,8000);
         busy=true;
-        sb.from("pedidos").update({status:"cantando"}).eq("id",id).eq("status","aguardando").then(function(){busy=false;load()});
+        sb.from("pedidos").update({status:"cantando",fila_seq:null}).eq("id",id).eq("status","aguardando").select("id").then(function(r){
+          busy=false;
+          if(r.error||!r.data||!r.data.length){
+            say("Não consegui chamar o próximo automaticamente. Chame pelo painel do organizador.");
+            clearTimeout(safeTimer);
+            if(gap&&!tick){gap.left=3;tick=setInterval(tickGap,1000)}
+          }
+          load();
+        },function(){
+          busy=false;
+          say("Não consegui chamar o próximo automaticamente. Chame pelo painel do organizador.");
+          clearTimeout(safeTimer);
+          if(gap&&!tick){gap.left=3;tick=setInterval(tickGap,1000)}
+          load();
+        });
       }
     }else{
       gap.counting=false;
