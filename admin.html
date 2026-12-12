@@ -72,6 +72,7 @@ li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')}</script>
 <script>
 (function(){
   // ====== CONFIGURAÇÃO ======
@@ -82,7 +83,7 @@ li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   var msg=$("msg"),login=$("login"),painel=$("painel"),lista=$("lista"),cont=$("cont");
   var sb=null,started=false,pubTimer=null;
   try{ if(SUPABASE_URL&&SUPABASE_KEY) sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){}
-  if(!sb){msg.textContent="Preencha SUPABASE_URL e SUPABASE_KEY no início do código deste arquivo.";return}
+  if(!sb){msg.textContent=(SUPABASE_URL&&SUPABASE_KEY)?"Não foi possível carregar o sistema de login. Verifique a internet e recarregue a página.":"Preencha SUPABASE_URL e SUPABASE_KEY no início do código deste arquivo.";return}
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function fmt(n){return Number(n).toFixed(1).replace(".",",")}
   function nums(campo,val){

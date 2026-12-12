@@ -162,6 +162,7 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')}</script>
 <script>
 (function(){
   // ====== CONFIGURAÇÃO ======
@@ -170,6 +171,11 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
   var YOUTUBE_API_KEY = "AIzaSyAoCmj8gzuMRrKnd6CEPNOeK7aSL4M-ecc";
   // ==========================
   var $=function(id){return document.getElementById(id)};
+  if(!window.supabase){
+    var aviso=document.createElement("p");aviso.className="err";
+    aviso.textContent="Não foi possível carregar o sistema de login. Verifique a internet e recarregue a página.";
+    document.querySelector(".app").appendChild(aviso);return;
+  }
   var hashAtStart=location.hash||"";
   var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   var me=null,rows=[],mode="login",yt={q:"",items:[]},ID=/^[A-Za-z0-9_-]{11}$/,busy=false,lastUid=undefined,myVote={};

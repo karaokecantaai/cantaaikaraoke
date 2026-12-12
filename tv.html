@@ -112,6 +112,7 @@ ol small{display:block;color:var(--muted)}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')}</script>
 <script>
 (function(){
   // ====== CONFIGURAÇÃO ======
@@ -128,7 +129,7 @@ ol small{display:block;color:var(--muted)}
   function fmt(n){return Number(n).toFixed(1).replace(".",",")}
   window.onYouTubeIframeAPIReady=function(){ytReady=true;sync()};
 
-  if(!sb){$("loginBox").hidden=false;$("login").hidden=true;$("loginMsg").textContent="Preencha SUPABASE_URL e SUPABASE_KEY no início do código deste arquivo.";return}
+  if(!sb){$("loginBox").hidden=false;$("login").hidden=true;$("loginMsg").textContent=(SUPABASE_URL&&SUPABASE_KEY)?"Não foi possível carregar o sistema de login. Verifique a internet e recarregue a página.":"Preencha SUPABASE_URL e SUPABASE_KEY no início do código deste arquivo.";return}
 
   async function boot(){
     var s=await sb.auth.getSession();
