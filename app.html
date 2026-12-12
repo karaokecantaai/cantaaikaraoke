@@ -178,7 +178,7 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
   }
   var hashAtStart=location.hash||"";
   var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  var me=null,rows=[],mode="login",yt={q:"",items:[]},ID=/^[A-Za-z0-9_-]{11}$/,busy=false,lastUid=undefined,myVote={};
+  var me=null,rows=[],reserve=[],mode="login",yt={q:"",items:[]},ID=/^[A-Za-z0-9_-]{11}$/,busy=false,lastUid=undefined,myVote={};
   var dev="";try{dev=localStorage.getItem("cantaai_dev")||""}catch(e){}
   if(!dev){dev=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():("d"+Date.now()+Math.random().toString(36).slice(2));try{localStorage.setItem("cantaai_dev",dev)}catch(e){}}
   try{myVote=JSON.parse(localStorage.getItem("cantaai_votos")||"{}")}catch(e){}
@@ -275,7 +275,10 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
     if(!me)return;
     var r=await sb.from("fila").select("*").order("ordem");
     if(r.error)return;
-    rows=r.data;renderNow();renderQueue();renderResults();loadLast();loadRank();
+    rows=r.data;
+    var rv=await sb.from("pedidos").select("id,musica,youtube_id").eq("user_id",me.id).eq("status","aguardando").is("fila_seq",null).order("id");
+    reserve=rv.error?[]:(rv.data||[]);
+    renderNow();renderQueue();renderResults();loadLast();loadRank();
   }
   var ELOGIOS=["🔥","👏","😍","🤩","🎉","🙌","💃","🎤","❤️","👑"];
   var chE=sb.channel("elogios");chE.subscribe();
@@ -315,10 +318,13 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
   function renderQueue(){
     var wait=rows.filter(function(i){return i.status==="aguardando"});
     var top=wait.slice(0,10);
-    $("queue").innerHTML=top.length?top.map(function(i,k){
+    var qh=top.map(function(i,k){
       var mine=me&&i.user_id===me.id;
       return '<li class="'+(mine?"me":"")+'"><span class="lead"><span class="pos">'+(k+1)+'</span><span>'+esc(i.musica)+(mine?'<span class="tag">Você</span>':'')+'<small>'+esc(i.nome)+'</small></span></span>'+(mine?'<button class="sm r" type="button" data-del="'+i.id+'">Remover</button>':'')+'</li>';
-    }).join(""):'<li class="muted">A fila está vazia. Escolha uma música!</li>';
+    }).join("")+(reserve.length?reserve.map(function(i){
+      return '<li class="me"><span class="lead"><span class="pos">R</span><span>'+esc(i.musica)+'<span class="tag">Reserva</span><small>Entra na fila quando você for chamado</small></span></span><button class="sm r" type="button" data-del="'+i.id+'">Remover</button></li>';
+    }).join(""):"");
+    $("queue").innerHTML=qh||'<li class="muted">A fila está vazia. Escolha uma música!</li>';
     var mineAll=wait.map(function(i,k){return {i:i,k:k}}).filter(function(x){return me&&x.i.user_id===me.id});
     var extra=wait.length>10?("+"+(wait.length-10)+" na fila. "):"";
     var mp=mineAll.filter(function(x){return x.k>=10});
@@ -381,7 +387,7 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
   function renderResults(){
     $("fechar").hidden=!yt.items.length;
     var h=yt.items.map(function(i){
-      var t=trunc(clean(i.t)),done=me&&rows.some(function(r){return r.user_id===me.id&&r.youtube_id===i.id});
+      var t=trunc(clean(i.t)),done=me&&(rows.some(function(r){return r.user_id===me.id&&r.youtube_id===i.id})||reserve.some(function(r){return r.youtube_id===i.id}));
       return '<li><span>'+esc(t)+'<small>'+esc(i.c)+'</small></span><button class="sm" type="button" data-id="'+esc(i.id)+'" data-t="'+esc(t)+'" data-a="'+esc(trunc(i.c))+'"'+(done?' disabled':'')+'>'+(done?'Na fila':'Adicionar')+'</button></li>';
     }).join("");
     if(yt.items.length&&!yt.more)h+='<li style="justify-content:center"><button class="sm" type="button" data-more="1">Não achou? Ver mais resultados</button></li>';
@@ -399,7 +405,7 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
     await load();
     var wait=rows.filter(function(i){return i.status==="aguardando"}),pos=0;
     wait.forEach(function(i,k){if(i.user_id===me.id&&i.youtube_id===b.getAttribute("data-id"))pos=k+1});
-    $("msg").textContent="Adicionada! Posição atual na fila: "+(pos||"—")+".";
+    $("msg").textContent=pos?("Adicionada! Posição atual na fila: "+pos+"."):"Adicionada à sua reserva! Ela entra no fim da fila quando você for chamado ao palco.";
   });
 
   sb.channel("fila").on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},function(){load()}).subscribe();
