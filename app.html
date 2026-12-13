@@ -154,6 +154,19 @@ label.btn{cursor:pointer;text-align:center}
         <button class="btn" id="perfilSalvar" type="button">Salvar perfil</button>
       </div>
       <p class="msg" id="perfilMsg" role="status"></p>
+      <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
+        <button class="sm r" id="excluirContaBtn" type="button">Excluir minha conta</button>
+        <div id="excluirContaBox" hidden>
+          <p style="color:#ffb3a7">Isso apaga tudo para sempre: sua conta, seu nome, sua foto, suas músicas pedidas e seu lugar no ranking. Não tem como desfazer.</p>
+          <label for="excluirSenha">Digite sua senha para confirmar</label>
+          <input id="excluirSenha" type="password" autocomplete="current-password">
+          <div class="perfil-acoes">
+            <button class="sm" id="excluirCancelar" type="button">Cancelar</button>
+            <button class="sm r" id="excluirConfirmar" type="button">Excluir para sempre</button>
+          </div>
+          <p class="msg" id="excluirMsg" role="status"></p>
+        </div>
+      </div>
     </section>
 
     <section class="card glow" aria-labelledby="hNow">
@@ -312,6 +325,33 @@ label.btn{cursor:pointer;text-align:center}
       $("perfilMsg").textContent="Perfil salvo! Seu nome e sua foto já aparecem para todo mundo.";
     }catch(e){$("perfilMsg").textContent="Não consegui salvar agora. Verifique a internet e tente de novo."}
     btn.disabled=false;
+  });
+
+  /* ---------- excluir minha conta ---------- */
+  $("excluirContaBtn").addEventListener("click",function(){
+    $("excluirContaBox").hidden=false;$("excluirContaBtn").hidden=true;$("excluirSenha").focus();
+  });
+  $("excluirCancelar").addEventListener("click",function(){
+    $("excluirContaBox").hidden=true;$("excluirContaBtn").hidden=false;$("excluirSenha").value="";$("excluirMsg").textContent="";
+  });
+  $("excluirConfirmar").addEventListener("click",async function(){
+    if(!me)return;
+    var pw=$("excluirSenha").value,btn=$("excluirConfirmar");
+    if(!pw){$("excluirMsg").textContent="Digite sua senha para confirmar.";return}
+    btn.disabled=true;$("excluirMsg").textContent="Excluindo sua conta…";
+    try{
+      var login=await sb.auth.signInWithPassword({email:me.email,password:pw});
+      if(login.error){$("excluirMsg").textContent="Senha incorreta. Sua conta não foi excluída.";btn.disabled=false;return}
+      var r=await sb.rpc("excluir_minha_conta");
+      if(r.error)throw r.error;
+      try{localStorage.removeItem("cantaai_votos")}catch(e2){}
+      await sb.auth.signOut();
+      $("err").textContent="Sua conta foi excluída. Obrigado por cantar com a gente! 🎤";
+    }catch(e){
+      var m=(e&&e.message)||"";
+      $("excluirMsg").textContent=/organizador/i.test(m)?"A conta do organizador não pode ser excluída pelo app.":"Não consegui excluir agora. Verifique a internet e tente de novo.";
+      btn.disabled=false;
+    }
   });
 
   /* ---------- login ---------- */

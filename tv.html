@@ -373,6 +373,9 @@ ol small{display:block;color:var(--muted)}
   function renderGap(nx){
     if(!gap)return;
     var h="",s=gap.score;
+    var chave=(s?s.pid:"")+"|"+(nx?nx.id:"")+"|"+perfisEm;
+    if(gap.chave===chave){var cont=$("gap").querySelector(".cont");if(cont)cont.textContent=Math.max(gap.left,0);return}
+    gap.chave=chave;
     if(s){
       if(s.pid!==lastJurPid){lastJurPid=s.pid;curFem=jurAlt===1;jurAlt=curFem?0:1;try{localStorage.setItem("cantaai_jurado_alt",String(jurAlt))}catch(e){}}
       var cls=curFem?"f":"m",src=curFem?"jurada.webp":"jurado.webp";
