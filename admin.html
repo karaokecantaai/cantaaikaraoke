@@ -48,7 +48,11 @@ li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 [hidden]{display:none!important}
 #msg{color:var(--accent);min-height:1.4em}
 .rk{padding-left:1.6em;margin:0 0 12px}
-.rk li{background:none;border:0;padding:3px 0;margin:0;border-radius:0}
+.rk li{background:none;border:0;padding:3px 0;margin:0;border-radius:0;display:flex;align-items:center;gap:10px}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:0 0 auto;display:inline-grid;place-items:center;background:linear-gradient(135deg,#6d0a1b,#a30f2c);color:var(--accent);font-weight:800;font-size:1.15rem;box-shadow:0 0 0 2px var(--accent),0 0 12px rgba(255,216,77,.35);vertical-align:middle}
+.avatar.sm{width:30px;height:30px;font-size:.95rem}
+.avatar.lg{width:76px;height:76px;font-size:2rem}
+.quem{display:flex;align-items:center;gap:10px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -89,6 +93,25 @@ li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   if(!sb){msg.textContent=(SUPABASE_URL&&SUPABASE_KEY)?"Não foi possível carregar o sistema de login. Verifique a internet e recarregue a página.":"Preencha SUPABASE_URL e SUPABASE_KEY no início do código deste arquivo.";return}
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function fmt(n){return Number(n).toFixed(1).replace(".",",")}
+
+  /* ---------- perfis (nome e foto) ---------- */
+  var perfis={},perfisEm=0,perfisBusy=false;
+  async function loadPerfis(force){
+    if(perfisBusy||(!force&&Date.now()-perfisEm<60000))return;
+    perfisBusy=true;
+    try{
+      var r=await sb.from("perfis").select("user_id,nome,foto");
+      if(!r.error){perfis={};(r.data||[]).forEach(function(p){perfis[p.user_id]=p});perfisEm=Date.now()}
+    }catch(e){}
+    perfisBusy=false;
+  }
+  function nomePerfil(i){var p=i&&perfis[i.user_id];return (p&&p.nome)||(i&&i.nome)||"Cantor"}
+  function avatarHtml(i,cls){
+    var p=i&&perfis[i.user_id],nome=nomePerfil(i);
+    if(p&&p.foto&&/^data:image\/(jpeg|png|webp);base64,/.test(p.foto))
+      return '<img class="avatar '+(cls||"")+'" src="'+esc(p.foto)+'" alt="">';
+    return '<span class="avatar '+(cls||"")+'" aria-hidden="true">'+esc(nome.trim().charAt(0).toUpperCase()||"?")+'</span>';
+  }
   function nums(campo,val){
     var h='<div class="nums">';
     for(var n=0;n<=10;n++)h+='<button type="button" data-campo="'+campo+'" data-n="'+n+'" aria-pressed="'+(val!=null&&Number(val)===n)+'">'+n+'</button>';
@@ -97,7 +120,7 @@ li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   var mainRows=[],reserveRows=[];
   function itemHtml(i,rotulo,reserva){
     var now=i.status==="cantando";
-    var h='<li class="'+(now?"now":reserva?"reserva":"")+'"><div class="t">'+rotulo+esc(i.musica)+(reserva?'<span class="tag">Reserva</span>':"")+'</div><div class="muted">'+esc(i.nome)+(reserva?" · entra na fila quando o cantor for chamado":"")+'</div><div class="btns">'+
+    var h='<li class="'+(now?"now":reserva?"reserva":"")+'"><div class="t">'+rotulo+esc(i.musica)+(reserva?'<span class="tag">Reserva</span>':"")+'</div><div class="muted quem">'+avatarHtml(i,"sm")+"<span>"+esc(nomePerfil(i))+(reserva?" · entra na fila quando o cantor for chamado":"")+"</span></div><div class=\"btns\">"+
       (now?'<button data-a="fim" data-id="'+i.id+'">Concluir</button>':'<button data-a="chamar" data-id="'+i.id+'">Chamar ao palco</button>')+
       '<button class="r" data-a="del" data-id="'+i.id+'">Remover</button></div>';
     if(now){
@@ -106,6 +129,7 @@ li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
     return h+'</li>';
   }
   async function load(){
+    await loadPerfis(false);
     var r=await sb.from("fila").select("*").order("ordem");
     if(r.error){msg.textContent="Erro ao carregar a fila. Verifique a internet e recarregue a página.";return}
     mainRows=r.data||[];
@@ -137,7 +161,7 @@ li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   async function loadRank(){
     var r=await sb.from("ranking").select("*").order("posicao").limit(10);
     if(r.error)return;
-    $("rk").innerHTML=r.data.length?r.data.map(function(x){return "<li>"+esc(x.nome)+" — média "+fmt(x.media)+" ("+x.apresentacoes+(x.apresentacoes===1?" música":" músicas")+")</li>"}).join(""):"<li class=\"muted\">Ainda sem notas.</li>";
+    $("rk").innerHTML=r.data.length?r.data.map(function(x){return "<li>"+avatarHtml(x,"sm")+"<span>"+esc(nomePerfil(x))+" — média "+fmt(x.media)+" ("+x.apresentacoes+(x.apresentacoes===1?" música":" músicas")+")</span></li>"}).join(""):"<li class=\"muted\">Ainda sem notas.</li>";
   }
   async function pubUpdate(){
     var el=$("pub");if(!el)return;

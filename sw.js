@@ -1,4 +1,4 @@
-var C = "cantaai-v12";
+var C = "cantaai-v13";
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(C).then(function (c) {
     return Promise.all(["app.html", "tv.html", "admin.html", "jurado.webp", "jurada.webp", "icon-192.png", "tv-192.png", "adm-192.png"].map(function (u) {

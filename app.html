@@ -76,6 +76,15 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
 .tag{font-size:.72rem;background:var(--accent);color:var(--ink);border-radius:6px;padding:1px 7px;font-weight:600;margin-left:6px}
 .lead{display:flex;gap:10px;align-items:center}
 .lead>span:last-child{flex:1;min-width:0}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:0 0 auto;display:inline-grid;place-items:center;background:linear-gradient(135deg,#6d0a1b,#a30f2c);color:var(--accent);font-weight:800;font-size:1.15rem;box-shadow:0 0 0 2px var(--accent),0 0 12px rgba(255,216,77,.35);vertical-align:middle}
+.avatar.sm{width:30px;height:30px;font-size:.95rem}
+.avatar.lg{width:76px;height:76px;font-size:2rem}
+#userBox{display:flex;align-items:center;gap:8px}
+.now-head{display:flex;align-items:center;gap:14px}
+.perfil-grid{display:flex;gap:16px;align-items:center}
+.perfil-grid .campos{flex:1;min-width:0}
+.perfil-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+label.btn{cursor:pointer;text-align:center}
 </style>
 </head>
 <body>
@@ -129,6 +138,24 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
   </section>
 
   <div id="appBox" hidden>
+    <section class="card" aria-labelledby="hPerfil">
+      <h2 id="hPerfil">Meu perfil</h2>
+      <div class="perfil-grid">
+        <span id="perfilFoto"></span>
+        <div class="campos">
+          <label for="perfilNome">Seu nome (aparece na fila, no ranking e no telão)</label>
+          <input id="perfilNome" maxlength="20" autocomplete="nickname">
+        </div>
+      </div>
+      <div class="perfil-acoes">
+        <label class="btn" for="perfilArquivo">📷 Escolher foto</label>
+        <input id="perfilArquivo" type="file" accept="image/*" hidden>
+        <button class="sm r" id="perfilRemoverFoto" type="button">Remover foto</button>
+        <button class="btn" id="perfilSalvar" type="button">Salvar perfil</button>
+      </div>
+      <p class="msg" id="perfilMsg" role="status"></p>
+    </section>
+
     <section class="card glow" aria-labelledby="hNow">
       <h2 id="hNow">Cantando agora</h2>
       <div id="now"><p class="muted">Ninguém no palco no momento.</p></div>
@@ -189,7 +216,103 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
   function dec(s){var t=document.createElement("textarea");t.innerHTML=s;return t.value}
   function clean(t){return String(t||"").replace(/#\S+/g,"").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,"").replace(/\s+/g," ").trim()}
   function nomeDe(u){return (u.user_metadata&&u.user_metadata.nome)||(u.email||"").split("@")[0]||"Cantor"}
+
+  /* ---------- perfis (nome e foto) ---------- */
+  var perfis={},perfisEm=0,perfisBusy=false;
+  async function loadPerfis(force){
+    if(perfisBusy||(!force&&Date.now()-perfisEm<60000))return;
+    perfisBusy=true;
+    try{
+      var r=await sb.from("perfis").select("user_id,nome,foto");
+      if(!r.error){perfis={};(r.data||[]).forEach(function(p){perfis[p.user_id]=p});perfisEm=Date.now()}
+    }catch(e){}
+    perfisBusy=false;
+  }
+  function nomePerfil(i){var p=i&&perfis[i.user_id];return (p&&p.nome)||(i&&i.nome)||"Cantor"}
+  function avatarHtml(i,cls){
+    var p=i&&perfis[i.user_id],nome=nomePerfil(i);
+    if(p&&p.foto&&/^data:image\/(jpeg|png|webp);base64,/.test(p.foto))
+      return '<img class="avatar '+(cls||"")+'" src="'+esc(p.foto)+'" alt="">';
+    return '<span class="avatar '+(cls||"")+'" aria-hidden="true">'+esc(nome.trim().charAt(0).toUpperCase()||"?")+'</span>';
+  }
   function fmt(n){return Number(n).toFixed(1).replace(".",",")}
+
+  /* ---------- meu perfil ---------- */
+  var fotoNova=undefined; // undefined = nao mexer, null = remover, texto = foto nova
+  function meuRow(){return me?{user_id:me.id,nome:nomeDe(me)}:null}
+  function renderWho(){
+    if(!me)return;
+    $("who").innerHTML=avatarHtml(meuRow(),"sm")+" "+esc(nomePerfil(meuRow()));
+  }
+  function renderPerfilForm(){
+    if(!me)return;
+    var p=perfis[me.id];
+    $("perfilNome").value=nomePerfil(meuRow());
+    if(fotoNova)$("perfilFoto").innerHTML='<img class="avatar lg" src="'+esc(fotoNova)+'" alt="">';
+    else if(fotoNova===null)$("perfilFoto").innerHTML=avatarHtml({user_id:"",nome:$("perfilNome").value||nomeDe(me)},"lg");
+    else $("perfilFoto").innerHTML=avatarHtml(meuRow(),"lg");
+    $("perfilRemoverFoto").hidden=!(fotoNova||(p&&p.foto));
+  }
+  async function garantirPerfil(){
+    if(!me)return;
+    await loadPerfis(true);
+    if(me&&!perfis[me.id]){
+      try{
+        var r=await sb.from("perfis").upsert({user_id:me.id,nome:nomeDe(me)},{onConflict:"user_id",ignoreDuplicates:true});
+        if(!r.error)perfis[me.id]={user_id:me.id,nome:nomeDe(me),foto:null};
+      }catch(e){}
+    }
+    renderWho();renderPerfilForm();renderNow();renderQueue();loadRank();
+  }
+  $("perfilArquivo").addEventListener("change",async function(e){
+    var f=e.target.files&&e.target.files[0];e.target.value="";
+    if(!f)return;
+    $("perfilMsg").textContent="Preparando a foto…";
+    try{
+      var bmp=null;
+      if(window.createImageBitmap){try{bmp=await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e2){bmp=await createImageBitmap(f)}}
+      if(!bmp){
+        bmp=await new Promise(function(ok,err){
+          var img=new Image(),url=URL.createObjectURL(f);
+          img.onload=function(){URL.revokeObjectURL(url);ok(img)};
+          img.onerror=function(){URL.revokeObjectURL(url);err(new Error("img"))};
+          img.src=url;
+        });
+      }
+      var lado=Math.min(bmp.width,bmp.height),sx=(bmp.width-lado)/2,sy=(bmp.height-lado)/2;
+      var cv=document.createElement("canvas");cv.width=256;cv.height=256;
+      cv.getContext("2d").drawImage(bmp,sx,sy,lado,lado,0,0,256,256);
+      if(bmp.close)bmp.close();
+      fotoNova=cv.toDataURL("image/jpeg",0.8);
+      renderPerfilForm();
+      $("perfilMsg").textContent="Foto pronta. Toque em Salvar perfil.";
+    }catch(e3){$("perfilMsg").textContent="Não consegui ler essa foto. Tente outra imagem."}
+  });
+  $("perfilRemoverFoto").addEventListener("click",function(){
+    fotoNova=null;renderPerfilForm();
+    $("perfilMsg").textContent="Foto removida. Toque em Salvar perfil para confirmar.";
+  });
+  $("perfilSalvar").addEventListener("click",async function(){
+    if(!me)return;
+    var nome=$("perfilNome").value.trim().slice(0,20);
+    if(nome.length<2){$("perfilMsg").textContent="Digite seu nome (mínimo 2 letras).";return}
+    var btn=$("perfilSalvar");btn.disabled=true;
+    $("perfilMsg").textContent="Salvando…";
+    try{
+      var dados={user_id:me.id,nome:nome,atualizado_em:new Date().toISOString()};
+      if(fotoNova!==undefined)dados.foto=fotoNova;
+      var r=await sb.from("perfis").upsert(dados,{onConflict:"user_id"});
+      if(r.error)throw r.error;
+      await sb.auth.updateUser({data:{nome:nome}});
+      if(me.user_metadata)me.user_metadata.nome=nome;
+      var antes=perfis[me.id]||{};
+      perfis[me.id]={user_id:me.id,nome:nome,foto:fotoNova!==undefined?fotoNova:(antes.foto||null)};
+      fotoNova=undefined;
+      renderWho();renderPerfilForm();renderNow();renderQueue();loadRank();
+      $("perfilMsg").textContent="Perfil salvo! Seu nome e sua foto já aparecem para todo mundo.";
+    }catch(e){$("perfilMsg").textContent="Não consegui salvar agora. Verifique a internet e tente de novo."}
+    btn.disabled=false;
+  });
 
   /* ---------- login ---------- */
   function setMode(m){
@@ -230,7 +353,7 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
     var id=u?u.id:null,changed=id!==lastUid;lastUid=id;me=u||null;
     if(me)viewRec=false;
     render();
-    if(me&&!recovering&&changed){$("who").textContent=nomeDe(me);load()}
+    if(me&&!recovering&&changed){fotoNova=undefined;renderWho();renderPerfilForm();load();garantirPerfil()}
   }
   if(/error_code=|error=access_denied/.test(hashAtStart)){
     $("err").textContent="O link expirou ou já foi usado. Toque em “Esqueci minha senha” para pedir outro.";
@@ -280,6 +403,7 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
     var rv=await sb.from("pedidos").select("id,musica,youtube_id").eq("user_id",me.id).eq("status","aguardando").is("fila_seq",null).order("id");
     reserve=rv.error?[]:(rv.data||[]);
     renderNow();renderQueue();renderResults();loadLast();loadRank();
+    loadPerfis(false).then(function(){renderWho();renderNow();renderQueue();loadRank()});
   }
   var ELOGIOS=["🔥","👏","😍","🤩","🎉","🙌","💃","🎤","❤️","👑","😂","🥳","💯","⭐","🎶","🕺","😎","🍻","✨","🎸"];
   var chE=sb.channel("elogios");chE.subscribe();
@@ -297,7 +421,7 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
   function renderNow(){
     var cur=rows.find(function(i){return i.status==="cantando"}),h;
     if(!cur){$("now").innerHTML='<p class="muted">Ninguém no palco no momento.</p>';return}
-    h='<div class="now-name">'+esc(cur.nome)+'</div><div>'+esc(cur.musica)+'</div>';
+    h='<div class="now-head">'+avatarHtml(cur,"lg")+'<div><div class="now-name">'+esc(nomePerfil(cur))+'</div><div>'+esc(cur.musica)+'</div></div></div>';
     if(me&&cur.user_id===me.id){h+='<p class="msg">É a sua vez. Bom show!</p>'}
     else{
       var v=myVote[cur.id];
@@ -321,7 +445,7 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
     var top=wait.slice(0,10);
     var qh=top.map(function(i,k){
       var mine=me&&i.user_id===me.id;
-      return '<li class="'+(mine?"me":"")+'"><span class="lead"><span class="pos">'+(k+1)+'</span><span>'+esc(i.musica)+(mine?'<span class="tag">Você</span>':'')+'<small>'+esc(i.nome)+'</small></span></span>'+(mine?'<button class="sm r" type="button" data-del="'+i.id+'">Remover</button>':'')+'</li>';
+      return '<li class="'+(mine?"me":"")+'"><span class="lead"><span class="pos">'+(k+1)+'</span>'+avatarHtml(i)+'<span>'+esc(i.musica)+(mine?'<span class="tag">Você</span>':'')+'<small>'+esc(nomePerfil(i))+'</small></span></span>'+(mine?'<button class="sm r" type="button" data-del="'+i.id+'">Remover</button>':'')+'</li>';
     }).join("")+(reserve.length?reserve.map(function(i){
       return '<li class="me"><span class="lead"><span class="pos">R</span><span>'+esc(i.musica)+'<span class="tag">Reserva</span><small>Entra na fila quando você for chamado</small></span></span><button class="sm r" type="button" data-del="'+i.id+'">Remover</button></li>';
     }).join(""):"");
@@ -341,7 +465,7 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
     var all=r.data,top=all.slice(0,10);
     $("rank").innerHTML=top.length?top.map(function(x){
       var mine=me&&x.user_id===me.id;
-      return '<li class="'+(mine?"me":"")+'"><span class="lead"><span class="pos">'+x.posicao+'</span><span>'+esc(x.nome)+(mine?'<span class="tag">Você</span>':'')+'<small>'+x.apresentacoes+(x.apresentacoes===1?" música":" músicas")+'</small></span></span><strong style="color:var(--accent);font-size:1.2rem">'+fmt(x.media)+'</strong></li>';
+      return '<li class="'+(mine?"me":"")+'"><span class="lead"><span class="pos">'+x.posicao+'</span>'+avatarHtml(x)+'<span>'+esc(nomePerfil(x))+(mine?'<span class="tag">Você</span>':'')+'<small>'+x.apresentacoes+(x.apresentacoes===1?" música":" músicas")+'</small></span></span><strong style="color:var(--accent);font-size:1.2rem">'+fmt(x.media)+'</strong></li>';
     }).join(""):'<li class="muted">Ainda não há notas. Cante e apareça no ranking!</li>';
     var mi=me&&all.find(function(x){return x.user_id===me.id});
     $("myrank").textContent=(mi&&mi.posicao>10)?("Você está em "+mi.posicao+"º lugar, com média "+fmt(mi.media)+"."):"";
@@ -464,7 +588,7 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
   $("results").addEventListener("click",async function(e){
     var b=e.target.closest("button[data-id]");if(!b||!me)return;
     b.disabled=true;
-    var r=await sb.from("pedidos").insert({nome:nomeDe(me).slice(0,20),musica:b.getAttribute("data-t"),artista:b.getAttribute("data-a"),youtube_id:b.getAttribute("data-id"),user_id:me.id,device_id:dev});
+    var r=await sb.from("pedidos").insert({nome:nomePerfil(meuRow()).slice(0,20),musica:b.getAttribute("data-t"),artista:b.getAttribute("data-a"),youtube_id:b.getAttribute("data-id"),user_id:me.id,device_id:dev});
     if(r.error){$("msg").textContent="Não foi possível adicionar. Tente de novo.";b.disabled=false;return}
     await load();
     var wait=rows.filter(function(i){return i.status==="aguardando"}),pos=0;
