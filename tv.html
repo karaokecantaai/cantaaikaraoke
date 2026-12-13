@@ -217,7 +217,7 @@ ol small{display:block;color:var(--muted)}
       if(c)say("Música recebida: "+c.musica+" — aguardando o tocador de vídeo carregar…");
       return;
     }
-    if(c){closeGap();if(c.id!==curId)play(c);return}
+    if(c){if(!(gap&&gap.score&&Date.now()<gap.until))closeGap();if(c.id!==curId)play(c);return}
     if(curId!==null){curId=null;live(false)}
     if(!gap&&nextWaiting())openGap(null);
   }
@@ -238,7 +238,7 @@ ol small{display:block;color:var(--muted)}
     }
   }
   function onState(e){
-    if(e.data===1){closeGap()}
+    if(e.data===1){if(!(gap&&gap.score&&Date.now()<gap.until))closeGap()}
     if(e.data===0){finish(curId,false)}
   }
   function fail(id){
@@ -278,12 +278,13 @@ ol small{display:block;color:var(--muted)}
       load();return;
     }
     curId=null;live(false);
+    rows.forEach(function(i){if(i.id===id)i.status="concluido"});
     try{player&&player.stopVideo&&player.stopVideo()}catch(e){}
-    openGap(score);
+    openGap(score,id);
     load();
   }
-  function openGap(score){
-    gap={score:score,counting:false,left:GAP,idle:GAP};
+  function openGap(score,doneId){
+    gap={score:score,counting:false,left:GAP,idle:GAP,until:Date.now()+GAP*1000,doneId:doneId||null};
     clearInterval(tick);tick=setInterval(tickGap,1000);
     clearTimeout(safeTimer);
     renderGap(nextWaiting());tickGap(true);
@@ -293,40 +294,36 @@ ol small{display:block;color:var(--muted)}
   }
   function tickGap(first){
     if(!gap)return;
-    if(cur()){closeGap();sync();return} // painel chamou alguém: não chama outro por cima
-    var nx=nextWaiting();
-    if(nx){
-      if(!gap.counting){gap.counting=true;gap.left=GAP}
-      if(!first)gap.left--;
-      renderGap(nx);
-      if(gap.left<=0){
-        clearInterval(tick);tick=null;
-        var id=nx.id;
-        safeTimer=setTimeout(closeGap,8000);
-        busy=true;
-        sb.from("pedidos").update({status:"cantando",fila_seq:null}).eq("id",id).eq("status","aguardando").select("id").then(function(r){
-          busy=false;
-          if(r.error||!r.data||!r.data.length){
-            say("Não consegui chamar o próximo automaticamente. Chame pelo painel do organizador.");
-            clearTimeout(safeTimer);
-            if(gap&&!tick){gap.left=3;tick=setInterval(tickGap,1000)}
-          }
-          load();
-        },function(){
-          busy=false;
-          say("Não consegui chamar o próximo automaticamente. Chame pelo painel do organizador.");
-          clearTimeout(safeTimer);
-          if(gap&&!tick){gap.left=3;tick=setInterval(tickGap,1000)}
-          load();
-        });
-      }
-    }else{
-      gap.counting=false;
-      if(!gap.score){closeGap();return}
-      if(!first)gap.idle--;
-      renderGap(null);
-      if(gap.idle<=0)closeGap();
+    var remain=Math.max(0,Math.ceil((gap.until-Date.now())/1000));
+    gap.left=remain;gap.idle=remain;
+    var c=cur();
+    if(c&&c.id!==gap.doneId){ // painel chamou alguém: toca, mas a nota fica até acabar os 10s
+      sync();
+      if(remain>0&&gap){renderGap(nextWaiting());return}
+      closeGap();return;
     }
+    var nx=nextWaiting();
+    if(remain>0){renderGap(nx);return}
+    if(!nx){closeGap();return}
+    clearInterval(tick);tick=null;
+    var id=nx.id;
+    safeTimer=setTimeout(closeGap,8000);
+    busy=true;
+    sb.from("pedidos").update({status:"cantando",fila_seq:null}).eq("id",id).eq("status","aguardando").select("id").then(function(r){
+      busy=false;
+      if(r.error||!r.data||!r.data.length){
+        say("Não consegui chamar o próximo automaticamente. Chame pelo painel do organizador.");
+        clearTimeout(safeTimer);
+        if(gap&&!tick){gap.until=Date.now()+3000;tick=setInterval(tickGap,1000)}
+      }
+      load();
+    },function(){
+      busy=false;
+      say("Não consegui chamar o próximo automaticamente. Chame pelo painel do organizador.");
+      clearTimeout(safeTimer);
+      if(gap&&!tick){gap.until=Date.now()+3000;tick=setInterval(tickGap,1000)}
+      load();
+    });
   }
   function renderGap(nx){
     if(!gap)return;
@@ -335,8 +332,9 @@ ol small{display:block;color:var(--muted)}
       h+='<div class="nome">'+esc(s.nome)+'</div><div class="musica">'+esc(s.musica)+'</div><div class="nota">'+fmt(s.final)+'</div>';
     }
     if(nx){
-      h+='<div class="prox">Próximo: <strong>'+esc(nx.nome)+'</strong><br><span style="color:var(--muted)">'+esc(nx.musica)+'</span></div><div class="cont">'+Math.max(gap.left,0)+'</div>';
+      h+='<div class="prox">Próximo: <strong>'+esc(nx.nome)+'</strong><br><span style="color:var(--muted)">'+esc(nx.musica)+'</span></div>';
     }
+    if(s||nx)h+='<div class="cont">'+Math.max(gap.left,0)+'</div>';
     $("gap").innerHTML=h;$("gap").hidden=!h;
   }
 
@@ -349,7 +347,7 @@ ol small{display:block;color:var(--muted)}
     if(e.key==="-"||e.key==="_"){setBs(bs-0.2);bolha("👏")}
     if(e.key==="0"){setBs(1);bolha("👏")}
   });
-  var ELOGIOS=["🔥","👏","😍","🤩","🎉","🙌","💃","🎤","❤️","👑"];
+  var ELOGIOS=["🔥","👏","😍","🤩","🎉","🙌","💃","🎤","❤️","👑","😂","🥳","💯","⭐","🎶","🕺","😎","🍻","✨","🎸"];
   var bs=1;try{bs=parseFloat(localStorage.getItem("cantaai_bs"))||1}catch(e){}
   function setBs(v){
     bs=Math.max(0.5,Math.min(3,Math.round(v*10)/10));

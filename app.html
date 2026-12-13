@@ -138,7 +138,7 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
     <section class="card" aria-labelledby="hSearch">
       <h2 id="hSearch">Escolha sua música</h2>
       <div class="row">
-        <input id="busca" type="search" placeholder="Música ou artista (YouTube)" autocomplete="off" enterkeyhint="search" aria-label="Buscar música ou artista">
+        <input id="busca" type="search" placeholder="Música, artista ou link do YouTube" autocomplete="off" enterkeyhint="search" aria-label="Buscar música ou artista">
         <button class="btn" id="buscar" type="button">Buscar</button>
       </div>
       <p class="msg" id="msg" role="status"></p>
@@ -159,6 +159,7 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
       <p class="muted" id="myrank"></p>
     </section>
   </div>
+  <p class="muted" style="text-align:center">Busca de músicas via YouTube · <a href="privacidade.html" style="color:var(--accent)">Privacidade</a> · <a href="termos.html" style="color:var(--accent)">Termos de Uso</a></p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -280,7 +281,7 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
     reserve=rv.error?[]:(rv.data||[]);
     renderNow();renderQueue();renderResults();loadLast();loadRank();
   }
-  var ELOGIOS=["🔥","👏","😍","🤩","🎉","🙌","💃","🎤","❤️","👑"];
+  var ELOGIOS=["🔥","👏","😍","🤩","🎉","🙌","💃","🎤","❤️","👑","😂","🥳","💯","⭐","🎶","🕺","😎","🍻","✨","🎸"];
   var chE=sb.channel("elogios");chE.subscribe();
   var lastPraise=0;
   $("now").addEventListener("click",function(e){
@@ -350,6 +351,44 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
     $("last").textContent=(r.data&&r.data[0])?("Sua última nota: "+fmt(r.data[0].nota_final)+" ("+r.data[0].musica+")"):"";
   }
 
+  /* ---------- catálogo local do CantaAí (não gasta busca do YouTube) ---------- */
+  var catalogoCache=null,catalogoEm=0;
+  async function loadCatalogo(){
+    if(catalogoCache&&Date.now()-catalogoEm<600000)return catalogoCache;
+    var out=[],seen={};
+    try{
+      var rp=await sb.from("pedidos").select("musica,artista,youtube_id").order("id",{ascending:false}).limit(500);
+      (rp.data||[]).forEach(function(r){if(r.youtube_id&&ID.test(r.youtube_id)&&!seen[r.youtube_id]){seen[r.youtube_id]=1;out.push({id:r.youtube_id,t:r.musica||"",c:r.artista||""})}});
+    }catch(e){}
+    try{
+      var rb=await sb.from("buscas").select("resultados").limit(200);
+      (rb.data||[]).forEach(function(b){(b.resultados||[]).forEach(function(i){if(i&&i.id&&ID.test(i.id)&&!seen[i.id]){seen[i.id]=1;out.push({id:i.id,t:i.t||"",c:i.c||""})}})});
+    }catch(e){}
+    if(out.length){catalogoCache=out;catalogoEm=Date.now()}
+    return out;
+  }
+  async function catalogoBusca(raw){
+    var toks=norm(raw).split(/[^a-z0-9]+/).filter(function(t){return t.length>=2&&t!=="karaoke"});
+    if(!toks.length)return null;
+    var cat=await loadCatalogo();
+    var hits=[];
+    cat.forEach(function(i){
+      var hay=norm((i.t||"")+" "+(i.c||""));
+      var m=0;toks.forEach(function(t){if(hay.indexOf(t)>=0)m++});
+      if(m===toks.length)hits.push({i:i,m:m});
+    });
+    if(!hits.length&&toks.length>1){
+      cat.forEach(function(i){
+        var hay=norm((i.t||"")+" "+(i.c||""));
+        var m=0;toks.forEach(function(t){if(hay.indexOf(t)>=0)m++});
+        if(m>=2)hits.push({i:i,m:m});
+      });
+    }
+    if(!hits.length)return null;
+    hits.sort(function(a,b){return b.m-a.m});
+    return hits.slice(0,25).map(function(h){return h.i});
+  }
+
   /* ---------- busca no YouTube ---------- */
   async function ytFetch(q,ck){
     var c=await sb.from("buscas").select("resultados").eq("consulta",ck).maybeSingle();
@@ -369,18 +408,43 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
   async function doSearch(more){
     var raw=more?yt.q:$("busca").value.trim();
     if(raw.length<2||busy)return;
-    busy=true;$("msg").textContent="Buscando no YouTube…";
+    busy=true;$("msg").textContent="Buscando…";var doCatalogo=false;
     try{
-      var items=await ytSearch(raw,more);
+      var linkId=!more&&(raw.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/)||raw.match(/^([A-Za-z0-9_-]{11})$/));
+      var items;
+      if(linkId){
+        var vid=linkId[1],titulo="Música do YouTube",canal="";
+        try{
+          var oe=await fetch("https://www.youtube.com/oembed?url="+encodeURIComponent("https://www.youtube.com/watch?v="+vid)+"&format=json");
+          if(oe.ok){var oj=await oe.json();titulo=oj.title||titulo;canal=oj.author_name||""}
+        }catch(e2){}
+        items=[{id:vid,t:titulo,c:canal}];
+      }else if(!more){
+        items=await catalogoBusca(raw);
+        if(items&&items.length){
+          doCatalogo=true;
+        }else{
+          items=await ytSearch(raw,more);
+        }
+      }else{
+        items=await ytSearch(raw,more);
+      }
       if(more){
         var seen={};yt.items.forEach(function(i){seen[i.id]=1});
         yt={q:raw,items:yt.items.concat(items.filter(function(i){return !seen[i.id]})),more:true};
       }else{yt={q:raw,items:items,more:false}}
-      $("msg").textContent=yt.items.length?"":"Nenhum vídeo encontrado. Tente outro nome.";
+      $("msg").textContent=doCatalogo?"Encontrada no catálogo do CantaAí, sem gastar busca do YouTube. Se não for essa, toque em “Ver mais resultados”.":(yt.items.length?"":"Nenhum vídeo encontrado. Tente outro nome.");
     }catch(e){
-      if(!more)yt={q:"",items:[],more:false};
       var rs=e&&e.errors&&e.errors[0]&&e.errors[0].reason;
-      $("msg").textContent=rs==="quotaExceeded"?"O limite de buscas de hoje acabou. Tente de novo amanhã.":"Não foi possível buscar agora. Tente de novo.";
+      var catFb=null;
+      if(!more&&rs==="quotaExceeded"){try{catFb=await catalogoBusca(raw)}catch(e3){}}
+      if(catFb&&catFb.length){
+        yt={q:raw,items:catFb,more:false};
+        $("msg").textContent="O limite de buscas de hoje acabou, mas achei no catálogo do CantaAí. Se não for essa, cole o link do vídeo do YouTube.";
+      }else{
+        if(!more)yt={q:"",items:[],more:false};
+        $("msg").textContent=rs==="quotaExceeded"?"O limite de buscas de hoje acabou. Cole o link do vídeo do YouTube aqui na busca que funciona na hora.":"Não foi possível buscar agora. Tente de novo.";
+      }
     }
     busy=false;renderResults();
   }
