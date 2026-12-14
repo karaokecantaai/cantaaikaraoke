@@ -134,12 +134,15 @@ label.btn{cursor:pointer;text-align:center}
 .voltar{background:rgba(0,0,0,.4);border:1px solid var(--line);color:#fff;border-radius:999px;padding:9px 18px;font-weight:800;margin-bottom:14px}
 .sugestoes{margin-bottom:14px}
 .sugestoes h2{margin:0 0 10px}
-.sug-row{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}
-.sug-card{position:relative;flex:0 0 148px;scroll-snap-align:start;background:linear-gradient(160deg,rgba(61,5,18,.95),rgba(109,10,27,.88) 55%,rgba(26,10,18,.95));border:1px solid var(--line);border-radius:18px;padding:16px 12px 12px;text-align:center}
+.sug-row{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sug-row::-webkit-scrollbar{display:none}
+.sug-card{position:relative;flex:0 0 calc((100% - 20px)/3);scroll-snap-align:start;background:linear-gradient(160deg,rgba(61,5,18,.95),rgba(109,10,27,.88) 55%,rgba(26,10,18,.95));border:1px solid var(--line);border-radius:16px;padding:10px 8px;text-align:center;min-width:0;transition:opacity .28s ease,transform .28s ease}
+.sug-card.saindo{opacity:0;transform:scale(.85)}
+@media(min-width:640px){.sug-card{flex-basis:calc((100% - 30px)/4)}}
 .sug-card .avatar{width:64px;height:64px;font-size:1.7rem;box-shadow:0 0 0 3px var(--accent),0 0 0 5px #bf5af2}
-.sug-nome{font-weight:800;margin-top:10px;overflow-wrap:anywhere;line-height:1.2}
+.sug-nome{display:block;font-weight:800;margin-top:8px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sug-motivo{color:var(--muted);font-size:.82rem;min-height:2.4em;margin-top:4px;line-height:1.2}
-.sug-card .btn-seguir{margin-top:8px;padding:9px}
+.sug-card .btn-seguir{margin-top:8px;padding:9px 6px;font-size:.92rem}
 .sug-x{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.35);border:0;color:#fff;border-radius:50%;width:28px;height:28px;font-weight:800}
 .sug-abrir{background:none;border:0;color:inherit;padding:0;font:inherit;cursor:pointer}
 #sininho{position:relative;background:rgba(22,0,7,.92);border:1px solid var(--line);color:#fff;border-radius:999px;padding:7px 12px;font-size:1.05rem;vertical-align:middle;margin-right:6px}
@@ -151,16 +154,9 @@ label.btn{cursor:pointer;text-align:center}
 .notif-acoes{display:flex;gap:8px;flex:0 0 auto}
 .btn-confirmar{border:0;border-radius:999px;padding:9px 14px;font-weight:800;background:var(--accent);color:var(--ink)}
 .btn-excluir{border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:800;background:rgba(255,255,255,.12);color:#fff}
-.membros-grade{display:flex;gap:10px;margin-top:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
-.membros-grade::-webkit-scrollbar{display:none}
-.membro-card{flex:0 0 calc((100% - 20px)/3);scroll-snap-align:start;background:linear-gradient(160deg,rgba(61,5,18,.95),rgba(109,10,27,.88) 55%,rgba(26,10,18,.95));border:1px solid var(--line);border-radius:16px;padding:10px 8px;text-align:center;min-width:0;transition:opacity .28s ease,transform .28s ease}
-.membro-card.saindo{opacity:0;transform:scale(.85)}
-@media(min-width:640px){.membro-card{flex-basis:calc((100% - 30px)/4)}}
 .membro-abrir{display:block;width:100%;background:none;border:0;color:inherit;padding:0;font:inherit;cursor:pointer}
 .membro-foto{display:block;width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;box-shadow:0 0 0 2px var(--accent),0 0 0 4px #bf5af2}
 .membro-inicial{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:12px;background:radial-gradient(circle at 35% 30%,#a30f2c,#3d0512);color:var(--accent);font-weight:800;font-size:2.4rem;box-shadow:0 0 0 2px var(--accent),0 0 0 4px #bf5af2}
-.membro-nome{display:block;font-weight:800;margin-top:8px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.membro-card .btn-seguir{margin-top:8px;padding:9px 6px;font-size:.92rem}
 .busca-card input{border-radius:999px}
 .membro-row{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .membro-row .btn-seguir{width:auto;margin:0 0 0 auto;padding:9px 16px;flex:0 0 auto}
@@ -298,15 +294,6 @@ label.btn{cursor:pointer;text-align:center}
     </section>
     </div>
     <div id="viewFeed" hidden>
-      <section class="card busca-card" aria-label="Buscar cantor">
-        <input id="buscaCantor" type="search" placeholder="🔎 Buscar cantor pelo nome…" autocomplete="off" aria-label="Buscar cantor pelo nome">
-      </section>
-      <section class="card" aria-labelledby="hBuscarCantor">
-        <h2 id="hBuscarCantor">Membros do CantaAí</h2>
-        <p class="muted" id="membrosInfo" style="margin:0">Carregando membros…</p>
-        <div id="listaMembros"><p class="muted" style="margin:10px 0 0">Carregando membros…</p></div>
-      </section>
-      <div class="sugestoes" data-sugestoes hidden></div>
       <section class="card" aria-labelledby="hNovaPub">
         <h2 id="hNovaPub">Nova publicação</h2>
         <p class="muted" style="margin-top:0">Poste uma foto ou um vídeo de até 10 segundos para quem te segue.</p>
@@ -321,6 +308,10 @@ label.btn{cursor:pointer;text-align:center}
         <button class="btn full" id="pubPublicar" type="button" disabled>Publicar</button>
         <p class="msg" id="pubMsg" role="status"></p>
       </section>
+      <section class="card busca-card" aria-label="Buscar cantor">
+        <input id="buscaCantor" type="search" placeholder="🔎 Buscar cantor pelo nome…" autocomplete="off" aria-label="Buscar cantor pelo nome">
+      </section>
+      <div class="sugestoes" data-sugestoes hidden></div>
       <div id="feedLista"><p class="muted">Carregando o feed…</p></div>
     </div>
   </div>
@@ -802,7 +793,7 @@ label.btn{cursor:pointer;text-align:center}
   var seguindo={},solicitados={},meSeguem={},membros={},membrosEm=0,feedEm=0,feedCarregado=false,meuSocialEm=0,perfilAbertoId=null;
   var postsPorId={},curtidasPorPost={},comentariosPorPost={},pubPendente=null,gravando=null;
   var VIDEO_MAX_BYTES=4*1024*1024,VIDEO_MAX_SEG=10.5;
-  function socialReset(){seguindo={};solicitados={};meSeguem={};membros={};membrosEm=0;$("notifOverlay").hidden=true;$("listaOverlay").hidden=true;listaAtual=null;atualizarBadge(0);sugestoesLista=[];sugestoesEm=0;estilosCache={};estilosPendentes={};feedEm=0;feedCarregado=false;meuSocialEm=0;perfilAbertoId=null;postsPorId={};curtidasPorPost={};comentariosPorPost={};pubPendente=null;showView("inicio");$("perfilOverlay").hidden=true}
+  function socialReset(){seguindo={};solicitados={};meSeguem={};membros={};membrosEm=0;$("notifOverlay").hidden=true;$("listaOverlay").hidden=true;listaAtual=null;atualizarBadge(0);sugestoesLista=[];sugestoesEm=0;sugestoesCarregado=false;estilosCache={};estilosPendentes={};feedEm=0;feedCarregado=false;meuSocialEm=0;perfilAbertoId=null;postsPorId={};curtidasPorPost={};comentariosPorPost={};pubPendente=null;showView("inicio");$("perfilOverlay").hidden=true}
   function semTabelaSocial(e){var m=((e&&e.message)||"")+" "+((e&&e.code)||"");return /42P01|PGRST205|does not exist|schema cache/i.test(m)}
   var MSG_SEM_SOCIAL="A parte social ainda não foi ativada no banco. Peça ao organizador para rodar o arquivo perfil-social.sql no Supabase.";
   function tempoAtras(iso){
@@ -895,13 +886,6 @@ label.btn{cursor:pointer;text-align:center}
     });
     return out;
   }
-  function listarMembros(membrosMap,meuId,q,limite,seguindoMap){
-    var termo=norm(String(q||"").trim());
-    return Object.keys(membrosMap||{}).map(function(uid){return membrosMap[uid]})
-      .filter(function(m){return m.user_id!==meuId&&(!termo||norm(m.nome).indexOf(termo)>=0)&& (termo||!seguindoMap||!seguindoMap[m.user_id])})
-      .sort(function(a,b){return String(a.nome).localeCompare(String(b.nome))})
-      .slice(0,limite||20);
-  }
   function estadoSeguir(uid,seguindoMap,solicitadosMap){
     if(seguindoMap&&seguindoMap[uid])return "seguindo";
     if(solicitadosMap&&solicitadosMap[uid])return "solicitado";
@@ -957,33 +941,6 @@ label.btn{cursor:pointer;text-align:center}
     var rotulo=rotuloSeguir(uid,seguindo,solicitados,meSeguem);
     return '<button type="button" class="btn-seguir'+(est!=="seguir"?" seguindo":"")+'" data-seguir="'+esc(uid)+'" aria-pressed="'+(est!=="seguir")+'">'+rotulo+'</button>';
   }
-  function renderMembros(){
-    var box=$("listaMembros");if(!box||!me)return;
-    var q=($("buscaCantor").value||"").trim();
-    var todos=listarMembros(membros,me.id,"",100000);
-    var paraSeguir=listarMembros(membros,me.id,"",100000,seguindo);
-    var lista=listarMembros(membros,me.id,q,30,seguindo);
-    var info=$("membrosInfo");
-    if(info)info.textContent=membrosBusy&&!todos.length?"Carregando membros…"
-      :q?(lista.length?lista.length+(lista.length===1?" membro encontrado":" membros encontrados")+" na busca (mostra também quem você já segue)":"")
-      :paraSeguir.length?paraSeguir.length+(paraSeguir.length===1?" pessoa para seguir":" pessoas para seguir")+" · deslize para o lado →"
-      :"";
-    if(!lista.length){
-      box.innerHTML='<p class="muted" style="margin:10px 0 0">'+(membrosBusy?"Carregando membros…"
-        :q?"Nenhum cantor encontrado com esse nome."
-        :todos.length?"Você já segue todo mundo por aqui 🎉 Use a busca acima para achar qualquer membro."
-        :"Ainda não há outros membros cadastrados por aqui. Quando alguém se cadastrar e cantar, aparece nesta lista.")+'</p>';
-      return;
-    }
-    box.innerHTML='<div class="membros-grade">'+lista.map(function(m){
-      var nome=nomePerfil(autorRow(m.user_id)),pf=perfis[m.user_id];
-      var foto=(pf&&pf.foto&&/^data:image\/(jpeg|png|webp);base64,/.test(pf.foto))
-        ?'<img class="membro-foto" src="'+esc(pf.foto)+'" alt="">'
-        :'<span class="membro-inicial" aria-hidden="true">'+esc(nome.trim().charAt(0).toUpperCase()||"?")+'</span>';
-      return '<div class="membro-card" data-membro-card="'+esc(m.user_id)+'"><button type="button" class="membro-abrir" data-user="'+esc(m.user_id)+'" aria-label="Abrir perfil de '+esc(nome)+'">'+foto+'<span class="membro-nome">'+esc(nome)+'</span></button>'+estiloMiniHtml(m.user_id)+botaoSeguirHtml(m.user_id)+'</div>';
-    }).join("")+'</div>';
-    loadEstilos(lista.map(function(m){return m.user_id}));
-  }
   function showView(nome){
     $("viewInicio").hidden=nome!=="inicio";
     $("viewFeed").hidden=nome!=="feed";
@@ -991,8 +948,8 @@ label.btn{cursor:pointer;text-align:center}
     $("tabInicio").setAttribute("aria-pressed",nome==="inicio");
     $("tabFeed").setAttribute("aria-pressed",nome==="feed");
     $("tabPerfil").setAttribute("aria-pressed",nome==="perfil");
-    if(nome==="feed"){loadFeed(false);loadSugestoes(false);renderMembros();Promise.all([loadMembros(false),carregarSeguindo()]).then(renderMembros)}
-    if(nome==="perfil"){loadMeuSocial(false);loadSugestoes(false);loadMembros(false).then(renderMembros)}
+    if(nome==="feed"){loadFeed(false);loadSugestoes(false)}
+    if(nome==="perfil"){loadMeuSocial(false);loadSugestoes(false)}
     window.scrollTo(0,0);
   }
   $("tabInicio").addEventListener("click",function(){showView("inicio")});
@@ -1013,7 +970,7 @@ label.btn{cursor:pointer;text-align:center}
   // SUGESTOES-PURA-INICIO
   function montarSugestoes(d){
     var candidatos={};
-    Object.keys(d.perfis||{}).forEach(function(uid){candidatos[uid]={user_id:uid,pontos:0,motivo:"Participante do CantaAí",comuns:[]}});
+    Object.keys(d.perfis||{}).forEach(function(uid){candidatos[uid]={user_id:uid,pontos:0,nivel:4,motivo:"Participante do CantaAí",comuns:[]}});
     (d.comuns||[]).forEach(function(r){
       var c=candidatos[r.seguido_id];if(!c)return;
       if(c.comuns.indexOf(r.seguidor_id)<0)c.comuns.push(r.seguidor_id);
@@ -1021,6 +978,7 @@ label.btn{cursor:pointer;text-align:center}
     Object.keys(candidatos).forEach(function(uid){
       var c=candidatos[uid];
       if(c.comuns.length){
+        c.nivel=1;
         c.pontos+=100*c.comuns.length;
         var nomes=c.comuns.map(function(x){return d.nomes[x]||"Cantor"});
         if(nomes.length===1)c.motivo="Seguido por "+nomes[0];
@@ -1030,46 +988,79 @@ label.btn{cursor:pointer;text-align:center}
     });
     (d.meSeguem||[]).forEach(function(uid){
       var c=candidatos[uid];if(!c)return;
+      c.nivel=0;
       c.pontos+=80;
-      if(!c.comuns.length)c.motivo="Segue você";
+      c.motivo="Segue você";
     });
     var vistos={};
     (d.recentes||[]).forEach(function(r,k){
       if(vistos[r.user_id])return;vistos[r.user_id]=true;
       var c=candidatos[r.user_id];if(!c)return;
       c.pontos+=Math.max(5,45-k);
+      if(c.nivel>2)c.nivel=2;
       if(!c.comuns.length&&c.motivo!=="Segue você")c.motivo="Cantou recentemente";
     });
     (d.ranking||[]).forEach(function(r){
       var c=candidatos[r.user_id];if(!c)return;
       var pos=Number(r.posicao)||99;
       c.pontos+=Math.max(2,44-pos*2);
+      if(c.nivel>3)c.nivel=3;
       if(!c.comuns.length&&c.motivo==="Participante do CantaAí")
         c.motivo=pos<=3?("Nº "+pos+" no ranking"):"Destaque no ranking";
     });
+    // lista integrada: TODOS os membros (quem ja segue/dispensado sai na exibicao; a busca acha qualquer um)
     return Object.keys(candidatos).map(function(uid){return candidatos[uid]})
-      .filter(function(c){return c.user_id!==d.eu&&!d.seguindo[c.user_id]&&!(d.solicitados&&d.solicitados[c.user_id])&&!d.dispensadas[c.user_id]})
-      .sort(function(a,b){return b.pontos-a.pontos||String(d.nomes[a.user_id]||"").localeCompare(String(d.nomes[b.user_id]||""))})
-      .slice(0,10);
+      .filter(function(c){return c.user_id!==d.eu})
+      .sort(function(a,b){return a.nivel-b.nivel||b.pontos-a.pontos||String(d.nomes[a.user_id]||"").localeCompare(String(d.nomes[b.user_id]||""))});
+  }
+  function filtrarSugestoes(lista,opts){
+    var q=norm((opts.q||"").trim());
+    return (lista||[]).filter(function(c){
+      if(q)return norm((opts.nomes||{})[c.user_id]||"").indexOf(q)>=0; // busca: qualquer membro, inclusive quem ja segue
+      return !(opts.seguindo||{})[c.user_id]&&!(opts.dispensadas||{})[c.user_id]; // sem busca: some quem ja segue e dispensados; Solicitado fica
+    });
   }
   // SUGESTOES-PURA-FIM
+  var sugestoesCarregado=false;
   function renderSugestoes(){
+    if(!me)return;
     var disp=sugDispensadas();
-    var lista=sugestoesLista.filter(function(c){return me&&c.user_id!==me.id&&!seguindo[c.user_id]&&!solicitados[c.user_id]&&!disp[c.user_id]});
+    var nomes={};
+    Object.keys(membros).forEach(function(uid){nomes[uid]=nomePerfil(autorRow(uid))});
+    var qFeed=($("buscaCantor")&&$("buscaCantor").value||"").trim();
+    var visiveis={};
     document.querySelectorAll("[data-sugestoes]").forEach(function(box){
-      if(!lista.length){box.hidden=true;box.innerHTML="";return}
+      var q=box.closest&&box.closest("#viewFeed")?qFeed:""; // busca filtra so a lista do Feed
+      var lista=filtrarSugestoes(sugestoesLista,{q:q,seguindo:seguindo,dispensadas:disp,nomes:nomes});
+      lista.forEach(function(c){visiveis[c.user_id]=true});
       box.hidden=false;
-      box.innerHTML='<h2>Sugestões para você</h2><div class="sug-row">'+lista.map(function(c){
-        return '<div class="sug-card">'
-          +'<button type="button" class="sug-x" data-dispensar-sug="'+esc(c.user_id)+'" aria-label="Dispensar sugestão">✕</button>'
-          +'<button type="button" class="sug-abrir" data-user="'+esc(c.user_id)+'">'+avatarHtml(autorRow(c.user_id))
-          +'<div class="sug-nome">'+esc(nomePerfil(autorRow(c.user_id)))+'</div></button>'
-          +'<div class="sug-motivo">'+esc(c.motivo)+'</div>'+estiloMiniHtml(c.user_id)
-          +botaoSeguirHtml(c.user_id)
-          +'</div>';
-      }).join("")+'</div>';
+      var titulo=q?"Sugestões para você · "+lista.length+(lista.length===1?" encontrado":" encontrados")
+        :"Sugestões para você · "+lista.length+(lista.length===1?" pessoa":" pessoas");
+      var corpo;
+      if(!lista.length){
+        corpo='<p class="muted" style="margin:6px 0 0">'+(!sugestoesCarregado?"Carregando membros…"
+          :q?"Nenhum cantor encontrado com esse nome."
+          :sugestoesLista.length?"Você já segue todo mundo por aqui 🎉 Use a busca acima para achar qualquer membro."
+          :"Ainda não há outros membros cadastrados por aqui. Quando alguém se cadastrar e cantar, aparece nesta lista.")+'</p>';
+      }else{
+        corpo='<p class="muted" style="margin:0 0 4px">Deslize para o lado →</p><div class="sug-row">'+lista.map(function(c){
+          var nome=nomePerfil(autorRow(c.user_id)),pf=perfis[c.user_id];
+          var foto=(pf&&pf.foto&&/^data:image\/(jpeg|png|webp);base64,/.test(pf.foto))
+            ?'<img class="membro-foto" src="'+esc(pf.foto)+'" alt="">'
+            :'<span class="membro-inicial" aria-hidden="true">'+esc(nome.trim().charAt(0).toUpperCase()||"?")+'</span>';
+          return '<div class="sug-card" data-sug-card="'+esc(c.user_id)+'">'
+            +'<button type="button" class="sug-x" data-dispensar-sug="'+esc(c.user_id)+'" aria-label="Dispensar sugestão">✕</button>'
+            +'<button type="button" class="membro-abrir" data-user="'+esc(c.user_id)+'" aria-label="Abrir perfil de '+esc(nome)+'">'+foto
+            +'<span class="sug-nome">'+esc(nome)+'</span></button>'
+            +'<div class="sug-motivo">'+esc(c.motivo)+'</div>'+estiloMiniHtml(c.user_id)
+            +botaoSeguirHtml(c.user_id)
+            +'</div>';
+        }).join("")+'</div>';
+      }
+      box.innerHTML='<h2>'+titulo+'</h2>'+corpo;
     });
-    if(lista.length)loadEstilos(lista.map(function(c){return c.user_id}));
+    var ids=Object.keys(visiveis);
+    if(ids.length)loadEstilos(ids);
   }
   async function loadSugestoes(force){
     if(!me||sugestoesBusy)return;
@@ -1086,6 +1077,15 @@ label.btn{cursor:pointer;text-align:center}
       ];
       if(seguindoIds.length)consultas.push(sb.from("seguidores").select("seguidor_id,seguido_id").in("seguidor_id",seguindoIds).eq("status","aceito").limit(500));
       var res=await Promise.all(consultas);
+      if(res.some(function(r){return r.error&&/status|PGRST204|column/i.test(((r.error.message)||"")+" "+((r.error.code)||""))})){
+        // SQL de solicitacoes ainda nao rodado (sem coluna status): todos contam como aceitos
+        var consultas2=[
+          sb.from("seguidores").select("seguidor_id").eq("seguido_id",me.id).limit(200),
+          consultas[1],consultas[2]
+        ];
+        if(seguindoIds.length)consultas2.push(sb.from("seguidores").select("seguidor_id,seguido_id").in("seguidor_id",seguindoIds).limit(500));
+        res=await Promise.all(consultas2);
+      }
       for(var i=0;i<res.length;i++)if(res[i].error)throw res[i].error;
       var nomes={};
       Object.keys(membros).forEach(function(uid){nomes[uid]=nomePerfil(autorRow(uid))});
@@ -1096,11 +1096,11 @@ label.btn{cursor:pointer;text-align:center}
         recentes:res[1].data||[],ranking:res[2].data||[],
         comuns:seguindoIds.length?(res[3].data||[]):[]
       });
-      sugestoesEm=Date.now();
+      sugestoesEm=Date.now();sugestoesCarregado=true;
       renderSugestoes();
     }catch(e){
-      sugestoesLista=[];
-      document.querySelectorAll("[data-sugestoes]").forEach(function(box){box.hidden=true;box.innerHTML=""});
+      sugestoesLista=[];sugestoesCarregado=true;
+      renderSugestoes();
     }
     sugestoesBusy=false;
   }
@@ -1201,7 +1201,7 @@ label.btn{cursor:pointer;text-align:center}
           if(porUser[row.user_id]&&porUser[row.user_id].length<50)porUser[row.user_id].push(row);
         });
         faltam.forEach(function(uid){estilosCache[uid]=estiloDoCantor(porUser[uid]);delete estilosPendentes[uid]});
-        renderMembros();renderSugestoes();
+        renderSugestoes();
       }).catch(function(){faltam.forEach(function(uid){delete estilosPendentes[uid]})});
   }
 
@@ -1389,14 +1389,14 @@ label.btn{cursor:pointer;text-align:center}
       delete meSeguem[uidRm];atualizarBotoesSeguir(uidRm);
       if(listaAtual)listaAtual.ids=listaAtual.ids.filter(function(x){return x!==uidRm});
       baixarContador("cnt-seguidores-"+me.id);
-      renderListaAmizade();renderMembros();renderSugestoes();meuSocialEm=0;
+      renderListaAmizade();renderSugestoes();meuSocialEm=0;
       return;
     }
     var bConf=e.target.closest("[data-confirmar]");
     if(bConf&&me){
       var uidC=bConf.getAttribute("data-confirmar");bConf.disabled=true;
       var ru=await sb.from("seguidores").update({status:"aceito"}).eq("seguidor_id",uidC).eq("seguido_id",me.id).eq("status","pendente");
-      if(!ru.error){meSeguem[uidC]=true;atualizarBotoesSeguir(uidC);renderMembros();meuSocialEm=0;feedCarregado=false;abrirNotificacoes()}
+      if(!ru.error){meSeguem[uidC]=true;atualizarBotoesSeguir(uidC);renderSugestoes();meuSocialEm=0;feedCarregado=false;abrirNotificacoes()}
       else bConf.disabled=false;
       return;
     }
@@ -1450,12 +1450,12 @@ label.btn{cursor:pointer;text-align:center}
           baixarContador("cnt-seguindo-"+me.id);
           renderListaAmizade();
         }else if(listaAtual)renderListaAmizade();
-        feedCarregado=false;meuSocialEm=0;renderSugestoes();
-        var cartao=seguindo[uid]&&!($("buscaCantor").value||"").trim()?document.querySelector('[data-membro-card="'+uid+'"]'):null;
-        if(cartao){cartao.classList.add("saindo");setTimeout(renderMembros,300)}else renderMembros();
+        feedCarregado=false;meuSocialEm=0;
+        var cartao=seguindo[uid]&&!($("buscaCantor").value||"").trim()?document.querySelector('[data-sug-card="'+uid+'"]'):null;
+        if(cartao){cartao.classList.add("saindo");setTimeout(renderSugestoes,300)}else renderSugestoes();
       }catch(err){
         bSeguir.textContent="Tente de novo";
-        setTimeout(function(){atualizarBotoesSeguir(uid);renderMembros();if(listaAtual)renderListaAmizade()},1600);
+        setTimeout(function(){atualizarBotoesSeguir(uid);renderSugestoes();if(listaAtual)renderListaAmizade()},1600);
       }
       bSeguir.disabled=false;return;
     }
@@ -1594,7 +1594,7 @@ label.btn{cursor:pointer;text-align:center}
   }
   $("sininho").addEventListener("click",abrirNotificacoes);
   $("notifVoltar").addEventListener("click",function(){$("notifOverlay").hidden=true;loadBadge()});
-  $("buscaCantor").addEventListener("input",renderMembros);
+  $("buscaCantor").addEventListener("input",renderSugestoes);
   setInterval(function(){if(me)loadBadge()},60000);
 
   /* ---------- nova publicacao ---------- */
