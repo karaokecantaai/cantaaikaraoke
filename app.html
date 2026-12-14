@@ -148,6 +148,15 @@ label.btn{cursor:pointer;text-align:center}
 .notif-acoes{display:flex;gap:8px;flex:0 0 auto}
 .btn-confirmar{border:0;border-radius:999px;padding:9px 14px;font-weight:800;background:var(--accent);color:var(--ink)}
 .btn-excluir{border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:800;background:rgba(255,255,255,.12);color:#fff}
+.membros-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+@media(min-width:640px){.membros-grade{grid-template-columns:repeat(4,1fr)}}
+.membro-card{background:linear-gradient(160deg,rgba(61,5,18,.95),rgba(109,10,27,.88) 55%,rgba(26,10,18,.95));border:1px solid var(--line);border-radius:16px;padding:10px 8px;text-align:center;min-width:0}
+.membro-abrir{display:block;width:100%;background:none;border:0;color:inherit;padding:0;font:inherit;cursor:pointer}
+.membro-foto{display:block;width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;box-shadow:0 0 0 2px var(--accent),0 0 0 4px #bf5af2}
+.membro-inicial{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:12px;background:radial-gradient(circle at 35% 30%,#a30f2c,#3d0512);color:var(--accent);font-weight:800;font-size:2.4rem;box-shadow:0 0 0 2px var(--accent),0 0 0 4px #bf5af2}
+.membro-nome{display:block;font-weight:800;margin-top:8px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.membro-card .btn-seguir{margin-top:8px;padding:9px 6px;font-size:.92rem}
+.busca-card input{border-radius:999px}
 .membro-row{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .membro-row .btn-seguir{width:auto;margin:0 0 0 auto;padding:9px 16px;flex:0 0 auto}
 .privado-aviso{text-align:center;padding:18px 10px;color:var(--muted)}
@@ -284,10 +293,13 @@ label.btn{cursor:pointer;text-align:center}
     </section>
     </div>
     <div id="viewFeed" hidden>
+      <section class="card busca-card" aria-label="Buscar cantor">
+        <input id="buscaCantor" type="search" placeholder="🔎 Buscar cantor pelo nome…" autocomplete="off" aria-label="Buscar cantor pelo nome">
+      </section>
       <section class="card" aria-labelledby="hBuscarCantor">
-        <h2 id="hBuscarCantor">Buscar cantor</h2>
-        <input id="buscaCantor" type="search" placeholder="Nome do cantor…" autocomplete="off" aria-label="Buscar cantor pelo nome">
-        <div id="listaMembros"></div>
+        <h2 id="hBuscarCantor">Membros do CantaAí</h2>
+        <p class="muted" id="membrosInfo" style="margin:0">Carregando membros…</p>
+        <div id="listaMembros"><p class="muted" style="margin:10px 0 0">Carregando membros…</p></div>
       </section>
       <div class="sugestoes" data-sugestoes hidden></div>
       <section class="card" aria-labelledby="hNovaPub">
@@ -360,15 +372,19 @@ label.btn{cursor:pointer;text-align:center}
   function nomeDe(u){return (u.user_metadata&&u.user_metadata.nome)||(u.email||"").split("@")[0]||"Cantor"}
 
   /* ---------- perfis (nome e foto) ---------- */
-  var perfis={},perfisEm=0,perfisBusy=false;
-  async function loadPerfis(force){
-    if(perfisBusy||(!force&&Date.now()-perfisEm<60000))return;
+  var perfis={},perfisEm=0,perfisBusy=false,perfisPromise=null;
+  function loadPerfis(force){
+    if(perfisBusy&&perfisPromise)return perfisPromise;
+    if(!force&&perfisEm&&Date.now()-perfisEm<60000)return Promise.resolve();
     perfisBusy=true;
-    try{
-      var r=await sb.from("perfis").select("user_id,nome,foto");
-      if(!r.error){perfis={};(r.data||[]).forEach(function(p){perfis[p.user_id]=p});perfisEm=Date.now()}
-    }catch(e){}
-    perfisBusy=false;
+    perfisPromise=(async function(){
+      try{
+        var r=await sb.from("perfis").select("user_id,nome,foto");
+        if(!r.error){perfis={};(r.data||[]).forEach(function(p){perfis[p.user_id]=p});perfisEm=Date.now()}
+      }catch(e){}
+      perfisBusy=false;perfisPromise=null;
+    })();
+    return perfisPromise;
   }
   function nomePerfil(i){var p=i&&perfis[i.user_id];return (p&&p.nome)||(i&&i.nome)||"Cantor"}
   function avatarHtml(i,cls){
@@ -851,15 +867,24 @@ label.btn{cursor:pointer;text-align:center}
     }catch(e){}
   }
   // MEMBROS-PURA-INICIO
-  function mesclarMembros(perfisMap,pedidosRows){
+  function mesclarMembros(perfisMap){ // fontes extras: pedidos, ranking, fila (arrays de {user_id,nome})
     var out={};
-    (pedidosRows||[]).forEach(function(r){ // pedidos vem do mais recente: o primeiro nome vale
-      if(r&&r.user_id&&!out[r.user_id])out[r.user_id]={user_id:r.user_id,nome:r.nome||"Cantor"};
-    });
+    for(var i=1;i<arguments.length;i++){
+      (arguments[i]||[]).forEach(function(r){ // primeira fonte com o nome vale (pedidos vem do mais recente)
+        if(r&&r.user_id&&!out[r.user_id])out[r.user_id]={user_id:r.user_id,nome:r.nome||"Cantor"};
+      });
+    }
     Object.keys(perfisMap||{}).forEach(function(uid){ // perfil manda no nome/foto
       out[uid]={user_id:uid,nome:(perfisMap[uid]&&perfisMap[uid].nome)||(out[uid]&&out[uid].nome)||"Cantor"};
     });
     return out;
+  }
+  function listarMembros(membrosMap,meuId,q,limite){
+    var termo=norm(String(q||"").trim());
+    return Object.keys(membrosMap||{}).map(function(uid){return membrosMap[uid]})
+      .filter(function(m){return m.user_id!==meuId&&(!termo||norm(m.nome).indexOf(termo)>=0)})
+      .sort(function(a,b){return String(a.nome).localeCompare(String(b.nome))})
+      .slice(0,limite||20);
   }
   function estadoSeguir(uid,seguindoMap,solicitadosMap){
     if(seguindoMap&&seguindoMap[uid])return "seguindo";
@@ -879,31 +904,58 @@ label.btn{cursor:pointer;text-align:center}
     return n;
   }
   // MEMBROS-PURA-FIM
-  async function loadMembros(force){
-    if(!me)return;
-    if(!force&&Date.now()-membrosEm<60000&&Object.keys(membros).length)return;
-    try{
-      await loadPerfis(false);
-      var r=await sb.from("pedidos").select("user_id,nome").not("user_id","is",null).order("id",{ascending:false}).limit(500);
-      membros=mesclarMembros(perfis,r.error?[]:(r.data||[]));
-      membrosEm=Date.now();
-    }catch(e){}
+  var membrosBusy=false,membrosPromise=null;
+  function loadMembros(force){
+    if(!me)return Promise.resolve();
+    if(membrosBusy&&membrosPromise)return membrosPromise;
+    if(!force&&membrosEm&&Date.now()-membrosEm<60000&&Object.keys(membros).length>1)return Promise.resolve();
+    membrosBusy=true;
+    membrosPromise=(async function(){
+      try{
+        await loadPerfis(!Object.keys(perfis).length);
+        var fontes=await Promise.all([
+          sb.from("pedidos").select("user_id,nome").not("user_id","is",null).order("id",{ascending:false}).limit(500),
+          sb.from("ranking").select("user_id,nome").limit(200),
+          sb.from("fila").select("user_id,nome").limit(200)
+        ]);
+        membros=mesclarMembros(perfis,
+          fontes[0].error?[]:(fontes[0].data||[]),
+          fontes[1].error?[]:(fontes[1].data||[]),
+          fontes[2].error?[]:(fontes[2].data||[]));
+        if(me&&!membros[me.id])membros[me.id]={user_id:me.id,nome:nomeDe(me)};
+        membrosEm=Date.now();
+      }catch(e){}
+      membrosBusy=false;membrosPromise=null;
+    })();
+    return membrosPromise;
   }
-  function botaoSeguirHtml(uid){
+  function botaoSeguirHtml(uid,rotuloSeguir){
     var est=estadoSeguir(uid,seguindo,solicitados);
-    var rotulo=est==="seguindo"?"Seguindo ✓":est==="solicitado"?"Solicitado":"Seguir";
+    var rotulo=est==="seguindo"?"Seguindo ✓":est==="solicitado"?"Solicitado":(rotuloSeguir||"Seguir");
     return '<button type="button" class="btn-seguir'+(est!=="seguir"?" seguindo":"")+'" data-seguir="'+esc(uid)+'" aria-pressed="'+(est!=="seguir")+'">'+rotulo+'</button>';
   }
   function renderMembros(){
     var box=$("listaMembros");if(!box||!me)return;
-    var q=norm(($("buscaCantor").value||"").trim());
-    var lista=Object.keys(membros).map(function(uid){return membros[uid]})
-      .filter(function(m){return m.user_id!==me.id&&(!q||norm(m.nome).indexOf(q)>=0)})
-      .sort(function(a,b){return String(a.nome).localeCompare(String(b.nome))})
-      .slice(0,20);
-    box.innerHTML=lista.length?lista.map(function(m){
-      return '<div class="membro-row"><button type="button" class="user-link" data-user="'+esc(m.user_id)+'">'+avatarHtml(autorRow(m.user_id))+'<span><strong>'+esc(nomePerfil(autorRow(m.user_id)))+'</strong></span></button>'+botaoSeguirHtml(m.user_id)+'</div>';
-    }).join(""):'<p class="muted" style="margin:10px 0 0">Nenhum cantor encontrado com esse nome.</p>';
+    var q=($("buscaCantor").value||"").trim();
+    var todos=listarMembros(membros,me.id,"",100000);
+    var lista=listarMembros(membros,me.id,q,30);
+    var info=$("membrosInfo");
+    if(info)info.textContent=membrosBusy&&!todos.length?"Carregando membros…"
+      :todos.length?(todos.length===1?"1 outro membro cadastrado":todos.length+" outros membros cadastrados")+(q?" · mostrando "+lista.length+" na busca":lista.length<todos.length?" · mostrando os primeiros "+lista.length:"")
+      :"";
+    if(!lista.length){
+      box.innerHTML='<p class="muted" style="margin:10px 0 0">'+(membrosBusy?"Carregando membros…"
+        :q?"Nenhum cantor encontrado com esse nome."
+        :"Ainda não há outros membros cadastrados por aqui. Quando alguém se cadastrar e cantar, aparece nesta lista.")+'</p>';
+      return;
+    }
+    box.innerHTML='<div class="membros-grade">'+lista.map(function(m){
+      var nome=nomePerfil(autorRow(m.user_id)),pf=perfis[m.user_id];
+      var foto=(pf&&pf.foto&&/^data:image\/(jpeg|png|webp);base64,/.test(pf.foto))
+        ?'<img class="membro-foto" src="'+esc(pf.foto)+'" alt="">'
+        :'<span class="membro-inicial" aria-hidden="true">'+esc(nome.trim().charAt(0).toUpperCase()||"?")+'</span>';
+      return '<div class="membro-card"><button type="button" class="membro-abrir" data-user="'+esc(m.user_id)+'" aria-label="Abrir perfil de '+esc(nome)+'">'+foto+'<span class="membro-nome">'+esc(nome)+'</span></button>'+botaoSeguirHtml(m.user_id)+'</div>';
+    }).join("")+'</div>';
   }
   function showView(nome){
     $("viewInicio").hidden=nome!=="inicio";
@@ -912,8 +964,8 @@ label.btn{cursor:pointer;text-align:center}
     $("tabInicio").setAttribute("aria-pressed",nome==="inicio");
     $("tabFeed").setAttribute("aria-pressed",nome==="feed");
     $("tabPerfil").setAttribute("aria-pressed",nome==="perfil");
-    if(nome==="feed"){loadFeed(false);loadSugestoes(false);loadMembros(false).then(renderMembros)}
-    if(nome==="perfil"){loadMeuSocial(false);loadSugestoes(false);loadMembros(false)}
+    if(nome==="feed"){loadFeed(false);loadSugestoes(false);renderMembros();Promise.all([loadMembros(false),carregarSeguindo()]).then(renderMembros)}
+    if(nome==="perfil"){loadMeuSocial(false);loadSugestoes(false);loadMembros(false).then(renderMembros)}
     window.scrollTo(0,0);
   }
   $("tabInicio").addEventListener("click",function(){showView("inicio")});
@@ -986,7 +1038,7 @@ label.btn{cursor:pointer;text-align:center}
           +'<button type="button" class="sug-abrir" data-user="'+esc(c.user_id)+'">'+avatarHtml(autorRow(c.user_id))
           +'<div class="sug-nome">'+esc(nomePerfil(autorRow(c.user_id)))+'</div></button>'
           +'<div class="sug-motivo">'+esc(c.motivo)+'</div>'
-          +'<button type="button" class="btn-seguir" data-seguir="'+esc(c.user_id)+'" aria-pressed="false">Seguir</button>'
+          +botaoSeguirHtml(c.user_id)
           +'</div>';
       }).join("")+'</div>';
     });
@@ -1142,11 +1194,10 @@ label.btn{cursor:pointer;text-align:center}
     var acoes="";
     if(meu)acoes='<span class="muted">Você</span>';
     else{
-      acoes=botaoSeguirHtml(uid);
-      if(listaAtual&&listaAtual.uid===me.id&&listaAtual.tipo==="seguidores")
+      var meusSeguidores=listaAtual&&listaAtual.uid===me.id&&listaAtual.tipo==="seguidores";
+      acoes=botaoSeguirHtml(uid,meusSeguidores?"Seguir de volta":null);
+      if(meusSeguidores)
         acoes+='<button type="button" class="btn-desfazer" data-remover-seguidor="'+esc(uid)+'">Remover</button>';
-      if(listaAtual&&listaAtual.uid===me.id&&listaAtual.tipo==="seguindo")
-        acoes+='<button type="button" class="btn-desfazer" data-deixar-seguir="'+esc(uid)+'">Deixar de seguir</button>';
     }
     return '<div class="membro-row" data-linha-lista="'+esc(uid)+'"><button type="button" class="user-link" data-user="'+esc(uid)+'">'+avatarHtml(autorRow(uid))+'<span><strong>'+esc(nomePerfil(autorRow(uid)))+'</strong></span></button><span class="lista-acoes">'+acoes+'</span></div>';
   }
@@ -1212,20 +1263,6 @@ label.btn{cursor:pointer;text-align:center}
   document.addEventListener("click",async function(e){
     var bLista=e.target.closest("[data-lista]");
     if(bLista&&me){abrirLista(bLista.getAttribute("data-lista-uid"),bLista.getAttribute("data-lista"));return}
-    var bDeixar=e.target.closest("[data-deixar-seguir]");
-    if(bDeixar&&me){
-      var uidD=bDeixar.getAttribute("data-deixar-seguir");
-      if(!window.confirm("Deixar de seguir "+nomePerfil(autorRow(uidD))+"? Você para de ver as publicações dessa pessoa no feed."))return;
-      bDeixar.disabled=true;
-      var rdelD=await sb.from("seguidores").delete().eq("seguidor_id",me.id).eq("seguido_id",uidD);
-      if(rdelD.error){bDeixar.disabled=false;return}
-      delete seguindo[uidD];delete solicitados[uidD];
-      if(listaAtual)listaAtual.ids=listaAtual.ids.filter(function(x){return x!==uidD});
-      baixarContador("cnt-seguindo-"+me.id);baixarContador("cnt-seguidores-"+uidD);
-      atualizarBotoesSeguir(uidD);renderListaAmizade();
-      feedCarregado=false;meuSocialEm=0;renderSugestoes();renderMembros();
-      return;
-    }
     var bRemover=e.target.closest("[data-remover-seguidor]");
     if(bRemover&&me){
       var uidRm=bRemover.getAttribute("data-remover-seguidor");
@@ -1275,25 +1312,35 @@ label.btn{cursor:pointer;text-align:center}
       var uid=bSeguir.getAttribute("data-seguir");bSeguir.disabled=true;
       var eraSeguindo=!!seguindo[uid];
       try{
-        if(seguindo[uid]||solicitados[uid]){
+        if(seguindo[uid]||solicitados[uid]){ // mesmo botao: deixa de seguir / cancela a solicitacao
           var rd=await sb.from("seguidores").delete().eq("seguidor_id",me.id).eq("seguido_id",uid);
           if(rd.error)throw rd.error;
           delete seguindo[uid];delete solicitados[uid];
         }else{
           var ri=await sb.from("seguidores").insert({seguidor_id:me.id,seguido_id:uid,status:"pendente"});
-          if(ri.error)throw ri.error;
-          solicitados[uid]=true;
+          if(ri.error&&/status|PGRST204|column/i.test(((ri.error.message)||"")+" "+((ri.error.code)||""))){
+            // SQL de solicitacoes ainda nao rodado (sem coluna status): segue direto, como antes
+            ri=await sb.from("seguidores").insert({seguidor_id:me.id,seguido_id:uid});
+            if(ri.error)throw ri.error;
+            seguindo[uid]=true;
+          }else if(ri.error&&/duplicate|23505/i.test(((ri.error.message)||"")+" "+((ri.error.code)||""))){
+            await carregarSeguindo(); // ja existia: sincroniza o estado real
+          }else if(ri.error)throw ri.error;
+          else solicitados[uid]=true;
         }
-        var est=estadoSeguir(uid,seguindo,solicitados);
-        document.querySelectorAll('[data-seguir="'+uid+'"]').forEach(function(b){
-          b.textContent=est==="seguindo"?"Seguindo ✓":est==="solicitado"?"Solicitado":"Seguir";
-          b.classList.toggle("seguindo",est!=="seguir");
-          b.setAttribute("aria-pressed",est!=="seguir");
-        });
+        atualizarBotoesSeguir(uid);
         var cnt=document.getElementById("cnt-seguidores-"+uid);
         if(cnt&&eraSeguindo)cnt.textContent=String(Math.max(0,Number(cnt.textContent||0)-1));
+        if(eraSeguindo&&listaAtual&&listaAtual.uid===me.id&&listaAtual.tipo==="seguindo"){
+          listaAtual.ids=listaAtual.ids.filter(function(x){return x!==uid});
+          baixarContador("cnt-seguindo-"+me.id);
+          renderListaAmizade();
+        }else if(listaAtual)renderListaAmizade();
         feedCarregado=false;meuSocialEm=0;renderSugestoes();renderMembros();
-      }catch(err){bSeguir.textContent=semTabelaSocial(err)||/status|PGRST204/i.test((err&&err.message)||"")?"Indisponível":"Tente de novo"}
+      }catch(err){
+        bSeguir.textContent="Tente de novo";
+        setTimeout(function(){atualizarBotoesSeguir(uid);renderMembros();if(listaAtual)renderListaAmizade()},1600);
+      }
       bSeguir.disabled=false;return;
     }
     var bCurtir=e.target.closest("[data-curtir]");
