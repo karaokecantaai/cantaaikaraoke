@@ -123,6 +123,18 @@ label.btn{cursor:pointer;text-align:center}
 .post-legenda{margin:10px 0 0;overflow-wrap:anywhere}
 .post-acoes{display:flex;gap:18px;align-items:center;margin-top:10px}
 .post-acoes button{background:none;border:0;color:#fff;font-size:1rem;padding:4px 0}
+.post-excluir{margin-left:0;background:rgba(255,80,60,.14);border:1px solid rgba(255,120,100,.55);color:#ffb3a7;border-radius:999px;padding:6px 12px;font-weight:800;font-size:.85rem;flex:0 0 auto}
+.pub-camera{position:relative;margin-top:12px;border-radius:16px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.pub-camera video{width:100%;max-height:55vh;object-fit:cover;display:block}
+.pub-fechar-cam{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);border:1px solid var(--line);color:#fff;border-radius:50%;width:38px;height:38px;font-size:1rem;z-index:2}
+.pub-captura-row{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:14px}
+.pub-captura{position:relative;width:78px;height:78px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.15);padding:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;flex:0 0 auto}
+.pub-captura .miolo{position:absolute;inset:7px;border-radius:50%;background:#fff;transition:background .15s,transform .15s}
+.pub-captura.gravando .miolo{background:#ff3b30;transform:scale(.82)}
+.pub-captura svg{position:absolute;inset:-4px;width:78px;height:78px;transform:rotate(-90deg);pointer-events:none}
+.pub-captura circle{fill:none;stroke:#ff3b30;stroke-width:5;stroke-linecap:round;stroke-dasharray:226;stroke-dashoffset:226}
+.pub-galeria{color:var(--accent);font-weight:800;cursor:pointer;font-size:.95rem}
+.pub-dica{text-align:center;color:var(--muted);margin:8px 0 0;font-size:.9rem}
 .comentarios{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
 .comentario{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;overflow-wrap:anywhere}
 .comentario .txt{flex:1;min-width:0}
@@ -306,11 +318,17 @@ label.btn{cursor:pointer;text-align:center}
       <section class="card" aria-labelledby="hNovaPub">
         <h2 id="hNovaPub">Nova publicação</h2>
         <p class="muted" style="margin-top:0">Poste uma foto ou um vídeo de até 10 segundos para quem te segue.</p>
-        <div class="perfil-acoes">
-          <label class="btn" for="pubArquivo">📷 Foto ou vídeo</label>
-          <input id="pubArquivo" type="file" accept="image/*,video/mp4,video/webm" hidden>
-          <button class="sm" id="pubGravar" type="button">🎥 Gravar vídeo de 10s</button>
+        <div class="pub-camera" id="pubCamera" hidden>
+          <video id="pubCamVideo" autoplay playsinline muted></video>
+          <button class="pub-fechar-cam" id="pubFecharCam" type="button" aria-label="Fechar câmera">✕</button>
         </div>
+        <div class="pub-captura-row">
+          <label class="pub-galeria" for="pubArquivo">🖼️ Galeria</label>
+          <input id="pubArquivo" type="file" accept="image/*,video/mp4,video/webm" hidden>
+          <button class="pub-captura" id="pubCaptura" type="button" aria-label="Toque para tirar foto, segure para gravar vídeo de até 10 segundos"><span class="miolo"></span><svg viewBox="0 0 78 78" aria-hidden="true"><circle id="pubAnel" cx="39" cy="39" r="36"></circle></svg></button>
+          <span style="width:64px" aria-hidden="true"></span>
+        </div>
+        <p class="pub-dica" id="pubDica">Toque para foto · Segure para gravar</p>
         <div id="pubPreview"></div>
         <label for="pubLegenda">Legenda</label>
         <input id="pubLegenda" maxlength="300" placeholder="Conta como foi o show…">
@@ -802,7 +820,7 @@ label.btn{cursor:pointer;text-align:center}
   var seguindo={},solicitados={},meSeguem={},membros={},membrosEm=0,feedEm=0,feedCarregado=false,meuSocialEm=0,perfilAbertoId=null;
   var postsPorId={},curtidasPorPost={},comentariosPorPost={},pubPendente=null,gravando=null;
   var VIDEO_MAX_BYTES=4*1024*1024,VIDEO_MAX_SEG=10.5;
-  function socialReset(){seguindo={};solicitados={};meSeguem={};membros={};membrosEm=0;$("notifOverlay").hidden=true;$("listaOverlay").hidden=true;listaAtual=null;atualizarBadge(0);sugestoesLista=[];sugestoesEm=0;sugestoesCarregado=false;estilosCache={};estilosPendentes={};feedEm=0;feedCarregado=false;meuSocialEm=0;perfilAbertoId=null;postsPorId={};curtidasPorPost={};comentariosPorPost={};pubPendente=null;showView("inicio");$("perfilOverlay").hidden=true}
+  function socialReset(){seguindo={};solicitados={};meSeguem={};membros={};membrosEm=0;$("notifOverlay").hidden=true;$("listaOverlay").hidden=true;listaAtual=null;atualizarBadge(0);sugestoesLista=[];sugestoesEm=0;sugestoesCarregado=false;estilosCache={};estilosPendentes={};feedEm=0;feedCarregado=false;meuSocialEm=0;perfilAbertoId=null;postsPorId={};curtidasPorPost={};comentariosPorPost={};pubPendente=null;if(typeof fecharCameraPub==="function")fecharCameraPub();showView("inicio");$("perfilOverlay").hidden=true}
   function semTabelaSocial(e){var m=((e&&e.message)||"")+" "+((e&&e.code)||"");return /42P01|PGRST205|does not exist|schema cache/i.test(m)}
   var MSG_SEM_SOCIAL="A parte social ainda não foi ativada no banco. Peça ao organizador para rodar o arquivo perfil-social.sql no Supabase.";
   function tempoAtras(iso){
@@ -833,12 +851,11 @@ label.btn{cursor:pointer;text-align:center}
     var cur=curtidasPorPost[p.id]||{total:0,eu:false};
     var ncom=(comentariosPorPost[p.id]||[]).length;
     return '<article class="post" id="post-'+p.id+'">'
-      +'<div class="post-head"><button type="button" class="user-link" data-user="'+esc(p.user_id)+'">'+avatarHtml(autorRow(p.user_id))+'<span><strong>'+esc(nomePerfil(autorRow(p.user_id)))+'</strong></span></button><span class="tempo">'+tempoAtras(p.criado_em)+'</span></div>'
+      +'<div class="post-head"><button type="button" class="user-link" data-user="'+esc(p.user_id)+'">'+avatarHtml(autorRow(p.user_id))+'<span><strong>'+esc(nomePerfil(autorRow(p.user_id)))+'</strong></span></button><span class="tempo">'+tempoAtras(p.criado_em)+'</span>'+(me&&p.user_id===me.id?'<button type="button" class="post-excluir" data-delpost="'+p.id+'" aria-label="Excluir publicação">🗑️ Excluir</button>':"")+'</div>'
       +midiaHtml(p)
       +(p.legenda?'<p class="post-legenda"><strong>'+esc(nomePerfil(autorRow(p.user_id)))+'</strong> '+esc(p.legenda)+'</p>':"")
       +'<div class="post-acoes"><button type="button" data-curtir="'+p.id+'" aria-pressed="'+cur.eu+'">'+(cur.eu?"❤️":"🤍")+" "+cur.total+'</button>'
       +'<button type="button" data-vercomentarios="'+p.id+'">💬 '+ncom+'</button>'
-      +(me&&p.user_id===me.id?'<button type="button" data-delpost="'+p.id+'" style="margin-left:auto;color:#ffb3a7">Apagar</button>':"")
       +'</div>'
       +'<div class="comentarios" id="comentarios-'+p.id+'" hidden><div id="lista-comentarios-'+p.id+'">'+comentariosHtml(p.id)+'</div>'
       +'<div class="comentar-row"><input id="input-comentario-'+p.id+'" maxlength="300" placeholder="Escreva um comentário…" aria-label="Escreva um comentário"><button class="sm" type="button" data-comentar="'+p.id+'">Enviar</button></div></div>'
@@ -1545,9 +1562,12 @@ label.btn{cursor:pointer;text-align:center}
     var bDelPost=e.target.closest("[data-delpost]");
     if(bDelPost&&me){
       var pid4=Number(bDelPost.getAttribute("data-delpost"));
-      if(!confirm("Apagar esta publicação para sempre?"))return;
+      if(!confirm("Excluir esta publicação para sempre? A foto/vídeo, as curtidas e os comentários dela também serão apagados."))return;
       bDelPost.disabled=true;
       var post=postsPorId[pid4];
+      if(post&&post.user_id!==me.id){bDelPost.disabled=false;return}
+      try{await sb.from("curtidas").delete().eq("publicacao_id",pid4)}catch(e3){}
+      try{await sb.from("comentarios").delete().eq("publicacao_id",pid4)}catch(e4){}
       var rdp=await sb.from("publicacoes").delete().eq("id",pid4).eq("user_id",me.id);
       if(rdp.error){bDelPost.disabled=false;return}
       if(post&&post.midia){try{await sb.storage.from("publicacoes").remove([post.midia])}catch(e2){}}
@@ -1726,10 +1746,10 @@ label.btn{cursor:pointer;text-align:center}
       v.src=url;
     });
   }
-  async function prepararVideoPub(blob,ext){
+  async function prepararVideoPub(blob,ext,durConhecida){
     if(blob.size>VIDEO_MAX_BYTES)throw new Error("grande");
     var url=URL.createObjectURL(blob);
-    var dur=await duracaoVideo(url);
+    var dur=(typeof durConhecida==="number"&&durConhecida>0)?durConhecida:await duracaoVideo(url);
     if(!isFinite(dur)||dur>VIDEO_MAX_SEG){URL.revokeObjectURL(url);throw new Error("longo")}
     return {tipo:"video",blob:blob,ext:ext,previewUrl:url};
   }
@@ -1751,33 +1771,92 @@ label.btn{cursor:pointer;text-align:center}
         :"Não consegui ler esse arquivo. Tente outra foto ou vídeo.");
     }
   });
-  $("pubGravar").addEventListener("click",async function(){
-    var btn=$("pubGravar");
-    if(gravando){gravando.stop();return}
-    if(!navigator.mediaDevices||!window.MediaRecorder){pubMsg("Este aparelho não grava vídeo pelo app. Escolha um vídeo da galeria.");return}
+  /* botão integrado: toque = foto, segurar = vídeo até 10s (estilo Instagram) */
+  var pubStream=null,pubHoldTimer=null,pubSegurou=false,pubAbriuAgora=false,pubRecInicio=0,pubAnelTimer=null;
+  function pubAnel(frac){var c=$("pubAnel");if(c)c.style.strokeDashoffset=String(226*(1-Math.max(0,Math.min(1,frac))))}
+  function fecharCameraPub(){
+    if(pubStream){pubStream.getTracks().forEach(function(t){t.stop()});pubStream=null}
+    $("pubCamera").hidden=true;$("pubCamVideo").srcObject=null;
+    $("pubCaptura").classList.remove("gravando");pubAnel(0);
+    if(pubAnelTimer){clearInterval(pubAnelTimer);pubAnelTimer=null}
+  }
+  async function abrirCameraPub(){
+    if(pubStream)return true;
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){pubMsg("Este aparelho não abre a câmera pelo app. Use a Galeria.");return false}
     try{
-      var stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:"user"},audio:true});
-      var mime=MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")?"video/webm;codecs=vp9,opus"
-        :MediaRecorder.isTypeSupported("video/webm")?"video/webm"
-        :MediaRecorder.isTypeSupported("video/mp4")?"video/mp4":"";
-      var rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:800000,audioBitsPerSecond:64000}:{videoBitsPerSecond:800000});
-      var partes=[];
-      rec.ondataavailable=function(ev){if(ev.data&&ev.data.size)partes.push(ev.data)};
-      rec.onstop=function(){
-        stream.getTracks().forEach(function(t){t.stop()});
-        gravando=null;btn.textContent="🎥 Gravar vídeo de 10s";
-        var tipo=(rec.mimeType||mime||"video/webm").indexOf("mp4")>=0?"video/mp4":"video/webm";
-        var blob=new Blob(partes,{type:tipo});
-        prepararVideoPub(blob,tipo==="video/mp4"?"mp4":"webm").then(function(p){
-          pubPendente=p;pubPronta();pubMsg("Vídeo gravado! Escreva a legenda e toque em Publicar.");
-        }).catch(function(){pubMsg("O vídeo gravado ficou pesado demais. Grave de novo, mais pertinho da câmera.")});
-      };
-      gravando=rec;rec.start();
-      btn.textContent="⏹ Parar gravação";
-      pubMsg("Gravando… para sozinho em 10 segundos.");
-      setTimeout(function(){if(gravando===rec&&rec.state==="recording")rec.stop()},10000);
-    }catch(err){pubMsg("Não consegui abrir a câmera. Verifique a permissão ou escolha um vídeo da galeria.")}
-  });
+      pubStream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:720},height:{ideal:960},facingMode:"user"},audio:true});
+    }catch(err){
+      try{pubStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false})}
+      catch(err2){pubMsg("Não consegui abrir a câmera. Verifique a permissão ou use a Galeria.");return false}
+    }
+    $("pubCamVideo").srcObject=pubStream;$("pubCamera").hidden=false;
+    pubMsg("Toque para foto · Segure para gravar (até 10 segundos).");
+    return true;
+  }
+  async function tirarFotoPub(){
+    var v=$("pubCamVideo");if(!pubStream||!v.videoWidth)return;
+    var cv=document.createElement("canvas");cv.width=v.videoWidth;cv.height=v.videoHeight;
+    cv.getContext("2d").drawImage(v,0,0);
+    var blob=await new Promise(function(ok){cv.toBlob(ok,"image/jpeg",0.9)});
+    if(!blob){pubMsg("Não consegui tirar a foto. Tente de novo.");return}
+    try{
+      pubPendente=await prepararFotoPub(blob);fecharCameraPub();pubPronta();
+      pubMsg("Foto pronta! Escreva a legenda e toque em Publicar.");
+    }catch(err){pubMsg("Não consegui preparar a foto. Tente de novo.")}
+  }
+  function iniciarGravacaoPub(){
+    if(!pubStream||gravando)return;
+    if(!window.MediaRecorder){pubMsg("Este aparelho não grava vídeo pelo app. Toque para foto ou use a Galeria.");return}
+    var mime=MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")?"video/webm;codecs=vp9,opus"
+      :MediaRecorder.isTypeSupported("video/webm")?"video/webm"
+      :MediaRecorder.isTypeSupported("video/mp4")?"video/mp4":"";
+    var rec;
+    try{rec=new MediaRecorder(pubStream,mime?{mimeType:mime,videoBitsPerSecond:800000,audioBitsPerSecond:64000}:{videoBitsPerSecond:800000})}
+    catch(err){pubMsg("Não consegui gravar neste aparelho. Toque para foto ou use a Galeria.");return}
+    var partes=[];
+    rec.ondataavailable=function(ev){if(ev.data&&ev.data.size)partes.push(ev.data)};
+    rec.onstop=function(){
+      var dur=(Date.now()-pubRecInicio)/1000;
+      gravando=null;fecharCameraPub();
+      var tipo=(rec.mimeType||mime||"video/webm").indexOf("mp4")>=0?"video/mp4":"video/webm";
+      var blob=new Blob(partes,{type:tipo});
+      prepararVideoPub(blob,tipo==="video/mp4"?"mp4":"webm",dur).then(function(pp){
+        pubPendente=pp;pubPronta();pubMsg("Vídeo gravado! Escreva a legenda e toque em Publicar.");
+      }).catch(function(){pubMsg("O vídeo gravado ficou pesado demais. Grave de novo, mais pertinho da câmera.")});
+    };
+    gravando=rec;pubRecInicio=Date.now();rec.start();
+    $("pubCaptura").classList.add("gravando");
+    pubMsg("Gravando… solte para parar (máximo 10 segundos).");
+    pubAnelTimer=setInterval(function(){pubAnel((Date.now()-pubRecInicio)/10000)},50);
+    setTimeout(function(){if(gravando===rec&&rec.state==="recording")rec.stop()},10000);
+  }
+  function pararGravacaoPub(){if(gravando&&gravando.state==="recording")gravando.stop()}
+  (function(){
+    var btn=$("pubCaptura");
+    btn.addEventListener("contextmenu",function(e){e.preventDefault()});
+    btn.addEventListener("pointerdown",async function(e){
+      e.preventDefault();
+      try{btn.setPointerCapture(e.pointerId)}catch(err){}
+      pubSegurou=false;pubAbriuAgora=false;
+      if(!pubStream){pubAbriuAgora=true;await abrirCameraPub();return}
+      pubHoldTimer=setTimeout(function(){pubSegurou=true;iniciarGravacaoPub()},350);
+    });
+    function soltar(e){
+      if(pubHoldTimer){clearTimeout(pubHoldTimer);pubHoldTimer=null}
+      if(gravando){pararGravacaoPub();return}
+      if(pubStream&&!pubSegurou&&!pubAbriuAgora&&e.type==="pointerup")tirarFotoPub();
+      pubAbriuAgora=false;
+    }
+    btn.addEventListener("pointerup",soltar);
+    btn.addEventListener("pointercancel",function(){
+      if(pubHoldTimer){clearTimeout(pubHoldTimer);pubHoldTimer=null}
+      pararGravacaoPub();
+    });
+    btn.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();if(pubStream)tirarFotoPub();else abrirCameraPub()}
+    });
+    $("pubFecharCam").addEventListener("click",fecharCameraPub);
+  })();
   $("pubPublicar").addEventListener("click",async function(){
     if(!me||!pubPendente)return;
     var btn=$("pubPublicar");btn.disabled=true;pubMsg("Publicando…");

@@ -35,9 +35,12 @@ button{font:700 1.1rem system-ui,sans-serif;border-radius:999px;padding:12px 26p
 button.o{background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.4);box-shadow:none}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 .lbl{color:var(--muted);font-size:.95rem}
-#stage{height:100%;display:grid;grid-template-columns:1fr minmax(320px,22vw) minmax(300px,19vw)}
-@media(max-width:1100px){#stage{grid-template-columns:1fr;grid-template-rows:56vw auto auto;height:auto;min-height:100%}}
-.video{position:relative}
+#stage{height:100%;display:grid;grid-template-rows:minmax(0,1fr) clamp(230px,30vh,340px)}
+#stage.idle-mode{grid-template-rows:minmax(0,1fr) 0}
+#stage.idle-mode #bottom{display:none}
+#bottom{display:grid;grid-template-columns:1fr 1.1fr 1.1fr .9fr;min-height:0;background:var(--panel);border-top:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@media(max-width:1100px){#stage{grid-template-rows:56vw auto;height:auto;min-height:100%}#bottom{grid-template-columns:1fr}}
+.video{position:relative;min-height:0;overflow:hidden}
 #player{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}
 .video.live #player{visibility:visible}
 #gap{position:absolute;inset:0;z-index:5;display:grid;place-content:center;text-align:center;padding:24px;background:rgba(40,0,10,.94)}
@@ -50,7 +53,7 @@ button.o{background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.4);box-sha
 #gap .j-fim{font-size:clamp(.85rem,1.6vw,1.25rem);letter-spacing:.35em;color:var(--muted);font-weight:700}
 #gap .j-nome{font-size:clamp(1.8rem,4.5vw,3.4rem);font-weight:800;color:var(--accent);line-height:1.05;text-shadow:0 0 24px rgba(255,216,77,.35)}
 #gap .j-musica{font-size:clamp(1.05rem,2.2vw,1.7rem);color:#fff;margin-bottom:12px}
-.jurado-box{width:min(94vw,60vh);margin:0 auto}
+.jurado-box{width:min(94vw,44vh);margin:0 auto}
 .placa-stage{position:relative;width:100%;aspect-ratio:1/1;background:#4a0e1c;border-radius:14px;overflow:hidden;container-type:inline-size;box-shadow:0 24px 70px rgba(0,0,0,.65);animation:placaSobe .7s cubic-bezier(.2,.9,.25,1.2) both}
 .placa-stage::after{content:"";position:absolute;inset:0;border-radius:14px;padding:5px;background:var(--rainbow);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;pointer-events:none}
 .placa-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -62,37 +65,75 @@ button.o{background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.4);box-sha
 #gap.modo-jurado .prox{margin-top:14px;font-size:clamp(1rem,2vw,1.5rem)}
 #gap.modo-jurado .cont{font-size:clamp(1.8rem,4vw,3rem);margin-top:2px}
 @media(prefers-reduced-motion:reduce){.placa-stage{animation:none}}
-aside{padding:22px;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:14px;overflow:auto;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#who{font-size:2.2rem;font-weight:800;color:var(--accent);line-height:1.1;word-break:break-word;text-shadow:0 0 18px rgba(255,216,77,.5)}
-#what{font-size:1.2rem}
+aside.col{padding:12px 18px;display:flex;flex-direction:column;gap:7px;overflow:hidden;min-height:0;min-width:0}
+aside.col+aside.col{border-left:1px solid var(--line)}
+aside.col .lbl{font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:.8rem}
+#who{font-size:clamp(1.4rem,3.4vh,2.2rem);font-weight:800;color:var(--accent);line-height:1.1;word-break:break-word;text-shadow:0 0 18px rgba(255,216,77,.5)}
+#what{font-size:clamp(.95rem,2.2vh,1.2rem);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 ol{margin:0;padding-left:1.6em}
 ol li{margin-bottom:8px}
 ol small{display:block;color:var(--muted)}
 #msg{color:var(--accent);min-height:1.4em;font-size:.95rem}
 #rk{list-style:none;margin:0;padding:0}
-#rk li{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-#rk .rp{font-weight:800;font-size:1.5rem;min-width:1.4em;color:var(--muted)}
+#rk li{display:flex;align-items:center;gap:10px;margin-bottom:.55vh;line-height:1.15}
+#rk li:nth-child(n+6){display:none}
+#rk .rp{font-weight:800;font-size:clamp(1rem,2.4vh,1.5rem);min-width:1.4em;color:var(--muted)}
 #rk .p1 .rp{color:#ffd84d}#rk .p2 .rp{color:#e6e6e6}#rk .p3 .rp{color:#e0a070}
 #rk .rn{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
 #rk .rn small{display:block;color:var(--muted);font-weight:400}
-#rk .rm{font-weight:800;font-size:1.4rem;color:var(--accent)}
+#rk .rm{font-weight:800;font-size:clamp(1rem,2.4vh,1.4rem);color:var(--accent)}
 #rk .vazio{color:var(--muted);display:block}
 #bolhas{--bs:1;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}
 .bolha{position:absolute;bottom:-25vh;display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;border:3px solid transparent;background:linear-gradient(rgba(22,0,7,.85),rgba(22,0,7,.85)) padding-box,var(--rainbow) border-box;font-size:calc(2.6vw*var(--bs));line-height:1;box-shadow:0 0 18px rgba(193,59,255,.5);animation:subir 7s ease-in forwards}
 .bolha.frase{width:auto;height:auto;border-radius:999px;padding:.35em .85em;font-size:calc(2.2vw*var(--bs));font-weight:800;color:#fff;white-space:nowrap;max-width:88vw}
 @keyframes subir{0%{transform:translate(0,0) scale(.7) rotate(-6deg);opacity:0}8%{opacity:1;transform:translate(0,-6vh) scale(1) rotate(0)}50%{transform:translate(-3vw,-45vh) rotate(6deg)}85%{opacity:1}100%{transform:translate(2.5vw,-110vh) rotate(-5deg);opacity:0}}
-.hint{margin-top:auto;color:var(--muted);font-size:.9rem}
+.hint{margin-top:auto;color:var(--muted);font-size:.8rem}
+@media(max-height:820px){.hint{display:none}}
 .avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:0 0 auto;display:inline-grid;place-items:center;background:linear-gradient(135deg,#6d0a1b,#a30f2c);color:var(--accent);font-weight:800;font-size:1.15rem;box-shadow:0 0 0 2px var(--accent),0 0 12px rgba(255,216,77,.35);vertical-align:middle}
 .avatar.sm{width:30px;height:30px;font-size:.95rem}
-.avatar.lg{width:76px;height:76px;font-size:2rem}
+.avatar.lg{width:clamp(48px,8vh,76px);height:clamp(48px,8vh,76px);font-size:clamp(1.3rem,3.4vh,2rem)}
 #who{display:flex;align-items:center;gap:12px}
-#next{list-style:none;padding:0}
+#next{list-style:none;padding:0;margin:0}
+#next li{display:flex;align-items:center;gap:10px;margin-top:.7vh;line-height:1.15}
+#next li:nth-child(n+3){display:none}
+#next li .fn{font-weight:700;font-size:clamp(1rem,2.5vh,1.3rem);overflow-wrap:anywhere}
+#next li small{display:block;color:var(--muted);font-weight:400;font-size:.85em}
 #next li{display:flex;align-items:center;gap:10px}
-#next .avatar{width:38px;height:38px;font-size:1rem}
-#rk .avatar{width:44px;height:44px}
+#next .avatar{width:clamp(34px,5.2vh,52px);height:clamp(34px,5.2vh,52px);font-size:1.1rem}
+#rk .avatar{width:clamp(26px,4.4vh,44px);height:clamp(26px,4.4vh,44px);font-size:1rem}
 #gap .j-nome{display:flex;align-items:center;justify-content:center;gap:14px}
 #gap .j-nome .avatar{width:64px;height:64px;font-size:1.7rem}
 #gap .prox .avatar{width:40px;height:40px;font-size:1.05rem}
+
+/* ---------- novidades do telão: QR, próximo cantor, energia e ranking no intervalo ---------- */
+#qrBox{position:fixed;left:14px;bottom:14px;z-index:8;width:118px;text-align:center;background:rgba(255,255,255,.96);border-radius:12px;padding:8px 8px 6px;box-shadow:0 10px 30px rgba(0,0,0,.5);border:3px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--rainbow) border-box}
+#qrBox svg{display:block;width:100%;height:auto}
+#qrBox .qr-lbl{color:#1c0007;font-weight:800;font-size:.72rem;line-height:1.15;margin-top:4px}
+#proxCard{background:linear-gradient(135deg,#ffd84d,#ffb300);color:#1c0007;border-radius:14px;padding:8px 12px;box-shadow:0 8px 24px rgba(255,184,0,.35)}
+#proxCard .pc-lbl{font-weight:800;letter-spacing:.12em;font-size:.78rem;text-transform:uppercase}
+#proxCard .pc-row{display:flex;align-items:center;gap:10px;margin-top:6px}
+#proxCard .pc-nome{font-weight:800;font-size:clamp(1.05rem,2.6vh,1.35rem);line-height:1.1;overflow-wrap:anywhere}
+#proxCard .pc-musica{font-size:.95rem;opacity:.85;overflow-wrap:anywhere}
+#proxCard .pc-prep{font-weight:800;margin-top:2px}
+#energia .en-bar{height:clamp(16px,3vh,26px);margin:4px 0;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;border:1px solid var(--line)}
+#energia .en-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#00e5ff,#39ff14,#ffd84d,#ff3bd0);transition:width .45s ease}
+#energia .en-lbl{font-weight:800;color:var(--accent);font-size:clamp(1.05rem,2.8vh,1.5rem)}
+.estilo-pill{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(90deg,rgba(255,216,77,.22),rgba(191,90,242,.25));border:1px solid rgba(255,216,77,.55);color:#fff;border-radius:999px;padding:3px 12px;font-weight:800;font-size:.92rem}
+.estilo-pill small{color:var(--muted);font-weight:600}
+#skip{align-self:flex-start;padding:5px 18px;font-size:.95rem}
+.msgrow{display:flex;align-items:center;gap:12px;margin-top:auto}
+#idle{position:absolute;inset:0;z-index:3;display:grid;place-content:center;text-align:center;padding:24px;background:rgba(40,0,10,.88)}
+#idle h2{font-size:clamp(1.8rem,4vw,3.2rem);margin:0 0 6px;color:var(--accent)}
+#idle .idle-sub{color:var(--muted);font-size:clamp(1rem,2vw,1.4rem);margin-bottom:18px}
+#idle ol{list-style:none;margin:0 auto;padding:0;text-align:left;min-width:min(520px,86vw)}
+#idle li{display:flex;align-items:center;gap:14px;margin-bottom:12px;font-size:clamp(1.1rem,2.2vw,1.6rem)}
+#idle .rp{font-weight:800;min-width:1.4em;color:var(--muted)}
+#idle li.p1 .rp{color:#ffd84d}#idle li.p2 .rp{color:#e6e6e6}#idle li.p3 .rp{color:#e0a070}
+#idle .rn{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
+#idle .rn small{display:block;color:var(--muted);font-weight:400;font-size:.72em}
+#idle .rm{font-weight:800;color:var(--accent)}
+#idle .vazio{color:var(--muted);justify-content:center}
+@media(max-width:1100px){#qrBox{width:92px;bottom:14px}}
 </style>
 </head>
 <body>
@@ -122,21 +163,35 @@ ol small{display:block;color:var(--muted)}
   <div class="video" id="video">
     <div id="player"></div>
     <div id="gap" hidden></div>
+    <div id="idle" hidden></div>
     <div id="bolhas" aria-hidden="true"></div>
   </div>
-  <aside>
-    <div><div class="lbl">Cantando agora</div><div id="who">—</div><div id="what"></div></div>
-    <div><div class="lbl">Próximos</div><ol id="next"></ol></div>
-    <div id="msg" role="status" aria-live="polite"></div>
-    <div class="hint">Teclas: P pula a música, F tela cheia, + e − mudam o tamanho dos balões.</div>
-    <button class="o" id="skip" type="button">Pular</button>
-  </aside>
-  <aside id="rank">
-    <div class="lbl">Ranking da noite</div>
-    <ol id="rk"></ol>
-    <div class="hint">Média das notas finais de cada cantor.</div>
-  </aside>
+  <div id="bottom">
+    <aside class="col" id="rank">
+      <div class="lbl">Ranking da noite</div>
+      <ol id="rk"></ol>
+      <div class="hint">Média das notas finais de cada cantor.</div>
+    </aside>
+    <aside class="col" id="nowCol">
+      <div class="lbl">Cantando agora</div>
+      <div id="who">—</div>
+      <div id="what"></div>
+      <div id="estiloAtual"></div>
+    </aside>
+    <aside class="col" id="queueCol">
+      <div class="lbl">Fila de espera</div>
+      <div id="proxCard" hidden></div>
+      <ol id="next"></ol>
+    </aside>
+    <aside class="col" id="energyCol">
+      <div id="energia" hidden><div class="lbl">Energia da plateia</div><div class="en-bar"><div class="en-fill" id="enFill"></div></div><div class="en-lbl" id="enLbl">Esquentando…</div></div>
+      <div class="msgrow"><button class="o" id="skip" type="button">Pular</button><div id="msg" role="status" aria-live="polite"></div></div>
+      <div class="hint">Teclas: P pula a música, F tela cheia, + e − mudam o tamanho dos balões.</div>
+    </aside>
+  </div>
 </div>
+
+<div id="qrBox" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 37 37" role="img" aria-label="QR code para pedir música"><rect x="-2" y="-2" width="37" height="37" fill="#fff"/><path d="M0 0h7v1h-7zM8 0h7v1h-7zM16 0h1v1h-1zM18 0h1v1h-1zM22 0h1v1h-1zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM13 1h2v1h-2zM18 1h2v1h-2zM21 1h2v1h-2zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM13 2h2v1h-2zM16 2h1v1h-1zM18 2h2v1h-2zM21 2h1v1h-1zM23 2h1v1h-1zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM14 3h1v1h-1zM16 3h2v1h-2zM20 3h2v1h-2zM23 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM15 4h2v1h-2zM19 4h1v1h-1zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM13 5h6v1h-6zM21 5h3v1h-3zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM10 7h7v1h-7zM22 7h1v1h-1zM24 7h1v1h-1zM0 8h1v1h-1zM3 8h6v1h-6zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h3v1h-3zM24 8h2v1h-2zM28 8h1v1h-1zM30 8h3v1h-3zM1 9h4v1h-4zM8 9h2v1h-2zM13 9h3v1h-3zM18 9h2v1h-2zM21 9h3v1h-3zM28 9h3v1h-3zM0 10h3v1h-3zM5 10h7v1h-7zM13 10h1v1h-1zM15 10h3v1h-3zM23 10h1v1h-1zM26 10h1v1h-1zM28 10h5v1h-5zM0 11h1v1h-1zM2 11h3v1h-3zM9 11h2v1h-2zM12 11h2v1h-2zM17 11h2v1h-2zM23 11h3v1h-3zM27 11h1v1h-1zM30 11h3v1h-3zM0 12h1v1h-1zM4 12h1v1h-1zM6 12h4v1h-4zM11 12h1v1h-1zM13 12h1v1h-1zM15 12h1v1h-1zM19 12h2v1h-2zM23 12h2v1h-2zM26 12h2v1h-2zM2 13h2v1h-2zM8 13h1v1h-1zM11 13h1v1h-1zM13 13h2v1h-2zM17 13h2v1h-2zM20 13h1v1h-1zM23 13h1v1h-1zM25 13h1v1h-1zM27 13h1v1h-1zM30 13h1v1h-1zM0 14h3v1h-3zM4 14h5v1h-5zM12 14h1v1h-1zM14 14h2v1h-2zM17 14h1v1h-1zM19 14h1v1h-1zM21 14h1v1h-1zM24 14h1v1h-1zM26 14h1v1h-1zM28 14h2v1h-2zM3 15h1v1h-1zM8 15h7v1h-7zM16 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM23 15h3v1h-3zM28 15h3v1h-3zM32 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM6 16h3v1h-3zM10 16h1v1h-1zM14 16h3v1h-3zM20 16h1v1h-1zM22 16h8v1h-8zM0 17h1v1h-1zM2 17h1v1h-1zM10 17h1v1h-1zM12 17h2v1h-2zM15 17h1v1h-1zM18 17h3v1h-3zM22 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM30 17h1v1h-1zM32 17h1v1h-1zM0 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM15 18h3v1h-3zM19 18h3v1h-3zM23 18h3v1h-3zM27 18h1v1h-1zM29 18h4v1h-4zM0 19h1v1h-1zM2 19h3v1h-3zM7 19h2v1h-2zM11 19h3v1h-3zM19 19h1v1h-1zM22 19h3v1h-3zM26 19h1v1h-1zM28 19h3v1h-3zM2 20h1v1h-1zM4 20h1v1h-1zM6 20h3v1h-3zM10 20h1v1h-1zM12 20h1v1h-1zM16 20h2v1h-2zM19 20h2v1h-2zM22 20h1v1h-1zM27 20h1v1h-1zM29 20h1v1h-1zM32 20h1v1h-1zM0 21h2v1h-2zM3 21h2v1h-2zM9 21h1v1h-1zM13 21h2v1h-2zM18 21h2v1h-2zM22 21h2v1h-2zM27 21h2v1h-2zM30 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM5 22h2v1h-2zM8 22h2v1h-2zM20 22h1v1h-1zM23 22h1v1h-1zM27 22h1v1h-1zM30 22h3v1h-3zM0 23h1v1h-1zM3 23h2v1h-2zM10 23h2v1h-2zM15 23h1v1h-1zM17 23h1v1h-1zM23 23h6v1h-6zM30 23h1v1h-1zM0 24h3v1h-3zM5 24h2v1h-2zM10 24h1v1h-1zM13 24h1v1h-1zM16 24h1v1h-1zM19 24h1v1h-1zM23 24h7v1h-7zM31 24h1v1h-1zM8 25h1v1h-1zM10 25h3v1h-3zM14 25h5v1h-5zM21 25h1v1h-1zM23 25h2v1h-2zM28 25h1v1h-1zM30 25h2v1h-2zM0 26h7v1h-7zM8 26h1v1h-1zM11 26h6v1h-6zM19 26h1v1h-1zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM11 27h3v1h-3zM18 27h2v1h-2zM23 27h2v1h-2zM28 27h5v1h-5zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM11 28h2v1h-2zM15 28h1v1h-1zM17 28h3v1h-3zM22 28h7v1h-7zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM13 29h2v1h-2zM16 29h1v1h-1zM18 29h3v1h-3zM22 29h1v1h-1zM24 29h2v1h-2zM27 29h1v1h-1zM31 29h2v1h-2zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM10 30h1v1h-1zM13 30h7v1h-7zM21 30h5v1h-5zM27 30h3v1h-3zM31 30h2v1h-2zM0 31h1v1h-1zM6 31h1v1h-1zM11 31h1v1h-1zM19 31h2v1h-2zM22 31h1v1h-1zM25 31h1v1h-1zM27 31h6v1h-6zM0 32h7v1h-7zM8 32h1v1h-1zM10 32h2v1h-2zM14 32h2v1h-2zM17 32h1v1h-1zM19 32h1v1h-1zM23 32h2v1h-2zM26 32h4v1h-4z" fill="#1c0007"/></svg><div class="qr-lbl">Aponte e peça sua música</div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')}</script>
@@ -172,6 +227,76 @@ ol small{display:block;color:var(--muted)}
     if(p&&p.foto&&/^data:image\/(jpeg|png|webp);base64,/.test(p.foto))
       return '<img class="avatar '+(cls||"")+'" src="'+esc(p.foto)+'" alt="">';
     return '<span class="avatar '+(cls||"")+'" aria-hidden="true">'+esc(nome.trim().charAt(0).toUpperCase()||"?")+'</span>';
+  }
+
+  /* ---------- estilo musical do cantor atual (mesma lógica do app) ---------- */
+  var ESTILOS=[
+    {nome:"Sertanejo",emoji:"🤠",artistas:["marilia mendonca","jorge e mateus","jorge & mateus","gusttavo lima","henrique e juliano","henrique & juliano","zeze di camargo","chitaozinho","bruno e marrone","bruno & marrone","maiara e maraisa","maiara & maraisa","ana castela","luan santana","michel telo","eduardo costa","leonardo","daniel","milionario","trio parada dura","ze neto e cristiano","ze neto & cristiano","simone mendes","simaria","maraisa","matheus e kauan","hugo e guilherme","murilo huff","felipe araujo","diego e victor hugo","guilherme e benuto","israel e rodolffo","lauro","christian e ralf","joao bosco e vinicius","fernando e sorocaba","victor e leo","paula fernandes","roberta miranda","sergio reis","almir sater","rene e ronaldo","gian e giovani","edson e hudson","rick e renner","joao mineiro e marciano","tonico e tinoco","cascatinha","luisa e maurilio","clayton e romario","fred e fabricio","nattan","mari fernandez","ze felipe"],palavras:["sertanejo","modao","sofrencia","moda de viola"]},
+    {nome:"Forró",emoji:"🪗",artistas:["luiz gonzaga","falamansa","wesley safadao","xand aviao","ze vaqueiro","joao gomes","baroes da pisadinha","mastruz","calcinha preta","avioes do forro","dominguinhos","elba ramalho","alceu valenca","geraldo azevedo","flavio jose","santanna","cavaleiros do forro","banda magníficos","magnificos","limão com mel","limao com mel","tatty girl","jonas esticado","tarcisio do acordeon","vitor fernandes","henry freitas","grelo"],palavras:["forro","piseiro","pisadinha","xote","baiao","arrasta pe"]},
+    {nome:"Pagode",emoji:"🥁",artistas:["thiaguinho","ferrugem","sorriso maroto","raca negra","exaltasamba","belo","pericles","dilsinho","grupo revelacao","fundo de quintal","turma do pagode","pixote","menos e mais","mumuzinho","tiee","akatu","soweto","art popular","molejo","negri tude","sampa crew","inimigos da hp","jeito moleque","katinguele","so pra contrariar","alexandre pires","rodriguinho","vitinho","gamacao"],palavras:["pagode"]},
+    {nome:"Samba",emoji:"🪘",artistas:["zeca pagodinho","martinho da vila","beth carvalho","alcione","diogo nogueira","arlindo cruz","jorge aragao","dona ivone lara","paulinho da viola","cartola","clara nunes","joao nogueira","bezerra da silva","samba de raiz","velha guarda","monarco","nelson sargento","candeia","maria rita"],palavras:["samba","samba enredo"]},
+    {nome:"Gospel",emoji:"🙏",artistas:["aline barros","fernandinho","gabriela rocha","thalles roberto","diante do trono","anderson freire","bruna karla","cassiane","damares","preto no branco","isadora pompeo","julia vitoria","midian lima","kemilly santos","sarah farias","leandro borges","regis danese","padre marcelo rossi","padre fabio de melo","ministério zoe","ministerio zoe","morada","fhop","casa worship","hillsong","elevation worship","laura souguellis","amanda wanessa","vocal livre"],palavras:["gospel","louvor","adoracao","worship","hino"]},
+    {nome:"MPB",emoji:"🎹",artistas:["caetano veloso","caetano","gilberto gil","chico buarque","djavan","elis regina","tom jobim","maria bethania","milton nascimento","gal costa","ney matogrosso","vanessa da mata","ana carolina","zeca baleiro","lenine","marisa monte","joao gilberto","vinicius de moraes","toquinho","ivan lins","fagner","belchior","ednardo","geraldo vandre","jorge ben","tim maia","cassia eller","ze ramalho","luiz melodia","itamar assumpcao","arrigo barnabe","cauby peixoto","nana caymmi","dori caymmi","moraes moreira","novos baianos","os mutantes","rita lee","lulu santos","marina lima","simone","fafa de belem","elba","zeca baleiro","paulinho moska","chico cesar","maria gadu","thiago iorc","tiago iorc","anavitoria","ana vitoria","rubel","lagum","duda beat","liniker"],palavras:["mpb","bossa nova"]},
+    {nome:"Rock",emoji:"🎸",artistas:["legiao urbana","capital inicial","paralamas","titas","skank","jota quest","charlie brown","engenheiros do hawaii","barao vermelho","rpm","queen","bon jovi","guns n roses","guns","metallica","ac dc","ac/dc","nirvana","beatles","the beatles","pink floyd","led zeppelin","rolling stones","u2","coldplay","linkin park","system of a down","red hot chili peppers","pearl jam","foo fighters","green day","the police","david bowie","elvis presley","creedence","deep purple","black sabbath","iron maiden","aerosmith","kiss","scorpions","eagles","dire straits","the cure","depeche mode","oasis","radiohead","muse","imagine dragons","the killers","arctic monkeys","cp m22","cpm 22","fresno","nx zero","pitty","detonautas","plebe rude","ira","ultraje a rigor","camisa de venus","biquini cavadao","kid abelha","lobao","cazuza","frejat","nando reis","samuel rosa","humberto gessinger","dinho ouro preto","renato russo","raul seixas"],palavras:["rock"]},
+    {nome:"Funk",emoji:"🔊",artistas:["anitta","mc kevin","mc hariel","dennis dj","pedro sampaio","ludmilla","mc livinho","kevinho","mc ryan sp","mc ig","mc ph","mc paiva","mc tuto","mc kadu","mc don juan","mc pipokinha","mc frog","mc gw","mc 2k","mc davi","mc menor mr","mc lele jp","mc menino","funk mtg","mtg","dj guuga","dj matt d","dj japa nk","mc rogerinho","mc loma","mc mirella","mc pocahontas","pocah","lexa","mc th","mc zaquin","mc menor da vg","mc ws da leste"],palavras:["funk","baile funk","mandelao"]},
+    {nome:"Axé",emoji:"🌴",artistas:["ivete sangalo","chiclete com banana","asa de aguia","daniela mercury","claudia leitte","bell marques","e o tchan","harmonia do samba","banda eva","araketu","olodum","timbalada","netinho","ricardo chaves","margareth menezes","luiz caldas","banda mel","cheiro de amor","psirico","parangole","leo santana","xanddy","carla perez","companhia do pagode","terra samba","gente brasileira","banda beijo","jammil"],palavras:["axe","carnaval"]},
+    {nome:"Brega/Arrocha",emoji:"💔",artistas:["pablo","tayrone","silvanno salles","unhao pintada","nara costa","reginaldo rossi","amado batista","waldick soriano","odair jose","fernando mendes","jose augusto","sidney magal","gretchen","michele andrade","priscila senna","musa","banda lapada","arrocha","heitor costa","devinho novaes","klessinha","rafinha big love"],palavras:["arrocha","brega"]},
+    {nome:"Pop",emoji:"⭐",artistas:["sandy","iza","luisa sonza","jao","melim","vitor kley","adele","ed sheeran","bruno mars","taylor swift","beyonce","ariana grande","dua lipa","shakira","justin bieber","selena gomez","miley cyrus","katy perry","lady gaga","rihanna","the weeknd","billie eilish","harry styles","shawn mendes","camila cabello","gloria groove","pabllo vittar","linn da quebrada","manu gavassi","giulia be","priscilla alcantara","felipe dylon","rouge","banda rouge","klb","sandy e junior","sandy & junior","chay suede","melanie martinez","olivia rodrigo","sabrina carpenter","chappell roan","charli xcx"],palavras:["pop"]},
+    {nome:"Internacional",emoji:"🌎",artistas:["frank sinatra","michael jackson","madonna","whitney houston","celine dion","mariah carey","backstreet boys","abba","bee gees","elton john","phil collins","roxette","george michael","lionel richie","stevie wonder","ray charles","nat king cole","louis armstrong","ella fitzgerald","andrea bocelli","julio iglesias","luis miguel","alejandro sanz","shakira","enrique iglesias","ricky martin","gloria estefan","bonnie tyler","cyndi lauper","tina turner","cher","barbra streisand","diana ross","aretha franklin","marvin gaye","al green","barry white","earth wind","kool and the gang","chicago","air supply","richard marx","bryan adams","rod stewart","sting","eric clapton","sade","norah jones","amy winehouse","john legend","alicia keys","usher","chris brown","jason derulo","maroon 5","onerepublic","one republic","passenger","john mayer","jack johnson","jason mraz","colbie caillat"],palavras:[]}
+  ];
+  function textoEstilo(s){return " "+String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()+" "}
+  function classificarMusica(musica,artista){
+    var ta=textoEstilo(artista),tm=textoEstilo(musica),tudo=ta+tm;
+    for(var i=0;i<ESTILOS.length;i++){
+      var e=ESTILOS[i];
+      for(var j=0;j<e.artistas.length;j++){
+        var nome=textEstiloNome(e.artistas[j]);
+        if(nome&&tudo.indexOf(" "+nome+" ")>=0)return e.nome;
+      }
+    }
+    for(var k=0;k<ESTILOS.length;k++){
+      var e2=ESTILOS[k];
+      for(var m=0;m<e2.palavras.length;m++){
+        if(tudo.indexOf(" "+textEstiloNome(e2.palavras[m])+" ")>=0)return e2.nome;
+      }
+    }
+    return null;
+  }
+  function textEstiloNome(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()}
+  function emojiEstilo(nome){for(var i=0;i<ESTILOS.length;i++)if(ESTILOS[i].nome===nome)return ESTILOS[i].emoji;return "🎤"}
+  function estiloDoCantor(rows){
+    var total=(rows||[]).length,cont={},classificadas=0;
+    (rows||[]).forEach(function(r){
+      var e=classificarMusica(r&&r.musica,r&&r.artista);
+      if(e){cont[e]=(cont[e]||0)+1;classificadas++}
+    });
+    if(total<3)return {tipo:"novo",rotulo:"Novo no CantaAí",emoji:"🌱",detalhe:"cantou "+total+(total===1?" música":" músicas"),total:total,classificadas:classificadas};
+    var ordem=Object.keys(cont).map(function(n){return {nome:n,n:cont[n]}}).sort(function(a,b){return b.n-a.n||a.nome.localeCompare(b.nome)});
+    if(classificadas>=3&&ordem.length){
+      var lider=ordem[0],segundo=ordem[1];
+      if(segundo&&segundo.n===lider.n&&classificadas>=4&&lider.n/classificadas>=0.3)
+        return {tipo:"duplo",rotulo:lider.nome+" e "+segundo.nome,emoji:emojiEstilo(lider.nome),detalhe:lider.n+" e "+segundo.n+" de "+classificadas+" músicas",total:total,classificadas:classificadas};
+      if(lider.n/classificadas>=0.4)
+        return {tipo:"estilo",rotulo:lider.nome,emoji:emojiEstilo(lider.nome),detalhe:lider.n+" de "+classificadas+" músicas",total:total,classificadas:classificadas};
+    }
+    if(classificadas>=5)return {tipo:"ecletico",rotulo:"Eclético",emoji:"🎤",detalhe:"canta de tudo um pouco",total:total,classificadas:classificadas};
+    return null;
+  }
+  var estilosCache={},estilosPendentes={};
+  function pintaEstilo(c){
+    var box=$("estiloAtual");if(!box)return;
+    var est=c&&c.user_id?estilosCache[c.user_id]:null;
+    box.innerHTML=est?'<span class="estilo-pill">'+est.emoji+' Estilo: '+esc(est.rotulo)+(est.detalhe?' <small>· '+esc(est.detalhe)+'</small>':"")+"</span>":"";
+  }
+  function loadEstilo(c){
+    if(!c||!c.user_id)return;
+    var uid=c.user_id;
+    if(uid in estilosCache){pintaEstilo(c);return}
+    if(estilosPendentes[uid])return;
+    estilosPendentes[uid]=true;
+    sb.from("pedidos").select("musica,artista").eq("user_id",uid).eq("status","concluido").order("id",{ascending:false}).limit(50)
+      .then(function(r){estilosCache[uid]=r.error?null:estiloDoCantor(r.data||[]);delete estilosPendentes[uid];var atual=cur();if(atual&&atual.user_id===uid)pintaEstilo(atual)})
+      .catch(function(){delete estilosPendentes[uid]});
   }
   window.onYouTubeIframeAPIReady=function(){ytReady=true;say("");sync()};
   var ytTries=0;
@@ -211,16 +336,16 @@ ol small{display:block;color:var(--muted)}
   $("sair").addEventListener("click",async function(){await sb.auth.signOut();location.reload()});
 
   $("go").addEventListener("click",function(){
-    started=true;$("start").hidden=true;$("stage").hidden=false;$("install").hidden=true;keepAwake();cursorIdle();
+    started=true;$("start").hidden=true;$("stage").hidden=false;$("install").hidden=true;$("qrBox").hidden=true;keepAwake();cursorIdle();
     try{var p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})}catch(e){}
     loadYt();
     sb.channel("telao").on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},function(){load()}).subscribe();
     sb.channel("elogios").on("broadcast",{event:"elogio"},function(m){
       if(curId==null)return;
       var p=(m&&m.payload)||{},f=String(p.f||""),e=String(p.e||"");
-      if(FRASES.indexOf(f)>=0){bolhaFrase(f);return}
+      if(FRASES.indexOf(f)>=0){bolhaFrase(f);sobeEnergia(10);return}
       if(ELOGIOS.indexOf(e)<0)return;
-      bolha(e);
+      bolha(e);sobeEnergia(6);
     }).subscribe();
     setInterval(load,5000);
     load();
@@ -232,9 +357,11 @@ ol small{display:block;color:var(--muted)}
     rows=r.data;renderSide();sync();loadRank();
     loadPerfis(false).then(function(){renderSide();loadRank();if(gap)renderGap(nextWaiting())});
   }
+  var rankData=[];
   async function loadRank(){
     var r=await sb.from("ranking").select("*").order("posicao").limit(10);
     if(r.error)return;
+    rankData=r.data||[];renderIdle();
     var ol=$("rk");ol.textContent="";
     if(!r.data.length){var v=document.createElement("li");v.className="vazio";v.textContent="Ainda sem notas.";ol.appendChild(v);return}
     ol.innerHTML=r.data.map(function(x){
@@ -247,10 +374,47 @@ ol small{display:block;color:var(--muted)}
     var c=cur();
     $("who").innerHTML=c?avatarHtml(c,"lg")+"<span>"+esc(nomePerfil(c))+"</span>":"—";
     $("what").textContent=c?c.musica:"";
+    pintaEstilo(c);loadEstilo(c);
     var ol=$("next");
-    ol.innerHTML=rows.filter(function(i){return i.status==="aguardando"}).slice(0,10).map(function(i){
-      return "<li>"+avatarHtml(i)+"<span>"+esc(nomePerfil(i))+"<small>"+esc(i.musica)+"</small></span></li>";
+    ol.innerHTML=rows.filter(function(i){return i.status==="aguardando"}).slice(1,3).map(function(i){
+      return "<li>"+avatarHtml(i)+'<span class="fn">'+esc(nomePerfil(i))+"<small>"+esc(i.musica)+"</small></span></li>";
     }).join("");
+    var nx=nextWaiting(),pc=$("proxCard");
+    if(nx){
+      pc.innerHTML='<div class="pc-lbl">1º da fila · Próximo cantor</div><div class="pc-row">'+avatarHtml(nx)+'<div><div class="pc-nome">'+esc(nomePerfil(nx))+'</div><div class="pc-musica">'+esc(nx.musica)+'</div></div></div><div class="pc-prep">Prepare-se!</div>';
+      pc.hidden=false;
+    }else{pc.hidden=true;pc.innerHTML=""}
+    $("energia").hidden=!c;
+    renderIdle();
+  }
+  /* ---------- energia da plateia (reações da música atual) ---------- */
+  var energia=0;
+  function pintaEnergia(){
+    var f=$("enFill");if(!f)return;
+    f.style.width=Math.round(energia)+"%";
+    $("enLbl").textContent=energia>=75?"Pegando fogo! 🔥":energia>=45?"Plateia animada! 🎉":energia>=15?"Esquentando…":"Manda uma reação! 👏";
+  }
+  function sobeEnergia(v){energia=Math.min(100,energia+v);pintaEnergia()}
+  function zeraEnergia(){energia=0;pintaEnergia()}
+  setInterval(function(){if(energia>0){energia=Math.max(0,energia-1.2);pintaEnergia()}},500);
+  /* ---------- intervalo/espera: ranking ao vivo top 5 ---------- */
+  function renderIdle(){
+    var box=$("idle");if(!box)return;
+    var mostrar=started&&!cur()&&!nextWaiting()&&!(gap&&gap.score);
+    $("qrBox").hidden=!mostrar; /* QR só no intervalo/espera, nunca durante a música */
+    $("stage").classList.toggle("idle-mode",!!mostrar); /* intervalo: só ranking grande + QR, sem repetir a faixa de baixo */
+    if(!mostrar){box.hidden=true;return}
+    var top=rankData.slice(0,5);
+    var h='<h2>Ranking da noite</h2><div class="idle-sub">Aponte a câmera no QR code e peça sua música!</div>';
+    if(top.length){
+      h+="<ol>"+top.map(function(x){
+        return '<li class="p'+x.posicao+'"><span class="rp">'+x.posicao+'</span>'+avatarHtml(x)+'<span class="rn">'+esc(nomePerfil(x))+'<small>'+x.apresentacoes+(x.apresentacoes===1?" música":" músicas")+'</small></span><span class="rm">'+fmt(x.media)+'</span></li>';
+      }).join("")+"</ol>";
+    }else{
+      h+='<ol><li class="vazio">Ainda sem notas — quem vai ser o primeiro?</li></ol>';
+    }
+    if(box.innerHTML!==h)box.innerHTML=h;
+    box.hidden=false;
   }
 
   function sync(){
@@ -268,7 +432,7 @@ ol small{display:block;color:var(--muted)}
   /* ---------- vídeo ---------- */
   function live(on){$("video").classList.toggle("live",!!on)}
   function play(c){
-    curId=c.id;clearTimeout(errTimer);say("");
+    curId=c.id;clearTimeout(errTimer);say("");zeraEnergia();
     if(!/^[A-Za-z0-9_-]{11}$/.test(c.youtube_id||"")){fail(c.id);return}
     live(true);
     try{
@@ -320,7 +484,7 @@ ol small{display:block;color:var(--muted)}
       say("Não consegui concluir a música no sistema. Conclua pelo painel do organizador.");
       load();return;
     }
-    curId=null;live(false);
+    curId=null;live(false);zeraEnergia();
     rows.forEach(function(i){if(i.id===id)i.status="concluido"});
     try{player&&player.stopVideo&&player.stopVideo()}catch(e){}
     openGap(score,id);
@@ -334,6 +498,7 @@ ol small{display:block;color:var(--muted)}
   }
   function closeGap(){
     gap=null;clearInterval(tick);tick=null;clearTimeout(safeTimer);$("gap").classList.remove("modo-jurado");$("gap").hidden=true;$("gap").innerHTML="";
+    renderSide();
   }
   function tickGap(first){
     if(!gap)return;
