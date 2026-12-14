@@ -102,6 +102,9 @@ label.btn{cursor:pointer;text-align:center}
 .contadores b{display:block;font-size:1.25rem}
 .contadores span{color:var(--muted);font-size:.82rem}
 .social-nome{font:800 1.4rem "Bricolage Grotesque",sans-serif;margin-top:12px;overflow-wrap:anywhere}
+.estilo-pill{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:linear-gradient(90deg,rgba(255,216,77,.22),rgba(191,90,242,.25));border:1px solid rgba(255,216,77,.55);color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:.92rem}
+.estilo-pill small{color:var(--muted);font-weight:600}
+.estilo-mini{display:block;margin-top:6px;background:rgba(255,216,77,.16);border:1px solid rgba(255,216,77,.45);color:var(--accent);border-radius:999px;padding:3px 6px;font-weight:800;font-size:.72rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .btn-seguir{margin-top:12px;width:100%;border:0;border-radius:999px;padding:12px;font-weight:800;font-size:1rem;background:var(--accent);color:var(--ink)}
 .btn-seguir.seguindo{background:rgba(255,255,255,.15);color:#fff;border:1px solid var(--line)}
 .top3-titulo{margin:18px 0 8px;font-weight:800;color:var(--accent)}
@@ -796,10 +799,10 @@ label.btn{cursor:pointer;text-align:center}
 
 
   /* ---------- perfil social (seguir, publicacoes, curtidas, comentarios) ---------- */
-  var seguindo={},solicitados={},membros={},membrosEm=0,feedEm=0,feedCarregado=false,meuSocialEm=0,perfilAbertoId=null;
+  var seguindo={},solicitados={},meSeguem={},membros={},membrosEm=0,feedEm=0,feedCarregado=false,meuSocialEm=0,perfilAbertoId=null;
   var postsPorId={},curtidasPorPost={},comentariosPorPost={},pubPendente=null,gravando=null;
   var VIDEO_MAX_BYTES=4*1024*1024,VIDEO_MAX_SEG=10.5;
-  function socialReset(){seguindo={};solicitados={};membros={};membrosEm=0;$("notifOverlay").hidden=true;$("listaOverlay").hidden=true;listaAtual=null;atualizarBadge(0);sugestoesLista=[];sugestoesEm=0;feedEm=0;feedCarregado=false;meuSocialEm=0;perfilAbertoId=null;postsPorId={};curtidasPorPost={};comentariosPorPost={};pubPendente=null;showView("inicio");$("perfilOverlay").hidden=true}
+  function socialReset(){seguindo={};solicitados={};meSeguem={};membros={};membrosEm=0;$("notifOverlay").hidden=true;$("listaOverlay").hidden=true;listaAtual=null;atualizarBadge(0);sugestoesLista=[];sugestoesEm=0;estilosCache={};estilosPendentes={};feedEm=0;feedCarregado=false;meuSocialEm=0;perfilAbertoId=null;postsPorId={};curtidasPorPost={};comentariosPorPost={};pubPendente=null;showView("inicio");$("perfilOverlay").hidden=true}
   function semTabelaSocial(e){var m=((e&&e.message)||"")+" "+((e&&e.code)||"");return /42P01|PGRST205|does not exist|schema cache/i.test(m)}
   var MSG_SEM_SOCIAL="A parte social ainda não foi ativada no banco. Peça ao organizador para rodar o arquivo perfil-social.sql no Supabase.";
   function tempoAtras(iso){
@@ -855,16 +858,27 @@ label.btn{cursor:pointer;text-align:center}
   async function carregarSeguindo(){
     if(!me)return;
     try{
-      var r=await sb.from("seguidores").select("seguido_id,status").eq("seguidor_id",me.id);
-      if(r.error){ // SQL novo ainda nao rodado: trata todos como aceitos
-        r=await sb.from("seguidores").select("seguido_id").eq("seguidor_id",me.id);
-        if(!r.error){seguindo={};solicitados={};(r.data||[]).forEach(function(x){seguindo[x.seguido_id]=true})}
+      var res=await Promise.all([
+        sb.from("seguidores").select("seguido_id,status").eq("seguidor_id",me.id),
+        sb.from("seguidores").select("seguidor_id,status").eq("seguido_id",me.id)
+      ]);
+      var r=res[0],rm=res[1];
+      if(r.error||rm.error){ // SQL novo ainda nao rodado: sem status, todos aceitos
+        var res2=await Promise.all([
+          sb.from("seguidores").select("seguido_id").eq("seguidor_id",me.id),
+          sb.from("seguidores").select("seguidor_id").eq("seguido_id",me.id)
+        ]);
+        if(!res2[0].error){seguindo={};solicitados={};(res2[0].data||[]).forEach(function(x){seguindo[x.seguido_id]=true})}
+        if(!res2[1].error){meSeguem={};(res2[1].data||[]).forEach(function(x){meSeguem[x.seguidor_id]=true})}
         return;
       }
-      seguindo={};solicitados={};
+      seguindo={};solicitados={};meSeguem={};
       (r.data||[]).forEach(function(x){
         if(x.status==="pendente")solicitados[x.seguido_id]=true;
         else seguindo[x.seguido_id]=true;
+      });
+      (rm.data||[]).forEach(function(x){ // so aprovado conta como "ja me segue"; pedido pendente fica no sininho
+        if(x.status!=="pendente")meSeguem[x.seguidor_id]=true;
       });
     }catch(e){}
   }
@@ -892,6 +906,13 @@ label.btn{cursor:pointer;text-align:center}
     if(seguindoMap&&seguindoMap[uid])return "seguindo";
     if(solicitadosMap&&solicitadosMap[uid])return "solicitado";
     return "seguir";
+  }
+  function rotuloSeguir(uid,seguindoMap,solicitadosMap,meSeguemMap){
+    var est=estadoSeguir(uid,seguindoMap,solicitadosMap);
+    if(est==="seguindo")return "Seguindo \u2713";
+    if(est==="solicitado")return "Solicitado";
+    if(meSeguemMap&&meSeguemMap[uid])return "Seguir de volta";
+    return "Seguir";
   }
   function soAceitos(rows){ // sem coluna status (SQL nao rodou): todos contam como aceitos
     return (rows||[]).filter(function(x){return x&&(!x.status||x.status==="aceito")});
@@ -931,9 +952,9 @@ label.btn{cursor:pointer;text-align:center}
     })();
     return membrosPromise;
   }
-  function botaoSeguirHtml(uid,rotuloSeguir){
+  function botaoSeguirHtml(uid){
     var est=estadoSeguir(uid,seguindo,solicitados);
-    var rotulo=est==="seguindo"?"Seguindo ✓":est==="solicitado"?"Solicitado":(rotuloSeguir||"Seguir");
+    var rotulo=rotuloSeguir(uid,seguindo,solicitados,meSeguem);
     return '<button type="button" class="btn-seguir'+(est!=="seguir"?" seguindo":"")+'" data-seguir="'+esc(uid)+'" aria-pressed="'+(est!=="seguir")+'">'+rotulo+'</button>';
   }
   function renderMembros(){
@@ -959,8 +980,9 @@ label.btn{cursor:pointer;text-align:center}
       var foto=(pf&&pf.foto&&/^data:image\/(jpeg|png|webp);base64,/.test(pf.foto))
         ?'<img class="membro-foto" src="'+esc(pf.foto)+'" alt="">'
         :'<span class="membro-inicial" aria-hidden="true">'+esc(nome.trim().charAt(0).toUpperCase()||"?")+'</span>';
-      return '<div class="membro-card" data-membro-card="'+esc(m.user_id)+'"><button type="button" class="membro-abrir" data-user="'+esc(m.user_id)+'" aria-label="Abrir perfil de '+esc(nome)+'">'+foto+'<span class="membro-nome">'+esc(nome)+'</span></button>'+botaoSeguirHtml(m.user_id)+'</div>';
+      return '<div class="membro-card" data-membro-card="'+esc(m.user_id)+'"><button type="button" class="membro-abrir" data-user="'+esc(m.user_id)+'" aria-label="Abrir perfil de '+esc(nome)+'">'+foto+'<span class="membro-nome">'+esc(nome)+'</span></button>'+estiloMiniHtml(m.user_id)+botaoSeguirHtml(m.user_id)+'</div>';
     }).join("")+'</div>';
+    loadEstilos(lista.map(function(m){return m.user_id}));
   }
   function showView(nome){
     $("viewInicio").hidden=nome!=="inicio";
@@ -1042,11 +1064,12 @@ label.btn{cursor:pointer;text-align:center}
           +'<button type="button" class="sug-x" data-dispensar-sug="'+esc(c.user_id)+'" aria-label="Dispensar sugestão">✕</button>'
           +'<button type="button" class="sug-abrir" data-user="'+esc(c.user_id)+'">'+avatarHtml(autorRow(c.user_id))
           +'<div class="sug-nome">'+esc(nomePerfil(autorRow(c.user_id)))+'</div></button>'
-          +'<div class="sug-motivo">'+esc(c.motivo)+'</div>'
+          +'<div class="sug-motivo">'+esc(c.motivo)+'</div>'+estiloMiniHtml(c.user_id)
           +botaoSeguirHtml(c.user_id)
           +'</div>';
       }).join("")+'</div>';
     });
+    if(lista.length)loadEstilos(lista.map(function(c){return c.user_id}));
   }
   async function loadSugestoes(force){
     if(!me||sugestoesBusy)return;
@@ -1066,6 +1089,7 @@ label.btn{cursor:pointer;text-align:center}
       for(var i=0;i<res.length;i++)if(res[i].error)throw res[i].error;
       var nomes={};
       Object.keys(membros).forEach(function(uid){nomes[uid]=nomePerfil(autorRow(uid))});
+      meSeguem={};(res[0].data||[]).forEach(function(x){meSeguem[x.seguidor_id]=true});
       sugestoesLista=montarSugestoes({
         eu:me.id,perfis:membros,nomes:nomes,seguindo:seguindo,solicitados:solicitados,dispensadas:sugDispensadas(),
         meSeguem:(res[0].data||[]).map(function(x){return x.seguidor_id}),
@@ -1099,6 +1123,88 @@ label.btn{cursor:pointer;text-align:center}
       :'<section class="card"><p class="muted" style="margin:0">Ainda não há publicações por aqui. Siga outros cantores tocando no nome deles na fila ou no ranking, ou poste a primeira foto ou vídeo acima! 📸</p></section>';
   }
 
+
+  /* ---------- estilo musical automatico (pelas musicas cantadas) ---------- */
+  // ESTILO-PURA-INICIO
+  var ESTILOS=[
+    {nome:"Sertanejo",emoji:"🤠",artistas:["marilia mendonca","jorge e mateus","jorge & mateus","gusttavo lima","henrique e juliano","henrique & juliano","zeze di camargo","chitaozinho","bruno e marrone","bruno & marrone","maiara e maraisa","maiara & maraisa","ana castela","luan santana","michel telo","eduardo costa","leonardo","daniel","milionario","trio parada dura","ze neto e cristiano","ze neto & cristiano","simone mendes","simaria","maraisa","matheus e kauan","hugo e guilherme","murilo huff","felipe araujo","diego e victor hugo","guilherme e benuto","israel e rodolffo","lauro","christian e ralf","joao bosco e vinicius","fernando e sorocaba","victor e leo","paula fernandes","roberta miranda","sergio reis","almir sater","rene e ronaldo","gian e giovani","edson e hudson","rick e renner","joao mineiro e marciano","tonico e tinoco","cascatinha","luisa e maurilio","clayton e romario","fred e fabricio","nattan","mari fernandez","ze felipe"],palavras:["sertanejo","modao","sofrencia","moda de viola"]},
+    {nome:"Forró",emoji:"🪗",artistas:["luiz gonzaga","falamansa","wesley safadao","xand aviao","ze vaqueiro","joao gomes","baroes da pisadinha","mastruz","calcinha preta","avioes do forro","dominguinhos","elba ramalho","alceu valenca","geraldo azevedo","flavio jose","santanna","cavaleiros do forro","banda magníficos","magnificos","limão com mel","limao com mel","tatty girl","jonas esticado","tarcisio do acordeon","vitor fernandes","henry freitas","grelo"],palavras:["forro","piseiro","pisadinha","xote","baiao","arrasta pe"]},
+    {nome:"Pagode",emoji:"🥁",artistas:["thiaguinho","ferrugem","sorriso maroto","raca negra","exaltasamba","belo","pericles","dilsinho","grupo revelacao","fundo de quintal","turma do pagode","pixote","menos e mais","mumuzinho","tiee","akatu","soweto","art popular","molejo","negri tude","sampa crew","inimigos da hp","jeito moleque","katinguele","so pra contrariar","alexandre pires","rodriguinho","vitinho","gamacao"],palavras:["pagode"]},
+    {nome:"Samba",emoji:"🪘",artistas:["zeca pagodinho","martinho da vila","beth carvalho","alcione","diogo nogueira","arlindo cruz","jorge aragao","dona ivone lara","paulinho da viola","cartola","clara nunes","joao nogueira","bezerra da silva","samba de raiz","velha guarda","monarco","nelson sargento","candeia","maria rita"],palavras:["samba","samba enredo"]},
+    {nome:"Gospel",emoji:"🙏",artistas:["aline barros","fernandinho","gabriela rocha","thalles roberto","diante do trono","anderson freire","bruna karla","cassiane","damares","preto no branco","isadora pompeo","julia vitoria","midian lima","kemilly santos","sarah farias","leandro borges","regis danese","padre marcelo rossi","padre fabio de melo","ministério zoe","ministerio zoe","morada","fhop","casa worship","hillsong","elevation worship","laura souguellis","amanda wanessa","vocal livre"],palavras:["gospel","louvor","adoracao","worship","hino"]},
+    {nome:"MPB",emoji:"🎹",artistas:["caetano veloso","caetano","gilberto gil","chico buarque","djavan","elis regina","tom jobim","maria bethania","milton nascimento","gal costa","ney matogrosso","vanessa da mata","ana carolina","zeca baleiro","lenine","marisa monte","joao gilberto","vinicius de moraes","toquinho","ivan lins","fagner","belchior","ednardo","geraldo vandre","jorge ben","tim maia","cassia eller","ze ramalho","luiz melodia","itamar assumpcao","arrigo barnabe","cauby peixoto","nana caymmi","dori caymmi","moraes moreira","novos baianos","os mutantes","rita lee","lulu santos","marina lima","simone","fafa de belem","elba","zeca baleiro","paulinho moska","chico cesar","maria gadu","thiago iorc","tiago iorc","anavitoria","ana vitoria","rubel","lagum","duda beat","liniker"],palavras:["mpb","bossa nova"]},
+    {nome:"Rock",emoji:"🎸",artistas:["legiao urbana","capital inicial","paralamas","titas","skank","jota quest","charlie brown","engenheiros do hawaii","barao vermelho","rpm","queen","bon jovi","guns n roses","guns","metallica","ac dc","ac/dc","nirvana","beatles","the beatles","pink floyd","led zeppelin","rolling stones","u2","coldplay","linkin park","system of a down","red hot chili peppers","pearl jam","foo fighters","green day","the police","david bowie","elvis presley","creedence","deep purple","black sabbath","iron maiden","aerosmith","kiss","scorpions","eagles","dire straits","the cure","depeche mode","oasis","radiohead","muse","imagine dragons","the killers","arctic monkeys","cp m22","cpm 22","fresno","nx zero","pitty","detonautas","plebe rude","ira","ultraje a rigor","camisa de venus","biquini cavadao","kid abelha","lobao","cazuza","frejat","nando reis","samuel rosa","humberto gessinger","dinho ouro preto","renato russo","raul seixas"],palavras:["rock"]},
+    {nome:"Funk",emoji:"🔊",artistas:["anitta","mc kevin","mc hariel","dennis dj","pedro sampaio","ludmilla","mc livinho","kevinho","mc ryan sp","mc ig","mc ph","mc paiva","mc tuto","mc kadu","mc don juan","mc pipokinha","mc frog","mc gw","mc 2k","mc davi","mc menor mr","mc lele jp","mc menino","funk mtg","mtg","dj guuga","dj matt d","dj japa nk","mc rogerinho","mc loma","mc mirella","mc pocahontas","pocah","lexa","mc th","mc zaquin","mc menor da vg","mc ws da leste"],palavras:["funk","baile funk","mandelao"]},
+    {nome:"Axé",emoji:"🌴",artistas:["ivete sangalo","chiclete com banana","asa de aguia","daniela mercury","claudia leitte","bell marques","e o tchan","harmonia do samba","banda eva","araketu","olodum","timbalada","netinho","ricardo chaves","margareth menezes","luiz caldas","banda mel","cheiro de amor","psirico","parangole","leo santana","xanddy","carla perez","companhia do pagode","terra samba","gente brasileira","banda beijo","jammil"],palavras:["axe","carnaval"]},
+    {nome:"Brega/Arrocha",emoji:"💔",artistas:["pablo","tayrone","silvanno salles","unhao pintada","nara costa","reginaldo rossi","amado batista","waldick soriano","odair jose","fernando mendes","jose augusto","sidney magal","gretchen","michele andrade","priscila senna","musa","banda lapada","arrocha","heitor costa","devinho novaes","klessinha","rafinha big love"],palavras:["arrocha","brega"]},
+    {nome:"Pop",emoji:"⭐",artistas:["sandy","iza","luisa sonza","jao","melim","vitor kley","adele","ed sheeran","bruno mars","taylor swift","beyonce","ariana grande","dua lipa","shakira","justin bieber","selena gomez","miley cyrus","katy perry","lady gaga","rihanna","the weeknd","billie eilish","harry styles","shawn mendes","camila cabello","gloria groove","pabllo vittar","linn da quebrada","manu gavassi","giulia be","priscilla alcantara","felipe dylon","rouge","banda rouge","klb","sandy e junior","sandy & junior","chay suede","melanie martinez","olivia rodrigo","sabrina carpenter","chappell roan","charli xcx"],palavras:["pop"]},
+    {nome:"Internacional",emoji:"🌎",artistas:["frank sinatra","michael jackson","madonna","whitney houston","celine dion","mariah carey","backstreet boys","abba","bee gees","elton john","phil collins","roxette","george michael","lionel richie","stevie wonder","ray charles","nat king cole","louis armstrong","ella fitzgerald","andrea bocelli","julio iglesias","luis miguel","alejandro sanz","shakira","enrique iglesias","ricky martin","gloria estefan","bonnie tyler","cyndi lauper","tina turner","cher","barbra streisand","diana ross","aretha franklin","marvin gaye","al green","barry white","earth wind","kool and the gang","chicago","air supply","richard marx","bryan adams","rod stewart","sting","eric clapton","sade","norah jones","amy winehouse","john legend","alicia keys","usher","chris brown","jason derulo","maroon 5","onerepublic","one republic","passenger","john mayer","jack johnson","jason mraz","colbie caillat"],palavras:[]}
+  ];
+  function textoEstilo(s){return " "+String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()+" "}
+  function classificarMusica(musica,artista){
+    var ta=textoEstilo(artista),tm=textoEstilo(musica),tudo=ta+tm;
+    for(var i=0;i<ESTILOS.length;i++){
+      var e=ESTILOS[i];
+      for(var j=0;j<e.artistas.length;j++){
+        var nome=textEstiloNome(e.artistas[j]);
+        if(nome&&tudo.indexOf(" "+nome+" ")>=0)return e.nome;
+      }
+    }
+    for(var k=0;k<ESTILOS.length;k++){
+      var e2=ESTILOS[k];
+      for(var m=0;m<e2.palavras.length;m++){
+        if(tudo.indexOf(" "+textEstiloNome(e2.palavras[m])+" ")>=0)return e2.nome;
+      }
+    }
+    return null;
+  }
+  function textEstiloNome(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()}
+  function emojiEstilo(nome){for(var i=0;i<ESTILOS.length;i++)if(ESTILOS[i].nome===nome)return ESTILOS[i].emoji;return "🎤"}
+  function estiloDoCantor(rows){
+    var total=(rows||[]).length,cont={},classificadas=0;
+    (rows||[]).forEach(function(r){
+      var e=classificarMusica(r&&r.musica,r&&r.artista);
+      if(e){cont[e]=(cont[e]||0)+1;classificadas++}
+    });
+    if(total<3)return {tipo:"novo",rotulo:"Novo no CantaAí",emoji:"🌱",detalhe:"cantou "+total+(total===1?" música":" músicas"),total:total,classificadas:classificadas};
+    var ordem=Object.keys(cont).map(function(n){return {nome:n,n:cont[n]}}).sort(function(a,b){return b.n-a.n||a.nome.localeCompare(b.nome)});
+    if(classificadas>=3&&ordem.length){
+      var lider=ordem[0],segundo=ordem[1];
+      if(segundo&&segundo.n===lider.n&&classificadas>=4&&lider.n/classificadas>=0.3)
+        return {tipo:"duplo",rotulo:lider.nome+" e "+segundo.nome,emoji:emojiEstilo(lider.nome),detalhe:lider.n+" e "+segundo.n+" de "+classificadas+" músicas",total:total,classificadas:classificadas};
+      if(lider.n/classificadas>=0.4)
+        return {tipo:"estilo",rotulo:lider.nome,emoji:emojiEstilo(lider.nome),detalhe:lider.n+" de "+classificadas+" músicas",total:total,classificadas:classificadas};
+    }
+    if(classificadas>=5)return {tipo:"ecletico",rotulo:"Eclético",emoji:"🎤",detalhe:"canta de tudo um pouco",total:total,classificadas:classificadas};
+    return null;
+  }
+  // ESTILO-PURA-FIM
+  var estilosCache={},estilosPendentes={};
+  function estiloPillHtml(est){
+    if(!est)return "";
+    return '<div><span class="estilo-pill">'+est.emoji+' Estilo: '+esc(est.rotulo)+(est.detalhe?' <small>· '+esc(est.detalhe)+'</small>':"")+'</span></div>';
+  }
+  function estiloMiniHtml(uid){
+    var est=estilosCache[uid];
+    if(!est||(est.tipo!=="estilo"&&est.tipo!=="duplo"&&est.tipo!=="ecletico"))return "";
+    return '<span class="estilo-mini">'+est.emoji+' '+esc(est.rotulo)+'</span>';
+  }
+  function loadEstilos(uids){
+    var faltam=(uids||[]).filter(function(uid){return uid&&!(uid in estilosCache)&&!estilosPendentes[uid]});
+    if(!faltam.length||!me)return;
+    faltam.forEach(function(uid){estilosPendentes[uid]=true});
+    sb.from("pedidos").select("user_id,musica,artista").in("user_id",faltam).eq("status","concluido").order("id",{ascending:false}).limit(800)
+      .then(function(r){
+        var porUser={};
+        faltam.forEach(function(uid){porUser[uid]=[]});
+        if(!r.error)(r.data||[]).forEach(function(row){
+          if(porUser[row.user_id]&&porUser[row.user_id].length<50)porUser[row.user_id].push(row);
+        });
+        faltam.forEach(function(uid){estilosCache[uid]=estiloDoCantor(porUser[uid]);delete estilosPendentes[uid]});
+        renderMembros();renderSugestoes();
+      }).catch(function(){faltam.forEach(function(uid){delete estilosPendentes[uid]})});
+  }
+
   function top3Html(top){
     var medalhas=["🥇","🥈","🥉"];
     var h='<div class="top3-titulo">🏆 Top 3 maiores notas</div>';
@@ -1117,7 +1223,8 @@ label.btn{cursor:pointer;text-align:center}
       +'<button type="button" class="contador-btn" data-lista="seguindo" data-lista-uid="'+esc(uid)+'" aria-label="Ver quem segue"><b id="cnt-seguindo-'+uid+'">'+d.seguindo+'</b><span>seguindo</span></button>'
       +'</div></div>'
       +'<div class="social-nome">'+esc(nomePerfil(autorRow(uid)))+'</div>'
-      +(d.media!=null?'<div class="muted">🎤 média '+fmt(d.media)+' no ranking</div>':"");
+      +(d.media!=null?'<div class="muted">🎤 média '+fmt(d.media)+' no ranking</div>':"")
+      +estiloPillHtml(d.estilo);
     if(!meu)h+=botaoSeguirHtml(uid);
     h+=top3Html(d.top3);
     h+='<div class="top3-titulo">Publicações</div>';
@@ -1150,7 +1257,8 @@ label.btn{cursor:pointer;text-align:center}
       contarAmizade("seguido_id",uid),
       sb.from("pedidos").select("musica,artista,nota_final").eq("user_id",uid).eq("status","concluido").not("nota_final","is",null).order("nota_final",{ascending:false}).order("id",{ascending:false}).limit(3),
       sb.from("publicacoes").select("id,user_id,tipo,midia,legenda,criado_em").eq("user_id",uid).order("criado_em",{ascending:false}).limit(20),
-      sb.from("ranking").select("media").eq("user_id",uid).maybeSingle()
+      sb.from("ranking").select("media").eq("user_id",uid).maybeSingle(),
+      sb.from("pedidos").select("musica,artista").eq("user_id",uid).eq("status","concluido").order("id",{ascending:false}).limit(50)
     ]);
     for(var i=0;i<res.length;i++)if(res[i].error&&semTabelaSocial(res[i].error))throw res[i].error;
     var podeVer=!me||uid===me.id||!!seguindo[uid];
@@ -1158,7 +1266,7 @@ label.btn{cursor:pointer;text-align:center}
     await carregarInteracoes(posts);
     return {
       musicas:res[0].count||0,seguidores:res[1].count||0,seguindo:res[2].count||0,
-      top3:res[3].data||[],posts:posts,privado:!podeVer,media:res[5].data?res[5].data.media:null
+      top3:res[3].data||[],posts:posts,privado:!podeVer,media:res[5].data?res[5].data.media:null,estilo:estiloDoCantor(res[6].error?[]:(res[6].data||[]))
     };
   }
   async function loadMeuSocial(force){
@@ -1200,7 +1308,7 @@ label.btn{cursor:pointer;text-align:center}
     if(meu)acoes='<span class="muted">Você</span>';
     else{
       var meusSeguidores=listaAtual&&listaAtual.uid===me.id&&listaAtual.tipo==="seguidores";
-      acoes=botaoSeguirHtml(uid,meusSeguidores?"Seguir de volta":null);
+      acoes=botaoSeguirHtml(uid);
       if(meusSeguidores)
         acoes+='<button type="button" class="btn-desfazer" data-remover-seguidor="'+esc(uid)+'">Remover</button>';
     }
@@ -1249,7 +1357,7 @@ label.btn{cursor:pointer;text-align:center}
   function atualizarBotoesSeguir(uid){
     var est=estadoSeguir(uid,seguindo,solicitados);
     document.querySelectorAll('[data-seguir="'+uid+'"]').forEach(function(b){
-      b.textContent=est==="seguindo"?"Seguindo ✓":est==="solicitado"?"Solicitado":"Seguir";
+      b.textContent=rotuloSeguir(uid,seguindo,solicitados,meSeguem);
       b.classList.toggle("seguindo",est!=="seguir");
       b.setAttribute("aria-pressed",est!=="seguir");
     });
@@ -1278,16 +1386,17 @@ label.btn{cursor:pointer;text-align:center}
         rdelRm=await sb.from("seguidores").delete().eq("seguidor_id",uidRm).eq("seguido_id",me.id);
       }
       if(rdelRm.error){bRemover.disabled=false;return}
+      delete meSeguem[uidRm];atualizarBotoesSeguir(uidRm);
       if(listaAtual)listaAtual.ids=listaAtual.ids.filter(function(x){return x!==uidRm});
       baixarContador("cnt-seguidores-"+me.id);
-      renderListaAmizade();meuSocialEm=0;
+      renderListaAmizade();renderMembros();renderSugestoes();meuSocialEm=0;
       return;
     }
     var bConf=e.target.closest("[data-confirmar]");
     if(bConf&&me){
       var uidC=bConf.getAttribute("data-confirmar");bConf.disabled=true;
       var ru=await sb.from("seguidores").update({status:"aceito"}).eq("seguidor_id",uidC).eq("seguido_id",me.id).eq("status","pendente");
-      if(!ru.error){meuSocialEm=0;feedCarregado=false;abrirNotificacoes()}
+      if(!ru.error){meSeguem[uidC]=true;atualizarBotoesSeguir(uidC);renderMembros();meuSocialEm=0;feedCarregado=false;abrirNotificacoes()}
       else bConf.disabled=false;
       return;
     }
