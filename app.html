@@ -148,9 +148,11 @@ label.btn{cursor:pointer;text-align:center}
 .notif-acoes{display:flex;gap:8px;flex:0 0 auto}
 .btn-confirmar{border:0;border-radius:999px;padding:9px 14px;font-weight:800;background:var(--accent);color:var(--ink)}
 .btn-excluir{border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:800;background:rgba(255,255,255,.12);color:#fff}
-.membros-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-@media(min-width:640px){.membros-grade{grid-template-columns:repeat(4,1fr)}}
-.membro-card{background:linear-gradient(160deg,rgba(61,5,18,.95),rgba(109,10,27,.88) 55%,rgba(26,10,18,.95));border:1px solid var(--line);border-radius:16px;padding:10px 8px;text-align:center;min-width:0}
+.membros-grade{display:flex;gap:10px;margin-top:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
+.membros-grade::-webkit-scrollbar{display:none}
+.membro-card{flex:0 0 calc((100% - 20px)/3);scroll-snap-align:start;background:linear-gradient(160deg,rgba(61,5,18,.95),rgba(109,10,27,.88) 55%,rgba(26,10,18,.95));border:1px solid var(--line);border-radius:16px;padding:10px 8px;text-align:center;min-width:0;transition:opacity .28s ease,transform .28s ease}
+.membro-card.saindo{opacity:0;transform:scale(.85)}
+@media(min-width:640px){.membro-card{flex-basis:calc((100% - 30px)/4)}}
 .membro-abrir{display:block;width:100%;background:none;border:0;color:inherit;padding:0;font:inherit;cursor:pointer}
 .membro-foto{display:block;width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;box-shadow:0 0 0 2px var(--accent),0 0 0 4px #bf5af2}
 .membro-inicial{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:12px;background:radial-gradient(circle at 35% 30%,#a30f2c,#3d0512);color:var(--accent);font-weight:800;font-size:2.4rem;box-shadow:0 0 0 2px var(--accent),0 0 0 4px #bf5af2}
@@ -879,10 +881,10 @@ label.btn{cursor:pointer;text-align:center}
     });
     return out;
   }
-  function listarMembros(membrosMap,meuId,q,limite){
+  function listarMembros(membrosMap,meuId,q,limite,seguindoMap){
     var termo=norm(String(q||"").trim());
     return Object.keys(membrosMap||{}).map(function(uid){return membrosMap[uid]})
-      .filter(function(m){return m.user_id!==meuId&&(!termo||norm(m.nome).indexOf(termo)>=0)})
+      .filter(function(m){return m.user_id!==meuId&&(!termo||norm(m.nome).indexOf(termo)>=0)&& (termo||!seguindoMap||!seguindoMap[m.user_id])})
       .sort(function(a,b){return String(a.nome).localeCompare(String(b.nome))})
       .slice(0,limite||20);
   }
@@ -938,14 +940,17 @@ label.btn{cursor:pointer;text-align:center}
     var box=$("listaMembros");if(!box||!me)return;
     var q=($("buscaCantor").value||"").trim();
     var todos=listarMembros(membros,me.id,"",100000);
-    var lista=listarMembros(membros,me.id,q,30);
+    var paraSeguir=listarMembros(membros,me.id,"",100000,seguindo);
+    var lista=listarMembros(membros,me.id,q,30,seguindo);
     var info=$("membrosInfo");
     if(info)info.textContent=membrosBusy&&!todos.length?"Carregando membros…"
-      :todos.length?(todos.length===1?"1 outro membro cadastrado":todos.length+" outros membros cadastrados")+(q?" · mostrando "+lista.length+" na busca":lista.length<todos.length?" · mostrando os primeiros "+lista.length:"")
+      :q?(lista.length?lista.length+(lista.length===1?" membro encontrado":" membros encontrados")+" na busca (mostra também quem você já segue)":"")
+      :paraSeguir.length?paraSeguir.length+(paraSeguir.length===1?" pessoa para seguir":" pessoas para seguir")+" · deslize para o lado →"
       :"";
     if(!lista.length){
       box.innerHTML='<p class="muted" style="margin:10px 0 0">'+(membrosBusy?"Carregando membros…"
         :q?"Nenhum cantor encontrado com esse nome."
+        :todos.length?"Você já segue todo mundo por aqui 🎉 Use a busca acima para achar qualquer membro."
         :"Ainda não há outros membros cadastrados por aqui. Quando alguém se cadastrar e cantar, aparece nesta lista.")+'</p>';
       return;
     }
@@ -954,7 +959,7 @@ label.btn{cursor:pointer;text-align:center}
       var foto=(pf&&pf.foto&&/^data:image\/(jpeg|png|webp);base64,/.test(pf.foto))
         ?'<img class="membro-foto" src="'+esc(pf.foto)+'" alt="">'
         :'<span class="membro-inicial" aria-hidden="true">'+esc(nome.trim().charAt(0).toUpperCase()||"?")+'</span>';
-      return '<div class="membro-card"><button type="button" class="membro-abrir" data-user="'+esc(m.user_id)+'" aria-label="Abrir perfil de '+esc(nome)+'">'+foto+'<span class="membro-nome">'+esc(nome)+'</span></button>'+botaoSeguirHtml(m.user_id)+'</div>';
+      return '<div class="membro-card" data-membro-card="'+esc(m.user_id)+'"><button type="button" class="membro-abrir" data-user="'+esc(m.user_id)+'" aria-label="Abrir perfil de '+esc(nome)+'">'+foto+'<span class="membro-nome">'+esc(nome)+'</span></button>'+botaoSeguirHtml(m.user_id)+'</div>';
     }).join("")+'</div>';
   }
   function showView(nome){
@@ -1336,7 +1341,9 @@ label.btn{cursor:pointer;text-align:center}
           baixarContador("cnt-seguindo-"+me.id);
           renderListaAmizade();
         }else if(listaAtual)renderListaAmizade();
-        feedCarregado=false;meuSocialEm=0;renderSugestoes();renderMembros();
+        feedCarregado=false;meuSocialEm=0;renderSugestoes();
+        var cartao=seguindo[uid]&&!($("buscaCantor").value||"").trim()?document.querySelector('[data-membro-card="'+uid+'"]'):null;
+        if(cartao){cartao.classList.add("saindo");setTimeout(renderMembros,300)}else renderMembros();
       }catch(err){
         bSeguir.textContent="Tente de novo";
         setTimeout(function(){atualizarBotoesSeguir(uid);renderMembros();if(listaAtual)renderListaAmizade()},1600);
