@@ -323,16 +323,10 @@ body.pub-camera-aberta{overflow:hidden}
     </section>
     </div>
     <div id="viewFeed" hidden>
-      <section class="card" aria-labelledby="hNovaPub">
-        <h2 id="hNovaPub">Nova publicação</h2>
-        <p class="muted" style="margin-top:0">Poste uma foto ou um vídeo de até 10 segundos para quem te segue.</p>
-        <div class="pub-captura-row">
-          <label class="pub-galeria" for="pubArquivo">🖼️ Galeria</label>
-          <input id="pubArquivo" type="file" accept="image/*,video/mp4,video/webm" hidden>
-          <button class="pub-captura" id="pubAbrirCamera" type="button" aria-label="Abrir câmera em tela cheia para tirar foto ou gravar vídeo"><span class="miolo"></span></button>
-          <span style="width:64px" aria-hidden="true"></span>
-        </div>
-        <p class="pub-dica" id="pubDica">Toque para foto · Segure para gravar</p>
+      <section class="card" aria-label="Nova publicação">
+        <button class="btn full" id="pubAbrirCamera" type="button">📸 Nova publicação</button>
+        <p style="text-align:center;margin:10px 0 0"><label class="pub-galeria" for="pubArquivo">🖼️ Galeria</label></p>
+        <input id="pubArquivo" type="file" accept="image/*,video/mp4,video/webm" hidden>
         <div id="pubPreview"></div>
         <label for="pubLegenda">Legenda</label>
         <input id="pubLegenda" maxlength="300" placeholder="Conta como foi o show…">
