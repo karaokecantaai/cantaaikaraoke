@@ -152,6 +152,15 @@ label.btn{cursor:pointer;text-align:center}
 .notif-item{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;width:100%;text-align:left;color:inherit;font:inherit}
 .notif-item .txt{flex:1;min-width:0;overflow-wrap:anywhere}
 .notif-acoes{display:flex;gap:8px;flex:0 0 auto}
+.notif-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.notif-toolbar .muted{font-size:.85rem}
+.btn-apagar-tudo{border:1px solid #ff8a80;background:rgba(255,59,48,.16);color:#ffb3a7;border-radius:999px;padding:9px 16px;font-weight:800;flex:0 0 auto;cursor:pointer}
+.btn-apagar-tudo:disabled{opacity:.55}
+.notif-swipe{position:relative;border-radius:16px;margin-bottom:10px;overflow:hidden;transition:height .28s ease,margin .28s ease,opacity .28s ease}
+.notif-apagar-bg{position:absolute;inset:0;background:#c62828;color:#fff;display:flex;align-items:center;justify-content:flex-end;padding:0 20px;font-weight:800;border-radius:16px}
+.notif-swipe .notif-item{position:relative;margin-bottom:0;touch-action:pan-y;will-change:transform;cursor:grab}
+.notif-swipe .notif-item.arrastando{cursor:grabbing}
+.notif-swipe.saindo{opacity:0}
 .btn-confirmar{border:0;border-radius:999px;padding:9px 14px;font-weight:800;background:var(--accent);color:var(--ink)}
 .btn-excluir{border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:800;background:rgba(255,255,255,.12);color:#fff}
 .membro-abrir{display:block;width:100%;background:none;border:0;color:inherit;padding:0;font:inherit;cursor:pointer}
@@ -905,6 +914,12 @@ label.btn{cursor:pointer;text-align:center}
     return soAceitos(rows).map(function(x){return tipo==="seguidores"?x.seguidor_id:x.seguido_id})
       .filter(function(id,i,arr){return id&&arr.indexOf(id)===i});
   }
+  function notifApagavel(tipo){ // pedidos pendentes saem ao confirmar/excluir, nao por arrastar nem no apagar tudo
+    return tipo!=="pedido_seguir";
+  }
+  function limiteArrastoNotif(largura){ // passou de 90px (ou 40% em telas estreitas) apaga
+    return Math.min(90,(largura||0)*0.4);
+  }
   function contarBadge(pendentes,notificacoes){
     var n=pendentes||0;
     (notificacoes||[]).forEach(function(x){if(!x.lida&&x.tipo!=="pedido_seguir")n++});
@@ -1407,7 +1422,22 @@ label.btn{cursor:pointer;text-align:center}
       if(!rdel2.error)abrirNotificacoes();else bRec.disabled=false;
       return;
     }
+    var bApagarTudo=e.target.closest("[data-apagar-tudo]");
+    if(bApagarTudo&&me){
+      if(!window.confirm("Apagar todas as notificações de novidades? Os pedidos para seguir pendentes continuam aqui."))return;
+      bApagarTudo.disabled=true;bApagarTudo.textContent="Apagando…";
+      var rdelTudo=await sb.from("notificacoes").delete().eq("user_id",me.id).neq("tipo","pedido_seguir");
+      if(rdelTudo.error){bApagarTudo.disabled=false;bApagarTudo.textContent="Apagar tudo 🗑️";return}
+      document.querySelectorAll(".notif-swipe").forEach(function(el){el.classList.add("saindo")});
+      setTimeout(function(){
+        document.querySelectorAll(".notif-swipe").forEach(function(el){el.remove()});
+        limparNovidadesNotif();
+      },280);
+      atualizarBadge(notifPendentes);loadBadge();
+      return;
+    }
     var bNotif=e.target.closest("[data-notif]");
+    if(bNotif&&Date.now()-notifArrastouEm<350)return; // clique gerado pelo fim do arrasto nao abre nada
     if(bNotif&&me){
       var uidN=bNotif.getAttribute("data-notif"),tipoN=bNotif.getAttribute("data-notif-tipo");
       $("notifOverlay").hidden=true;
@@ -1554,6 +1584,61 @@ label.btn{cursor:pointer;text-align:center}
     if(n.tipo==="comentario")return "<strong>"+nome+"</strong> comentou na sua publicação.";
     return "<strong>"+nome+"</strong> quer te seguir.";
   }
+  var notifPendentes=0,notifArrastouEm=0;
+  function limparNovidadesNotif(){ // sem novidades: some o botao/toolbar e o titulo; se nao sobrou nada, estado vazio
+    if(document.querySelector(".notif-swipe"))return;
+    var tb=document.querySelector(".notif-toolbar");if(tb)tb.remove();
+    var tit=document.querySelector(".notif-novidades-titulo");if(tit)tit.remove();
+    if(!notifPendentes&&!$("notifOverlay").hidden)
+      $("notifLista").innerHTML='<section class="card"><p class="muted" style="margin:0">Nenhuma notificação por aqui. Quando alguém pedir para te seguir ou postar no feed, aparece aqui. 🔔</p></section>';
+  }
+  async function apagarNotificacao(wrap,id){
+    wrap.classList.add("saindo");
+    wrap.style.height=wrap.offsetHeight+"px";
+    requestAnimationFrame(function(){wrap.style.height="0";wrap.style.marginBottom="0"});
+    var r=await sb.from("notificacoes").delete().eq("id",id).eq("user_id",me.id);
+    if(r.error){abrirNotificacoes();return} // nao apagou no banco: recarrega a lista como estava
+    setTimeout(function(){wrap.remove();limparNovidadesNotif()},300);
+    atualizarBadge(notifPendentes);loadBadge();
+  }
+  function ligarArrastoNotif(){
+    document.querySelectorAll(".notif-swipe .notif-item").forEach(function(item){
+      var wrap=item.parentElement,inicioX=0,inicioY=0,dx=0,ativo=false,travado=false;
+      item.addEventListener("pointerdown",function(e){
+        if(e.pointerType==="mouse"&&e.button!==0)return;
+        inicioX=e.clientX;inicioY=e.clientY;dx=0;ativo=true;travado=false;
+        try{item.setPointerCapture(e.pointerId)}catch(err){}
+      });
+      item.addEventListener("pointermove",function(e){
+        if(!ativo)return;
+        var mx=e.clientX-inicioX,my=e.clientY-inicioY;
+        if(!travado){
+          if(Math.abs(my)>Math.abs(mx)&&Math.abs(my)>8){ativo=false;return} // rolagem vertical manda
+          if(Math.abs(mx)>8)travado=true;else return;
+        }
+        dx=Math.min(0,mx); // arrasta para a esquerda, revelando o Apagar
+        item.classList.add("arrastando");
+        item.style.transition="none";
+        item.style.transform="translateX("+dx+"px)";
+      });
+      function soltar(){
+        if(!ativo)return;ativo=false;
+        item.classList.remove("arrastando");
+        if(!travado)return;
+        notifArrastouEm=Date.now();
+        item.style.transition="transform .25s ease,opacity .25s ease";
+        if(-dx>=limiteArrastoNotif(wrap.offsetWidth)){
+          item.style.transform="translateX(-110%)";item.style.opacity="0";
+          apagarNotificacao(wrap,item.getAttribute("data-notif-id"));
+        }else{
+          item.style.transform="translateX(0)";
+        }
+        dx=0;travado=false;
+      }
+      item.addEventListener("pointerup",soltar);
+      item.addEventListener("pointercancel",soltar);
+    });
+  }
   async function abrirNotificacoes(){
     if(!me)return;
     $("notifOverlay").hidden=false;$("notifOverlay").scrollTop=0;
@@ -1566,8 +1651,12 @@ label.btn{cursor:pointer;text-align:center}
       ]);
       if(res[0].error)throw res[0].error;
       if(res[1].error)throw res[1].error;
-      var pendentes=res[0].data||[],notifs=(res[1].data||[]).filter(function(n){return n.tipo!=="pedido_seguir"});
+      var pendentes=res[0].data||[],notifs=(res[1].data||[]).filter(function(n){return notifApagavel(n.tipo)});
+      notifPendentes=pendentes.length;
       var h="";
+      if(notifs.length)
+        h+='<div class="notif-toolbar"><span class="muted">Deslize uma novidade para o lado para apagar. Pedidos para seguir ficam até confirmar ou excluir.</span>'
+          +'<button type="button" class="btn-apagar-tudo" data-apagar-tudo="1">Apagar tudo 🗑️</button></div>';
       if(pendentes.length){
         h+='<h3 style="margin:0 0 10px">Pedidos para seguir ('+pendentes.length+')</h3>';
         h+=pendentes.map(function(r){
@@ -1578,13 +1667,15 @@ label.btn{cursor:pointer;text-align:center}
         }).join("");
       }
       if(notifs.length){
-        h+='<h3 style="margin:16px 0 10px">Novidades</h3>';
+        h+='<h3 class="notif-novidades-titulo" style="margin:16px 0 10px">Novidades</h3>';
         h+=notifs.map(function(n){
-          return '<button type="button" class="notif-item" data-notif="'+esc(n.ator_id||"")+'" data-notif-tipo="'+esc(n.tipo)+'">'+avatarHtml(autorRow(n.ator_id))
-            +'<span class="txt">'+notifTexto(n)+' <span class="muted">· '+tempoAtras(n.criado_em)+'</span></span></button>';
+          return '<div class="notif-swipe"><span class="notif-apagar-bg" aria-hidden="true">Apagar 🗑️</span>'
+            +'<button type="button" class="notif-item" data-notif="'+esc(n.ator_id||"")+'" data-notif-tipo="'+esc(n.tipo)+'" data-notif-id="'+esc(n.id)+'">'+avatarHtml(autorRow(n.ator_id))
+            +'<span class="txt">'+notifTexto(n)+' <span class="muted">· '+tempoAtras(n.criado_em)+'</span></span></button></div>';
         }).join("");
       }
       $("notifLista").innerHTML=h||'<section class="card"><p class="muted" style="margin:0">Nenhuma notificação por aqui. Quando alguém pedir para te seguir ou postar no feed, aparece aqui. 🔔</p></section>';
+      ligarArrastoNotif();
       // abrir a lista marca como lidas; pedidos pendentes continuam no badge
       await sb.from("notificacoes").update({lida:true}).eq("user_id",me.id).eq("lida",false);
       atualizarBadge(pendentes.length);
