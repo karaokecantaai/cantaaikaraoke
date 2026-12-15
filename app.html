@@ -185,6 +185,48 @@ label.btn{cursor:pointer;text-align:center}
 .btn-desfazer{border:1px solid #ffb3a7;color:#ffb3a7;background:none;border-radius:999px;padding:9px 14px;font-weight:800;flex:0 0 auto}
 #buscaLista{margin-bottom:8px}
 #pubPreview img,#pubPreview video{width:100%;border-radius:14px;display:block;max-height:50vh;object-fit:contain;background:#000;margin-top:10px}
+
+/* ---------- tela de entrada profissional (cortinas e luzes mantidas) ---------- */
+#authBox{margin-bottom:6px}
+.auth-hero{text-align:center;padding:6px 4px 2px}
+.auth-logo{display:block;width:min(72%,300px);height:auto;margin:0 auto;filter:drop-shadow(0 0 18px rgba(255,64,129,.45)) drop-shadow(0 6px 22px rgba(0,0,0,.45))}
+.auth-bemvindo{margin:10px auto 2px;font-size:1.55rem;font-weight:900;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+.auth-frase{margin:2px auto 0;max-width:38ch;font-size:.98rem;line-height:1.45;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.75)}
+.auth-linha{width:86px;height:3px;border-radius:99px;background:linear-gradient(90deg,#ffc400,#ff9800);margin:14px auto 18px;box-shadow:0 0 14px rgba(255,180,0,.65)}
+.auth-card{background:rgba(18,3,10,.8);border:1px solid rgba(255,196,0,.42);border-radius:20px;padding:20px 18px 18px;box-shadow:0 20px 48px rgba(0,0,0,.55);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.auth-card h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#authBox .tabs{display:flex;gap:0;background:rgba(0,0,0,.48);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:4px;margin-bottom:8px}
+#authBox .tabs button{flex:1;background:transparent;border:0;color:var(--muted);border-radius:999px;padding:11px 8px;font-weight:800}
+#authBox .tabs button[aria-pressed="true"]{background:linear-gradient(135deg,#ffc400,#ff9800);color:#2a1500;box-shadow:0 6px 18px rgba(255,152,0,.35)}
+#authBox label{font-size:.76rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#ffd54d;margin:16px 2px 6px}
+#authBox input{background:rgba(0,0,0,.52);border:1px solid rgba(255,255,255,.24);border-radius:13px;padding:14px;font-size:1rem}
+#authBox input::placeholder{color:rgba(255,246,243,.45)}
+#authBox input:focus{border-color:rgba(255,196,0,.75);outline:none;box-shadow:0 0 0 3px rgba(255,196,0,.22)}
+.senha-wrap{position:relative}
+.senha-wrap input{padding-right:52px}
+#verSenha{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:1.15rem;padding:8px;line-height:1;cursor:pointer}
+#forgot{display:block;margin:10px 0 0 auto;color:#ffd54d;font-weight:700;text-decoration:none;padding:4px 2px}
+#authBox #go{background:linear-gradient(135deg,#ffc400,#ff9800);border:0;color:#2a1500;font-size:1.06rem;font-weight:900;padding:15px 22px;box-shadow:0 10px 26px rgba(255,152,0,.42);margin-top:16px}
+#authBox #go:active{transform:translateY(1px)}
+/* legenda viva: moderna e limpa, degradê neon animado */
+.auth-rede{text-align:center;padding:26px 8px 8px}
+.auth-rede .notas{font-size:1.35rem;line-height:1;margin-bottom:10px}
+.auth-rede .nota{display:inline-block;animation:rede-flutua 2.2s ease-in-out infinite}
+.auth-rede .nota:nth-child(2){animation-delay:.35s}
+.auth-rede .nota:nth-child(3){animation-delay:.7s}
+.auth-rede h3{margin:0;font-weight:900;letter-spacing:.1em;text-transform:uppercase;font-size:clamp(.98rem,4.3vw,1.28rem);line-height:1.5;background:linear-gradient(90deg,#ffc400,#ff4081,#00e5ff,#76ff03,#ffc400);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rede-brilho 3.2s ease-in-out infinite,rede-pulso 2.4s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(255,64,129,.45))}
+.auth-rede .eq{display:flex;gap:5px;justify-content:center;align-items:flex-end;height:24px;margin:14px 0 8px}
+.auth-rede .eq i{width:6px;height:24px;border-radius:99px;background:linear-gradient(180deg,#00e5ff,#ff4081);transform-origin:bottom;animation:rede-onda 1s ease-in-out infinite}
+.auth-rede .eq i:nth-child(2){animation-delay:.12s}.auth-rede .eq i:nth-child(3){animation-delay:.24s}.auth-rede .eq i:nth-child(4){animation-delay:.36s}.auth-rede .eq i:nth-child(5){animation-delay:.48s}.auth-rede .eq i:nth-child(6){animation-delay:.6s}.auth-rede .eq i:nth-child(7){animation-delay:.72s}
+.auth-rede p{margin:0;color:#ffd54d;font-size:.94rem;font-weight:600;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.auth-rede .emojis{font-size:1.45rem;line-height:1;margin-top:14px;display:flex;gap:10px;justify-content:center}
+.auth-rede .emojis span{display:inline-block;animation:rede-flutua 2.2s ease-in-out infinite;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}
+.auth-rede .emojis span:nth-child(2){animation-delay:.18s}.auth-rede .emojis span:nth-child(3){animation-delay:.36s}.auth-rede .emojis span:nth-child(4){animation-delay:.54s}.auth-rede .emojis span:nth-child(5){animation-delay:.72s}.auth-rede .emojis span:nth-child(6){animation-delay:.9s}.auth-rede .emojis span:nth-child(7){animation-delay:1.08s}.auth-rede .emojis span:nth-child(8){animation-delay:1.26s}
+@keyframes rede-brilho{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes rede-pulso{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes rede-flutua{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(5deg)}}
+@keyframes rede-onda{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.auth-rede h3,.auth-rede .nota,.auth-rede .eq i,.auth-rede .emojis span{animation:none}}
 </style>
 </head>
 <body>
@@ -199,20 +241,36 @@ label.btn{cursor:pointer;text-align:center}
   <p class="muted" id="iosHint" hidden style="margin-top:0">No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p>
   <p class="muted" id="instHint" hidden style="margin-top:0">Para instalar no Android: toque nos três pontinhos do Chrome e escolha “Instalar app” ou “Adicionar à tela inicial”. Se você abriu por um link do WhatsApp, abra no Chrome.</p>
 
-  <section class="card glow" id="authBox" aria-labelledby="hAuth">
+  <section id="authBox" aria-labelledby="hAuth">
+    <div class="auth-hero">
+      <img class="auth-logo" src="logo-cantaai.png" alt="CantaAí Karaokê" width="700" height="482" fetchpriority="high">
+      <p class="auth-bemvindo">Bem-vindo ao palco</p>
+      <p class="auth-frase">Escolha sua música, entre na fila e brilhe no telão</p>
+      <div class="auth-linha" aria-hidden="true"></div>
+    </div>
+    <div class="auth-card">
     <h2 id="hAuth">Entre para escolher suas músicas</h2>
     <div class="tabs" role="group" aria-label="Entrar ou criar conta">
       <button type="button" id="tLogin" aria-pressed="true">Entrar</button>
       <button type="button" id="tSign" aria-pressed="false">Criar conta</button>
     </div>
     <form id="form" novalidate>
-      <div id="nmWrap" hidden><label for="nm">Seu nome (aparece no telão)</label><input id="nm" maxlength="20" autocomplete="nickname"></div>
-      <label for="em">E-mail</label><input id="em" type="email" autocomplete="email" inputmode="email">
-      <label for="pw">Senha (mínimo 6 caracteres)</label><input id="pw" type="password" autocomplete="current-password">
+      <div id="nmWrap" hidden><label for="nm">Seu nome (aparece no telão)</label><input id="nm" maxlength="20" autocomplete="nickname" placeholder="Como vão te chamar no telão"></div>
+      <label for="em">E-mail</label><input id="em" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com">
+      <label for="pw">Senha</label>
+      <div class="senha-wrap"><input id="pw" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"><button id="verSenha" type="button" aria-label="Mostrar senha" aria-pressed="false">👁️</button></div>
       <button class="link" id="forgot" type="button">Esqueci minha senha</button>
       <p class="err" id="err" role="alert"></p>
-      <button class="btn full" id="go" type="submit">Entrar</button>
+      <button class="btn full" id="go" type="submit">Entrar e cantar 🎶</button>
     </form>
+    </div>
+    <div class="auth-rede">
+      <div class="notas" aria-hidden="true"><span class="nota">🎤</span> <span class="nota">🎶</span> <span class="nota">✨</span></div>
+      <h3>Venha fazer parte<br>da rede de cantores</h3>
+      <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p>Siga, curta, comente e suba no ranking 🏆</p>
+      <div class="emojis" aria-hidden="true"><span>👥</span><span>❤️</span><span>💬</span><span>⭐</span><span>🎤</span><span>🔥</span><span>👏</span><span>🏆</span></div>
+    </div>
   </section>
 
   <section class="card glow" id="recBox" hidden aria-labelledby="hRec">
@@ -521,11 +579,12 @@ label.btn{cursor:pointer;text-align:center}
   /* ---------- login ---------- */
   function setMode(m){
     mode=m;$("tLogin").setAttribute("aria-pressed",m==="login");$("tSign").setAttribute("aria-pressed",m==="signup");
-    $("nmWrap").hidden=m!=="signup";$("forgot").hidden=m!=="login";$("go").textContent=m==="signup"?"Criar conta":"Entrar";
+    $("nmWrap").hidden=m!=="signup";$("forgot").hidden=m!=="login";$("go").textContent=m==="signup"?"Criar conta e cantar 🎶":"Entrar e cantar 🎶";
     $("pw").autocomplete=m==="signup"?"new-password":"current-password";$("err").textContent="";
   }
   $("tLogin").addEventListener("click",function(){setMode("login")});
   $("tSign").addEventListener("click",function(){setMode("signup")});
+  $("verSenha").addEventListener("click",function(){var pw=$("pw"),mostrar=pw.type==="password";pw.type=mostrar?"text":"password";this.textContent=mostrar?"🙈":"👁️";this.setAttribute("aria-pressed",mostrar);this.setAttribute("aria-label",mostrar?"Ocultar senha":"Mostrar senha");pw.focus()});
   function traduz(m){
     m=m||"";
     if(/Invalid login/i.test(m))return"E-mail ou senha incorretos.";
@@ -551,7 +610,7 @@ label.btn{cursor:pointer;text-align:center}
   });
   $("sair").addEventListener("click",function(){sb.auth.signOut()});
   var recovering=/type=recovery/.test(hashAtStart),viewRec=false;
-  function view(v){$("authBox").hidden=v!=="auth";$("recBox").hidden=v!=="rec";$("newBox").hidden=v!=="new";$("appBox").hidden=v!=="app";$("userBox").hidden=v!=="app"}
+  function view(v){$("authBox").hidden=v!=="auth";$("recBox").hidden=v!=="rec";$("newBox").hidden=v!=="new";$("appBox").hidden=v!=="app";$("userBox").hidden=v!=="app";document.querySelector(".top").style.display=v==="app"?"":"none"}
   function render(){if(recovering){view("new");return}if(me){view("app");return}view(viewRec?"rec":"auth")}
   function setUser(u){
     var id=u?u.id:null,changed=id!==lastUid;lastUid=id;me=u||null;
