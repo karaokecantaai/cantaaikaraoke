@@ -125,7 +125,6 @@ label.btn{cursor:pointer;text-align:center}
 .musica-item{display:flex;justify-content:space-between;gap:10px;align-items:center;background:rgba(255,255,255,.06);border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .musica-item>span:first-child{min-width:0;overflow-wrap:anywhere}
 .musica-item small{display:block;color:var(--muted)}
-.musicas-ver-todas{width:100%;background:rgba(255,216,77,.12);border:1px solid rgba(255,216,77,.5);color:var(--accent);border-radius:999px;padding:10px;font-weight:800;cursor:pointer}
 .musicas-nota{color:var(--muted);font-size:.85rem;margin:8px 0 0}
 .post{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
 .post-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
@@ -414,7 +413,7 @@ label.btn{cursor:pointer;text-align:center}
       <div id="notifLista"><p class="muted">Carregando…</p></div>
     </div>
   </div>
-  <div id="listaOverlay" hidden role="dialog" aria-label="Lista de seguidores">
+  <div id="listaOverlay" hidden role="dialog" aria-label="Lista">
     <div class="wrap">
       <button class="voltar" id="listaVoltar" type="button">← Voltar</button>
       <h2 id="listaTitulo" style="margin:0 0 14px"></h2>
@@ -628,7 +627,7 @@ label.btn{cursor:pointer;text-align:center}
     var id=u?u.id:null,anterior=lastUid,changed=id!==lastUid;lastUid=id;me=u||null;
     if(me)viewRec=false;
     render();
-    if(me&&!recovering&&changed){fotoNova=undefined;socialReset();renderWho();renderPerfilForm();load();garantirPerfil();loadBadge()}
+    if(me&&!recovering&&changed){fotoNova=undefined;socialReset(true);renderWho();renderPerfilForm();load();garantirPerfil();loadBadge()}
     else if(!me&&changed&&anterior)navSair(); // saiu: voltar nao entra no app de novo
   }
   if(/error_code=|error=access_denied/.test(hashAtStart)){
@@ -885,7 +884,14 @@ label.btn{cursor:pointer;text-align:center}
   var abaAtual="inicio",navPilha=[{tipo:"auth",modo:"login"}],navSessao=1,navAplicando=false,navVoltando=false;
   var postsPorId={},curtidasPorPost={},comentariosPorPost={},pubPendente=null;
   var VIDEO_MAX_BYTES=4*1024*1024,VIDEO_MAX_SEG=10.5;
-  function socialReset(){seguindo={};meSeguem={};membros={};membrosEm=0;atualizarBadge(0);sugestoesLista=[];sugestoesEm=0;sugestoesCarregado=false;estilosCache={};estilosPendentes={};feedEm=0;feedCarregado=false;meuSocialEm=0;postsPorId={};curtidasPorPost={};comentariosPorPost={};pubPendente=null;navResetar({tipo:"aba",nome:"inicio"})}
+  function socialReset(restaurar){
+    seguindo={};meSeguem={};membros={};membrosEm=0;atualizarBadge(0);sugestoesLista=[];sugestoesEm=0;sugestoesCarregado=false;estilosCache={};estilosPendentes={};feedEm=0;feedCarregado=false;meuSocialEm=0;postsPorId={};curtidasPorPost={};comentariosPorPost={};pubPendente=null;
+    // Recarregou (puxar para atualizar/F5): volta para a mesma tela salva.
+    // Login novo apos sair nao restaura: sair limpa o estado salvo.
+    var salvo=restaurar&&me&&navFoiRecarregamento()?lerEstadoNav(me.id):null;
+    if(salvo)navRestaurar(salvo);
+    else{limparEstadoNav();navResetar({tipo:"aba",nome:"inicio"})}
+  }
   function semTabelaSocial(e){var m=((e&&e.message)||"")+" "+((e&&e.code)||"");return /42P01|PGRST205|does not exist|schema cache/i.test(m)}
   var MSG_SEM_SOCIAL="A parte social ainda não foi ativada no banco. Peça ao organizador para rodar o arquivo perfil-social.sql no Supabase.";
   function tempoAtras(iso){
@@ -1203,7 +1209,7 @@ label.btn{cursor:pointer;text-align:center}
     var dica=est==="seguindo"?"Toque para deixar de seguir":"Toque para seguir";
     return '<button type="button" class="btn-seguir'+(est!=="seguir"?" seguindo":"")+'" data-seguir="'+esc(uid)+'" aria-pressed="'+(est!=="seguir")+'" title="'+dica+'" aria-label="'+rotulo+'. '+dica+'">'+rotulo+'</button>';
   }
-  function showView(nome,semHistorico){
+  function showView(nome,semHistorico,manterRolagem){
     if(!semHistorico&&me){navIr({tipo:"aba",nome:nome});return}
     abaAtual=nome;
     $("viewInicio").hidden=nome!=="inicio";
@@ -1214,7 +1220,7 @@ label.btn{cursor:pointer;text-align:center}
     $("tabPerfil").setAttribute("aria-pressed",nome==="perfil");
     if(nome==="feed"){loadFeed(false);loadSugestoes(false)}
     if(nome==="perfil"){loadMeuSocial(false);loadSugestoes(false)}
-    window.scrollTo(0,0);
+    if(!manterRolagem)window.scrollTo(0,0);
   }
   $("tabInicio").addEventListener("click",function(){showView("inicio")});
   $("tabFeed").addEventListener("click",function(){showView("feed")});
@@ -1255,6 +1261,42 @@ label.btn{cursor:pointer;text-align:center}
       excluir:!!(pilha&&pilha.length&&pilha[pilha.length-1].tipo==="excluir")
     };
   }
+  function navCamadaValida(c){
+    if(!c||typeof c!=="object")return null;
+    if(c.tipo==="aba"&&(c.nome==="inicio"||c.nome==="feed"||c.nome==="perfil"))return {tipo:"aba",nome:c.nome};
+    if(c.tipo==="perfil"&&typeof c.uid==="string"&&c.uid)return {tipo:"perfil",uid:c.uid};
+    if(c.tipo==="lista"&&typeof c.uid==="string"&&c.uid&&(c.listaTipo==="seguidores"||c.listaTipo==="seguindo"||c.listaTipo==="musicas"))
+      return {tipo:"lista",uid:c.uid,listaTipo:c.listaTipo};
+    if(c.tipo==="notif")return {tipo:"notif"};
+    return null; // auth/rec/excluir nao sao restaurados
+  }
+  function navSanitizarPilha(pilha){
+    if(!Array.isArray(pilha))return null;
+    var limpa=[];
+    pilha.forEach(function(c){
+      var v=navCamadaValida(c);
+      if(v&&!(limpa.length&&navMesmaCamada(limpa[limpa.length-1],v)))limpa.push(v);
+    });
+    if(!limpa.length)return null;
+    if(!(limpa[0].tipo==="aba"&&limpa[0].nome==="inicio"))limpa.unshift({tipo:"aba",nome:"inicio"}); // voltar sempre passa pelo Inicio antes de sair
+    if(limpa.length>20)limpa=[limpa[0]].concat(limpa.slice(limpa.length-19));
+    return limpa;
+  }
+  function navNumeroRolagem(n){
+    n=Number(n);
+    if(!isFinite(n)||n<0)return 0;
+    return Math.min(Math.round(n),100000);
+  }
+  function navSanitizarEstado(estado,uid,agora){
+    if(!estado||typeof estado!=="object"||!uid||estado.uid!==uid)return null;
+    if(!estado.em||agora-estado.em<0||agora-estado.em>12*60*60*1000)return null; // so vale para recarregar, nao para dias depois
+    var pilha=navSanitizarPilha(estado.pilha);
+    if(!pilha)return null;
+    var r=estado.rolagem||{};
+    return {pilha:pilha,rolagem:{
+      janela:navNumeroRolagem(r.janela),perfil:navNumeroRolagem(r.perfil),
+      lista:navNumeroRolagem(r.lista),notif:navNumeroRolagem(r.notif)}};
+  }
   // NAV-PURA-FIM
   function navMarcarHistorico(substituir){
     try{
@@ -1275,7 +1317,7 @@ label.btn{cursor:pointer;text-align:center}
         if(r.topo.tipo==="auth")setMode(r.topo.modo||"login");
         return;
       }
-      if(r.aba!==abaAtual)showView(r.aba,true); // mesma aba: preserva rolagem e conteudo
+      if(r.aba!==abaAtual)showView(r.aba,true,navRestaurando); // mesma aba: preserva rolagem e conteudo
       $("excluirContaBox").hidden=!r.excluir;
       $("excluirContaBtn").hidden=r.excluir;
       if(r.perfilUid){
@@ -1295,9 +1337,11 @@ label.btn{cursor:pointer;text-align:center}
         $("notifOverlay").hidden=true;loadBadge();
       }
     }finally{navAplicando=false}
+    if(me)salvarEstadoNav();
   }
   function navIr(camada){
     if(navAplicando)return;
+    cancelarRestauracaoRolagem();
     var nova=navEmpilhar(navPilha,camada);
     if(nova===navPilha){navAplicar();return} // ja esta nessa tela: so reaplica/atualiza
     navPilha=nova;
@@ -1325,11 +1369,97 @@ label.btn{cursor:pointer;text-align:center}
     if(base.tipo==="aba")showView("inicio",true);
   }
   function navSair(){
+    limparEstadoNav(); // sair limpa: proximo login comeca no Inicio
     navResetar({tipo:"auth",modo:mode||"login"});
     viewRec=false;render();
   }
+  /* ---------- manter a pagina ao atualizar (puxar para atualizar / F5) ---------- */
+  var NAV_ESTADO_CHAVE="cantaai_nav_estado_v1",navRestaurando=false,navRolagemPendente=null,navSalvarTimer=null;
+  function salvarEstadoNav(){
+    if(!me||navRestaurando)return;
+    try{
+      var pilha=navSanitizarPilha(navPilha);
+      if(!pilha)return;
+      sessionStorage.setItem(NAV_ESTADO_CHAVE,JSON.stringify({
+        uid:me.id,em:Date.now(),pilha:pilha,
+        rolagem:{janela:window.scrollY||0,perfil:$("perfilOverlay").scrollTop||0,
+          lista:$("listaOverlay").scrollTop||0,notif:$("notifOverlay").scrollTop||0}
+      }));
+    }catch(e){}
+  }
+  function salvarEstadoNavLogo(){
+    if(navSalvarTimer)return;
+    navSalvarTimer=setTimeout(function(){navSalvarTimer=null;salvarEstadoNav()},250);
+  }
+  function limparEstadoNav(){
+    try{sessionStorage.removeItem(NAV_ESTADO_CHAVE)}catch(e){}
+  }
+  function navFoiRecarregamento(){
+    try{
+      var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
+      var tipo=nav&&nav.type;
+      return !tipo||tipo==="reload"||tipo==="back_forward";
+    }catch(e){return true}
+  }
+  function cancelarRestauracaoRolagem(){
+    if(!navRestaurando)return;
+    navRestaurando=false;navRolagemPendente=null;
+  }
+  function lerEstadoNav(uid){
+    try{
+      var bruto=sessionStorage.getItem(NAV_ESTADO_CHAVE);
+      if(!bruto)return null;
+      return navSanitizarEstado(JSON.parse(bruto),uid,Date.now());
+    }catch(e){return null}
+  }
+  function aplicarRolagemRestaurada(onde){
+    if(!navRolagemPendente)return;
+    var alvo=navRolagemPendente[onde]||0;
+    if(!alvo)return;
+    var aplicar=function(){
+      if(onde==="janela")window.scrollTo(0,alvo);
+      else if(onde==="perfil")$("perfilOverlay").scrollTop=alvo;
+      else if(onde==="lista")$("listaOverlay").scrollTop=alvo;
+      else if(onde==="notif")$("notifOverlay").scrollTop=alvo;
+    };
+    aplicar();
+    // conteudo (feed/perfil/lista) chega depois: reaplica enquanto a tela carrega
+    [150,450,1000,2000].forEach(function(ms){setTimeout(function(){if(navRolagemPendente)aplicar()},ms)});
+  }
+  function navRestaurar(estado){
+    navSessao++; // entradas antigas do historico viram de outra sessao e sao puladas
+    navPilha=estado.pilha;navVoltando=false;abaAtual="";
+    navRolagemPendente=estado.rolagem;navRestaurando=true;
+    $("perfilOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;
+    perfilAbertoId=null;listaAtual=null;
+    $("excluirContaBox").hidden=true;$("excluirContaBtn").hidden=false;
+    // reconstroi o historico camada a camada: o voltar continua fechando uma por uma
+    var pilhaFinal=navPilha;
+    pilhaFinal.forEach(function(camada,i){
+      navPilha=pilhaFinal.slice(0,i+1);
+      navMarcarHistorico(i===0);
+    });
+    navPilha=pilhaFinal;
+    navAplicar();
+    aplicarRolagemRestaurada("janela");
+    setTimeout(function(){
+      navRestaurando=false;navRolagemPendente=null;salvarEstadoNav();
+    },2600);
+  }
+  window.addEventListener("scroll",salvarEstadoNavLogo,{passive:true});
+  ["perfilOverlay","listaOverlay","notifOverlay"].forEach(function(id){
+    $(id).addEventListener("scroll",salvarEstadoNavLogo,{passive:true});
+  });
+  window.addEventListener("touchstart",function(){cancelarRestauracaoRolagem()},{passive:true});
+  window.addEventListener("wheel",function(){cancelarRestauracaoRolagem()},{passive:true});
+  window.addEventListener("pagehide",salvarEstadoNav);
+  window.addEventListener("beforeunload",salvarEstadoNav);
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="hidden")salvarEstadoNav();
+  });
   window.addEventListener("popstate",function(e){
     navVoltando=false;
+    cancelarRestauracaoRolagem();
     var st=e.state&&e.state.cantaaiNav;
     if(!st)return; // entrada de fora do app: o navegador cuida (sai do app)
     if(st.sessao!==navSessao){history.back();return} // tela de antes do login/logout: pula, sem entrar
@@ -1503,6 +1633,7 @@ label.btn{cursor:pointer;text-align:center}
     feedCarregado=true;feedEm=Date.now();
     $("feedLista").innerHTML=(r.data&&r.data.length)?r.data.map(postHtml).join("")
       :'<section class="card"><p class="muted" style="margin:0">Ainda não há publicações por aqui. Siga outros cantores tocando no nome deles na fila ou no ranking, ou poste a primeira foto ou vídeo acima! 📸</p></section>';
+    aplicarRolagemRestaurada("janela");
   }
 
 
@@ -1603,10 +1734,6 @@ label.btn{cursor:pointer;text-align:center}
     function p(n){return (n<10?"0":"")+n}
     return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear();
   }
-  function dividirMusicas(rows){
-    rows=rows||[];
-    return {visiveis:rows.slice(0,5),resto:rows.slice(5)};
-  }
   // MUSICAS-PURA-FIM
   function musicaItemHtml(t){
     var detalhe=[t.artista||"",formatarDataMusica(t.concluido_em)].filter(Boolean).join(" · ");
@@ -1614,15 +1741,10 @@ label.btn{cursor:pointer;text-align:center}
     return '<div class="musica-item"><span>🎵 '+esc(t.musica||"Música")+(detalhe?'<small>'+esc(detalhe)+'</small>':"")+'</span><span class="top3-nota">'+nota+'</span></div>';
   }
   function musicasCantadasHtml(rows,total){
+    // lista da tela "Musicas cantadas" (abre tocando no contador do perfil)
     rows=rows||[];
-    var h='<div class="top3-titulo">🎤 Músicas cantadas</div>';
-    if(!rows.length)return h+'<p class="muted" style="margin:0">Nenhuma música cantada ainda. A primeira apresentação entra aqui!</p>';
-    var partes=dividirMusicas(rows);
-    h+=partes.visiveis.map(musicaItemHtml).join("");
-    if(partes.resto.length){
-      h+='<div class="musicas-resto" hidden>'+partes.resto.map(musicaItemHtml).join("")+'</div>'
-        +'<button type="button" class="musicas-ver-todas" data-ver-musicas="1" aria-expanded="false" data-rotulo-abrir="Ver todas ('+rows.length+')">Ver todas ('+rows.length+')</button>';
-    }
+    if(!rows.length)return '<p class="muted" style="margin:0">Nenhuma música cantada ainda. A primeira apresentação entra aqui!</p>';
+    var h=rows.map(musicaItemHtml).join("");
     if(total>rows.length)h+='<p class="musicas-nota">Mostrando as '+rows.length+' mais recentes de '+total+' músicas cantadas.</p>';
     return h;
   }
@@ -1631,7 +1753,7 @@ label.btn{cursor:pointer;text-align:center}
     var h='<div class="social-head"><div class="social-top">'
       +avatarHtml(autorRow(uid),"xl")
       +'<div class="contadores">'
-      +'<div><b>'+d.musicas+'</b><span>músicas</span></div>'
+      +'<button type="button" class="contador-btn" data-lista="musicas" data-lista-uid="'+esc(uid)+'" aria-label="Ver músicas cantadas"><b id="cnt-musicas-'+uid+'">'+d.musicas+'</b><span>músicas</span></button>'
       +'<button type="button" class="contador-btn" data-lista="seguidores" data-lista-uid="'+esc(uid)+'" aria-label="Ver seguidores"><b id="cnt-seguidores-'+uid+'">'+d.seguidores+'</b><span>seguidores</span></button>'
       +'<button type="button" class="contador-btn" data-lista="seguindo" data-lista-uid="'+esc(uid)+'" aria-label="Ver quem segue"><b id="cnt-seguindo-'+uid+'">'+d.seguindo+'</b><span>seguindo</span></button>'
       +'</div></div>'
@@ -1640,7 +1762,6 @@ label.btn{cursor:pointer;text-align:center}
       +estiloPillHtml(d.estilo);
     if(!meu)h+=botaoSeguirHtml(uid);
     h+=top3Html(d.top3);
-    h+=musicasCantadasHtml(d.historicoMusicas,d.musicas);
     if(d.privado){
       h+='<div class="top3-titulo">Publicações</div>'
         +'<div class="privado-aviso">🔒<br>As publicações são só para seguidores.<br>Toque em <strong>Seguir</strong> para ver na hora.</div>';
@@ -1663,19 +1784,15 @@ label.btn{cursor:pointer;text-align:center}
       sb.from("pedidos").select("musica,artista,nota_final").eq("user_id",uid).eq("status","concluido").not("nota_final","is",null).order("nota_final",{ascending:false}).order("id",{ascending:false}).limit(3),
       sb.from("publicacoes").select("id,user_id,tipo,midia,legenda,criado_em").eq("user_id",uid).order("criado_em",{ascending:false}).limit(20),
       sb.from("ranking").select("media").eq("user_id",uid).maybeSingle(),
-      sb.from("pedidos").select("musica,artista").eq("user_id",uid).eq("status","concluido").order("id",{ascending:false}).limit(50),
-      sb.from("pedidos").select("musica,artista,nota_final,concluido_em").eq("user_id",uid).eq("status","concluido").order("concluido_em",{ascending:false,nullsFirst:false}).order("id",{ascending:false}).limit(30)
+      sb.from("pedidos").select("musica,artista").eq("user_id",uid).eq("status","concluido").order("id",{ascending:false}).limit(50)
     ]);
     for(var i=0;i<res.length;i++)if(res[i].error&&semTabelaSocial(res[i].error))throw res[i].error;
-    if(res[7].error){ // banco sem a coluna de data: lista sem data, mas lista
-      res[7]=await sb.from("pedidos").select("musica,artista,nota_final").eq("user_id",uid).eq("status","concluido").order("id",{ascending:false}).limit(30);
-    }
     var podeVer=!me||uid===me.id||!!seguindo[uid];
     var posts=podeVer?(res[4].data||[]):[];
     await carregarInteracoes(posts);
     return {
       musicas:res[0].count||0,seguidores:res[1].count||0,seguindo:res[2].count||0,
-      top3:res[3].data||[],historicoMusicas:res[7].error?[]:(res[7].data||[]),posts:posts,privado:!podeVer,media:res[5].data?res[5].data.media:null,estilo:estiloDoCantor(res[6].error?[]:(res[6].data||[]))
+      top3:res[3].data||[],posts:posts,privado:!podeVer,media:res[5].data?res[5].data.media:null,estilo:estiloDoCantor(res[6].error?[]:(res[6].data||[]))
     };
   }
   async function loadMeuSocial(force){
@@ -1687,6 +1804,7 @@ label.btn{cursor:pointer;text-align:center}
       var d=await dadosSociais(me.id);
       meuSocialEm=Date.now();
       $("meuSocial").innerHTML=socialHeadHtml(me.id,d);
+      aplicarRolagemRestaurada("janela");
     }catch(e){
       $("meuSocial").innerHTML='<section class="card"><p class="muted" style="margin:0">'+(semTabelaSocial(e)?MSG_SEM_SOCIAL:"Não consegui carregar seu perfil agora.")+'</p></section>';
     }
@@ -1704,12 +1822,13 @@ label.btn{cursor:pointer;text-align:center}
     perfilAbertoId=uid;
     $("perfilOverlay").hidden=false;
     $("perfilSocial").innerHTML='<section class="card"><p class="muted" style="margin:0">Carregando perfil…</p></section>';
-    $("perfilOverlay").scrollTop=0;
+    if(!navRestaurando)$("perfilOverlay").scrollTop=0;
     try{
       await loadPerfis(false);await carregarSeguindo();
       var d=await dadosSociais(uid);
       if(perfilAbertoId!==uid)return;
       $("perfilSocial").innerHTML=socialHeadHtml(uid,d);
+      aplicarRolagemRestaurada("perfil");
     }catch(e){
       $("perfilSocial").innerHTML='<section class="card"><p class="muted" style="margin:0">'+(semTabelaSocial(e)?MSG_SEM_SOCIAL:"Não consegui carregar esse perfil agora.")+'</p></section>';
     }
@@ -1732,6 +1851,10 @@ label.btn{cursor:pointer;text-align:center}
   }
   function renderListaAmizade(){
     if(!listaAtual)return;
+    if(listaAtual.tipo==="musicas"){
+      $("listaAmizade").innerHTML=musicasCantadasHtml(listaAtual.musicas||[],listaAtual.totalMusicas||0);
+      return;
+    }
     var q=norm(($("buscaLista").value||"").trim());
     var ids=listaAtual.ids.filter(function(uid){return !q||norm(nomePerfil(autorRow(uid))).indexOf(q)>=0});
     $("listaAmizade").innerHTML=ids.length?ids.map(linhaListaHtml).join("")
@@ -1742,12 +1865,34 @@ label.btn{cursor:pointer;text-align:center}
     navIr({tipo:"lista",uid:uid,listaTipo:tipo});
   }
   async function renderListaOverlay(uid,tipo){
-    listaAtual={uid:uid,tipo:tipo,ids:[]};
-    $("listaTitulo").textContent=tipo==="seguidores"?"Seguidores":"Seguindo";
+    listaAtual={uid:uid,tipo:tipo,ids:[],musicas:[],totalMusicas:0};
+    $("listaTitulo").textContent=tipo==="musicas"?"🎤 Músicas cantadas":(tipo==="seguidores"?"Seguidores":"Seguindo");
+    $("listaOverlay").setAttribute("aria-label",tipo==="musicas"?"Músicas cantadas":"Lista de seguidores");
     $("buscaLista").value="";
+    $("buscaLista").hidden=tipo==="musicas"; // musicas: lista direta, sem busca de nome
     $("listaAmizade").innerHTML='<p class="muted">Carregando…</p>';
-    $("listaOverlay").hidden=false;$("listaOverlay").scrollTop=0;
+    $("listaOverlay").hidden=false;
+    if(!navRestaurando)$("listaOverlay").scrollTop=0;
     try{
+      await loadPerfis(false);
+      if(tipo==="musicas"){
+        var consultas=await Promise.all([
+          sb.from("pedidos").select("id",{count:"exact",head:true}).eq("user_id",uid).eq("status","concluido"),
+          sb.from("pedidos").select("musica,artista,nota_final,concluido_em").eq("user_id",uid).eq("status","concluido").order("concluido_em",{ascending:false,nullsFirst:false}).order("id",{ascending:false}).limit(30)
+        ]);
+        if(consultas[1].error){ // banco sem a coluna de data: lista sem data, mas lista
+          consultas[1]=await sb.from("pedidos").select("musica,artista,nota_final").eq("user_id",uid).eq("status","concluido").order("id",{ascending:false}).limit(30);
+        }
+        if(consultas[1].error)throw consultas[1].error;
+        if(!listaAtual||listaAtual.uid!==uid||listaAtual.tipo!==tipo)return;
+        listaAtual.musicas=consultas[1].data||[];
+        listaAtual.totalMusicas=consultas[0].count||listaAtual.musicas.length;
+        var nomeMus=nomePerfil(autorRow(uid));
+        $("listaTitulo").textContent=uid===me.id?"🎤 Minhas músicas cantadas":("🎤 Músicas cantadas de "+nomeMus);
+        renderListaAmizade();
+        aplicarRolagemRestaurada("lista");
+        return;
+      }
       await loadMembros(false);await carregarSeguindo();
       var campo=tipo==="seguidores"?"seguidor_id":"seguido_id";
       var filtro=tipo==="seguidores"?"seguido_id":"seguidor_id";
@@ -1760,6 +1905,7 @@ label.btn{cursor:pointer;text-align:center}
       $("listaTitulo").textContent=tipo==="seguidores"?("Seguidores de "+nome):(nome+" segue");
       if(uid===me.id)$("listaTitulo").textContent=tipo==="seguidores"?"Meus seguidores":"Quem eu sigo";
       renderListaAmizade();
+      aplicarRolagemRestaurada("lista");
     }catch(e){
       $("listaAmizade").innerHTML='<p class="muted">'+(semTabelaSocial(e)?MSG_SEM_SOCIAL:"Não consegui carregar a lista agora.")+'</p>';
     }
@@ -1794,16 +1940,6 @@ label.btn{cursor:pointer;text-align:center}
     });
   }
   document.addEventListener("click",async function(e){
-    var bVerMus=e.target.closest("[data-ver-musicas]");
-    if(bVerMus){
-      var caixa=bVerMus.parentElement?bVerMus.parentElement.querySelector(".musicas-resto"):null;
-      if(caixa){
-        caixa.hidden=!caixa.hidden;
-        bVerMus.textContent=caixa.hidden?bVerMus.getAttribute("data-rotulo-abrir"):"Ver menos";
-        bVerMus.setAttribute("aria-expanded",String(!caixa.hidden));
-      }
-      return;
-    }
     var bLista=e.target.closest("[data-lista]");
     if(bLista&&me){abrirLista(bLista.getAttribute("data-lista-uid"),bLista.getAttribute("data-lista"));return}
     var bRemover=e.target.closest("[data-remover-seguidor]");
@@ -2047,7 +2183,8 @@ label.btn{cursor:pointer;text-align:center}
     navIr({tipo:"notif"});
   }
   async function renderNotificacoes(){
-    $("notifOverlay").hidden=false;$("notifOverlay").scrollTop=0;
+    $("notifOverlay").hidden=false;
+    if(!navRestaurando)$("notifOverlay").scrollTop=0;
     $("notifLista").innerHTML='<p class="muted">Carregando…</p>';
     try{
       await loadMembros(false);
@@ -2066,6 +2203,7 @@ label.btn{cursor:pointer;text-align:center}
           }).join("");
       $("notifLista").innerHTML=h||'<section class="card"><p class="muted" style="margin:0">Nenhuma notificação por aqui. Quando alguém começar a seguir você ou postar no feed, aparece aqui. 🔔</p></section>';
       ligarArrastoNotif();
+      aplicarRolagemRestaurada("notif");
       // abrir a lista marca como lidas e zera o numero do sininho
       await sb.from("notificacoes").update({lida:true}).eq("user_id",me.id).eq("lida",false);
       atualizarBadge(0);
