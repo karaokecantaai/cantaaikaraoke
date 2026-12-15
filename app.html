@@ -1034,19 +1034,19 @@ label.btn{cursor:pointer;text-align:center}
     // feixes de luz
     [[150,"rgba(255,180,0,.20)"],[540,"rgba(0,188,212,.15)"],[930,"rgba(233,30,99,.20)"]].forEach(function(feixe){
       ctx.fillStyle=feixe[1];ctx.beginPath();ctx.moveTo(feixe[0],-30);
-      ctx.lineTo(feixe[0]-330,ehVideo?1660:1380);ctx.lineTo(feixe[0]+330,ehVideo?1660:1380);ctx.closePath();ctx.fill();
+      ctx.lineTo(feixe[0]-330,1660);ctx.lineTo(feixe[0]+330,1660);ctx.closePath();ctx.fill();
     });
     ctx.fillStyle="rgba(10,0,5,.55)";ctx.beginPath();ctx.ellipse(540,1980,760,300,0,0,Math.PI*2);ctx.fill();
-    // logo neon (menor no card de video, para o frame ocupar quase a tela toda)
+    // logo neon menor (foto e video iguais, para a midia ocupar quase a tela toda)
     if(logo&&logo.naturalWidth){
-      var lw=ehVideo?280:610,lh=lw*logo.naturalHeight/logo.naturalWidth,logoMaxH=ehVideo?200:420;
+      var lw=280,lh=lw*logo.naturalHeight/logo.naturalWidth,logoMaxH=200;
       if(lh>logoMaxH){lh=logoMaxH;lw=lh*logo.naturalWidth/logo.naturalHeight}
-      ctx.save();ctx.shadowColor="rgba(255,64,129,.75)";ctx.shadowBlur=ehVideo?24:34;
-      ctx.drawImage(logo,(W-lw)/2,ehVideo?14:58,lw,lh);ctx.restore();
+      ctx.save();ctx.shadowColor="rgba(255,64,129,.75)";ctx.shadowBlur=24;
+      ctx.drawImage(logo,(W-lw)/2,14,lw,lh);ctx.restore();
     }else{
-      ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="900 "+(ehVideo?54:92)+"px system-ui,sans-serif";
-      ctx.fillText("CantaAí",540,ehVideo?112:190);
-      ctx.fillStyle="#ffd54d";ctx.font="800 "+(ehVideo?24:38)+"px system-ui,sans-serif";ctx.fillText("K A R A O K Ê",540,ehVideo?152:252);
+      ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="900 54px system-ui,sans-serif";
+      ctx.fillText("CantaAí",540,112);
+      ctx.fillStyle="#ffd54d";ctx.font="800 24px system-ui,sans-serif";ctx.fillText("K A R A O K Ê",540,152);
     }
     function desenharAutor(ay,raio,xAvatar,xTexto,fonteNome,fonteSub,nomeDy,subDy,larguraNome){
       ctx.save();ctx.beginPath();ctx.arc(xAvatar,ay,raio,0,Math.PI*2);ctx.clip();
@@ -1057,7 +1057,7 @@ label.btn{cursor:pointer;text-align:center}
         ctx.fillText((nome.trim().charAt(0)||"?").toUpperCase(),xAvatar,ay+raio*.36);
       }
       ctx.restore();
-      ctx.strokeStyle="#ffd54d";ctx.lineWidth=ehVideo?5:6;ctx.beginPath();ctx.arc(xAvatar,ay,raio,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle="#ffd54d";ctx.lineWidth=5;ctx.beginPath();ctx.arc(xAvatar,ay,raio,0,Math.PI*2);ctx.stroke();
       ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font="900 "+fonteNome+"px system-ui,sans-serif";
       var nomeCurto=nome;while(nomeCurto.length>3&&ctx.measureText(nomeCurto).width>larguraNome)nomeCurto=nomeCurto.slice(0,-1);
       if(nomeCurto!==nome)nomeCurto=nomeCurto.trim()+"…";
@@ -1065,9 +1065,8 @@ label.btn{cursor:pointer;text-align:center}
       ctx.fillStyle="rgba(255,255,255,.78)";ctx.font="600 "+fonteSub+"px system-ui,sans-serif";
       ctx.fillText("publicou no CantaAí 🎤",xTexto,ay+subDy);
     }
-    if(!ehVideo)desenharAutor(522,58,150,238,54,34,4,52,730);
-    // midia em destaque: no video, frame gigante (1008x1390 = 93% da largura, 72% da altura)
-    var mx=ehVideo?36:72,my=ehVideo?222:626,mw=ehVideo?1008:936,mh=ehVideo?1390:690;
+    // midia em destaque gigante, foto e video iguais (1008x1390 = 93% da largura, 72% da altura)
+    var mx=36,my=222,mw=1008,mh=1390;
     ctx.save();ctx.shadowColor="rgba(0,0,0,.65)";ctx.shadowBlur=38;ctx.shadowOffsetY=16;
     storyRoundRect(ctx,mx,my,mw,mh,42);ctx.fillStyle="#12020a";ctx.fill();ctx.restore();
     var desenhou=false;
@@ -1079,26 +1078,28 @@ label.btn{cursor:pointer;text-align:center}
       brilho.addColorStop(0,"rgba(255,64,129,.38)");brilho.addColorStop(.5,"rgba(0,229,255,.20)");brilho.addColorStop(1,"rgba(255,196,0,.34)");
       storyRoundRect(ctx,mx,my,mw,mh,42);ctx.fillStyle=brilho;ctx.fill();
       ctx.textAlign="center";ctx.font="150px system-ui,sans-serif";
-      ctx.fillText(p.tipo==="video"?"🎬":"📸",540,my+(ehVideo?660:330));
+      ctx.fillText(p.tipo==="video"?"🎬":"📸",540,my+660);
       ctx.fillStyle="#fff";ctx.font="900 54px system-ui,sans-serif";
-      ctx.fillText(p.tipo==="video"?"Vídeo no feed":"Foto no feed",540,my+(ehVideo?760:430));
+      ctx.fillText(p.tipo==="video"?"Vídeo no feed":"Foto no feed",540,my+760);
       ctx.fillStyle="rgba(255,255,255,.82)";ctx.font="600 36px system-ui,sans-serif";
-      ctx.fillText("Veja a publicação completa no app",540,my+(ehVideo?822:492));
+      ctx.fillText("Veja a publicação completa no app",540,my+822);
     }
-    storyRoundRect(ctx,mx,my,mw,mh,42);ctx.strokeStyle="#ffd54d";ctx.lineWidth=ehVideo?5:7;ctx.stroke();
+    storyRoundRect(ctx,mx,my,mw,mh,42);ctx.strokeStyle="#ffd54d";ctx.lineWidth=5;ctx.stroke();
     var legenda=(p.legenda||"").trim()||"Brilhando no palco do CantaAí ✨";
-    if(ehVideo){
-      // veu escuro no rodape do frame: legenda e autor compactos sobre o video
+    {
+      // veu escuro no rodape da midia: legenda e autor compactos sobre foto/video
       ctx.save();storyRoundRect(ctx,mx,my,mw,mh,42);ctx.clip();
       var veu=ctx.createLinearGradient(0,my+mh-300,0,my+mh);
       veu.addColorStop(0,"rgba(0,0,0,0)");veu.addColorStop(1,"rgba(0,0,0,.82)");
       ctx.fillStyle=veu;ctx.fillRect(mx,my+mh-300,mw,300);ctx.restore();
       storyRoundRect(ctx,mx,my,mw,mh,42);ctx.strokeStyle="#ffd54d";ctx.lineWidth=5;ctx.stroke();
-      // selo de video
-      storyRoundRect(ctx,mx+mw-238,my+28,210,62,31);ctx.fillStyle="rgba(0,0,0,.62)";ctx.fill();
-      ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="800 32px system-ui,sans-serif";
-      ctx.fillText("🎬 VÍDEO",mx+mw-133,my+69);
-      if(desenhou&&!animado){
+      // selo e play: so no video (foto nao tem)
+      if(ehVideo){
+        storyRoundRect(ctx,mx+mw-238,my+28,210,62,31);ctx.fillStyle="rgba(0,0,0,.62)";ctx.fill();
+        ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="800 32px system-ui,sans-serif";
+        ctx.fillText("🎬 VÍDEO",mx+mw-133,my+69);
+      }
+      if(ehVideo&&desenhou&&!animado){
         var playY=my+mh/2-60;
         ctx.beginPath();ctx.arc(540,playY,62,0,Math.PI*2);
         ctx.fillStyle="rgba(0,0,0,.45)";ctx.fill();
@@ -1106,14 +1107,14 @@ label.btn{cursor:pointer;text-align:center}
         ctx.beginPath();ctx.moveTo(518,playY-34);ctx.lineTo(518,playY+34);ctx.lineTo(578,playY);ctx.closePath();
         ctx.fillStyle="#fff";ctx.fill();
       }
-      var ayVideo=my+mh-78;
+      var ayMidia=my+mh-78;
       ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="700 36px system-ui,sans-serif";
       var linhasLegenda=storyWrap(ctx,legenda,920,2);
       linhasLegenda.forEach(function(linha,i){
-        ctx.fillText(linha,540,ayVideo-96-(linhasLegenda.length-1-i)*44);
+        ctx.fillText(linha,540,ayMidia-96-(linhasLegenda.length-1-i)*44);
       });
-      desenharAutor(ayVideo,44,112,180,42,28,0,40,790);
-      // convite compacto embaixo do frame
+      desenharAutor(ayMidia,44,112,180,42,28,0,40,790);
+      // convite compacto embaixo da midia
       ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="900 40px system-ui,sans-serif";
       ctx.fillText("VENHA FAZER PARTE",540,1692);
       ctx.fillStyle="#ffd54d";ctx.fillText("DA REDE DE CANTORES",540,1740);
@@ -1122,16 +1123,6 @@ label.btn{cursor:pointer;text-align:center}
       ctx.fillText("Siga · Curta · Comente · Suba no ranking",540,1872);
       return;
     }
-    // legenda
-    ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="700 43px system-ui,sans-serif";
-    storyWrap(ctx,legenda,900,3).forEach(function(linha,i){ctx.fillText(linha,540,1402+i*56)});
-    // convite
-    ctx.fillStyle="#fff";ctx.font="900 50px system-ui,sans-serif";
-    ctx.fillText("VENHA FAZER PARTE",540,1628);
-    ctx.fillStyle="#ffd54d";ctx.fillText("DA REDE DE CANTORES",540,1692);
-    ctx.font="52px system-ui,sans-serif";ctx.fillText("👥 ❤️ 💬 ⭐ 🎤 🔥 👏 🏆",540,1782);
-    ctx.fillStyle="rgba(255,255,255,.82)";ctx.font="600 31px system-ui,sans-serif";
-    ctx.fillText("Siga · Curta · Comente · Suba no ranking",540,1854);
   }
   function storyBlob(canvas){
     return new Promise(function(resolve,reject){
