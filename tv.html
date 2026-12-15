@@ -35,13 +35,13 @@ button{font:700 1.1rem system-ui,sans-serif;border-radius:999px;padding:12px 26p
 button.o{background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.4);box-shadow:none}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 .lbl{color:var(--muted);font-size:.95rem}
-#stage{height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(96px,10vw,240px);grid-template-rows:minmax(0,1fr) clamp(160px,22vh,240px)}
+#stage{height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(64px,5vw,120px);grid-template-rows:minmax(0,1fr) clamp(160px,22vh,240px)}
 #stage .video{grid-column:1;grid-row:1}
 #bottom{grid-column:1;grid-row:2}
 #stage.idle-mode{grid-template-rows:minmax(0,1fr) 0}
 #stage.idle-mode #bottom{display:none}
 #bottom{display:grid;grid-template-columns:1fr 1.1fr 1.1fr;min-height:0;background:var(--panel);border-top:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-@media(max-width:1100px){#stage{grid-template-columns:minmax(0,1fr) clamp(84px,14vw,120px);grid-template-rows:56vw auto;height:auto;min-height:100%}#bottom{grid-template-columns:1fr}}
+@media(max-width:1100px){#stage{grid-template-columns:minmax(0,1fr) clamp(56px,7vw,84px);grid-template-rows:56vw auto;height:auto;min-height:100%}#bottom{grid-template-columns:1fr}}
 .video{position:relative;min-height:0;overflow:hidden;container-type:size;background:radial-gradient(120% 120% at 50% 40%,#4a0e1c 0,#1c0007 75%)}
 #videoBg{position:absolute;inset:-48px;background-size:cover;background-position:center;filter:blur(30px) brightness(.5) saturate(1.25);opacity:0;transition:opacity .6s}
 .video.live #videoBg{opacity:1}
@@ -120,19 +120,19 @@ ol small{display:block;color:var(--muted)}
 #proxCard .pc-nome{font-weight:800;font-size:clamp(1rem,2.2vh,1.2rem);line-height:1.1;overflow-wrap:anywhere}
 #proxCard .pc-musica{font-size:.88rem;opacity:.85;overflow-wrap:anywhere}
 #proxCard .pc-prep{font-weight:800;margin-top:0;font-size:.95rem}
-/* termômetro vertical: coluna fixa de ~10% no canto direito, altura toda */
-#energyCol{grid-column:2;grid-row:1/3;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel);border-left:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden;min-height:0}
-#energia{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;min-height:0;width:100%}
-#energia .en-title{font-size:clamp(1.6rem,4.5vh,2.6rem);line-height:1}
-#energia .lbl{text-align:center;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:clamp(.68rem,1.5vh,.85rem);line-height:1.25}
-#energia .en-pct{font-weight:800;color:var(--accent);font-size:clamp(1.3rem,4vh,2.2rem);line-height:1;text-shadow:0 0 18px rgba(255,216,77,.5)}
-#energia .en-bar{position:relative;flex:1;min-height:80px;width:min(46%,64px);border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;border:2px solid var(--line);box-shadow:inset 0 0 18px rgba(0,0,0,.45)}
+/* termômetro vertical: coluna fixa de ~5% no canto direito, altura toda */
+#energyCol{grid-column:2;grid-row:1/3;padding:12px 5px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;background:var(--panel);border-left:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden;min-height:0}
+#energia{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-height:0;width:100%}
+#energia .en-title{font-size:clamp(1.2rem,3.4vh,1.9rem);line-height:1}
+#energia .lbl{text-align:center;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:clamp(.56rem,1.25vh,.72rem);line-height:1.3;overflow-wrap:anywhere}
+#energia .en-pct{font-weight:800;color:var(--accent);font-size:clamp(1rem,3vh,1.6rem);white-space:nowrap;line-height:1;text-shadow:0 0 18px rgba(255,216,77,.5)}
+#energia .en-bar{position:relative;flex:1;min-height:80px;width:min(54%,42px);border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;border:2px solid var(--line);box-shadow:inset 0 0 18px rgba(0,0,0,.45)}
 #energia .en-fill{position:absolute;left:0;right:0;bottom:0;height:0%;border-radius:999px;background:linear-gradient(0deg,#00e5ff,#39ff14 35%,#ffd84d 65%,#ff7a00 85%,#ff3bd0);transition:height .45s ease;box-shadow:0 0 22px rgba(255,122,0,.55)}
-#energia .en-lbl{font-weight:800;color:var(--accent);font-size:clamp(.85rem,2.2vh,1.15rem);text-align:center;line-height:1.2;min-height:2.4em;display:grid;place-items:center}
+#energia .en-lbl{font-weight:800;color:var(--accent);font-size:clamp(.66rem,1.8vh,.92rem);text-align:center;line-height:1.25;min-height:3.4em;overflow-wrap:anywhere;display:grid;place-items:center}
 #energyCol .msgrow{flex-direction:column;gap:6px;margin-top:0;width:100%}
-#energyCol #skip{align-self:center;padding:5px 14px}
-#energyCol #msg{text-align:center}
-#energyCol .hint{text-align:center}
+#energyCol #skip{align-self:center;padding:5px 10px;font-size:.85rem;white-space:nowrap}
+#energyCol #msg{text-align:center;font-size:.8rem;overflow-wrap:anywhere}
+#energyCol .hint{text-align:center;font-size:.66rem;line-height:1.35}
 .estilo-pill{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(90deg,rgba(255,216,77,.22),rgba(191,90,242,.25));border:1px solid rgba(255,216,77,.55);color:#fff;border-radius:999px;padding:2px 10px;font-weight:800;font-size:.85rem}
 .estilo-pill small{color:var(--muted);font-weight:600}
 #skip{align-self:flex-start;padding:5px 18px;font-size:.95rem}
@@ -201,7 +201,7 @@ ol small{display:block;color:var(--muted)}
     </aside>
   </div>
   <aside id="energyCol" aria-label="Energia da plateia">
-    <div id="energia"><div class="en-title" aria-hidden="true">🔥</div><div class="lbl">Energia da plateia</div><div class="en-pct" id="enPct">0%</div><div class="en-bar"><div class="en-fill" id="enFill"></div></div><div class="en-lbl" id="enLbl">Manda uma reação! 👏</div></div>
+    <div id="energia"><div class="en-title" aria-hidden="true">🔥</div><div class="lbl">Energia<br>da plateia</div><div class="en-pct" id="enPct">0%</div><div class="en-bar"><div class="en-fill" id="enFill"></div></div><div class="en-lbl" id="enLbl">Manda uma reação! 👏</div></div>
     <div class="msgrow"><button class="o" id="skip" type="button">Pular</button><div id="msg" role="status" aria-live="polite"></div></div>
     <div class="hint">P pula · F tela cheia · +/− balões</div>
   </aside>
