@@ -94,10 +94,21 @@ ul.list,ol.list{list-style:none;margin:10px 0 0;padding:0}
 .avatar.lg{width:76px;height:76px;font-size:2rem}
 #userBox{display:flex;align-items:center;gap:8px}
 .now-head{display:flex;align-items:center;gap:14px}
-.perfil-grid{display:flex;gap:16px;align-items:center}
-.perfil-grid .campos{flex:1;min-width:0}
 .perfil-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 label.btn{cursor:pointer;text-align:center}
+/* ---------- editar perfil (janela ao tocar na foto) ---------- */
+.avatar-editar{position:relative;background:none;border:0;padding:0;cursor:pointer;border-radius:50%;flex:0 0 auto;line-height:0}
+.avatar-editar .lapis{position:absolute;right:-3px;bottom:-3px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--ink);display:grid;place-items:center;font-size:.95rem;line-height:1;box-shadow:0 2px 10px rgba(0,0,0,.55)}
+.editar-dica{color:var(--muted);font-size:.85rem;margin-top:6px}
+#editarPerfilOverlay{position:fixed;inset:0;z-index:85;overflow-y:auto;background:rgba(18,2,8,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px))}
+.editar-card{position:relative;width:100%;max-width:420px;background:linear-gradient(180deg,#2b0716,#18030d);border:1px solid rgba(255,213,79,.4);border-radius:22px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.editar-card h2{margin:0 40px 4px 0}
+.editar-fechar{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font-size:1.05rem;font-weight:800}
+.editar-avatar{text-align:center;margin:14px 0 4px}
+.editar-foto-acoes{display:flex;gap:8px;margin-top:14px}
+.editar-foto-acoes .btn,.editar-foto-acoes .sm{flex:1;text-align:center;padding:11px 8px}
+.editar-excluir{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;text-align:center}
+#excluirContaBtn{background:none;border:0;color:#ff9e9e;font-weight:700;padding:6px 10px}
 
 /* ---------- perfil social ---------- */
 .navtabs{display:flex;gap:8px;margin-bottom:14px;position:sticky;top:8px;z-index:20}
@@ -325,36 +336,6 @@ label.btn{cursor:pointer;text-align:center}
     <div id="viewPerfil" hidden>
     <div id="meuSocial"></div>
     <div class="sugestoes" data-sugestoes hidden></div>
-    <section class="card" aria-labelledby="hPerfil">
-      <h2 id="hPerfil">Meu perfil</h2>
-      <div class="perfil-grid">
-        <span id="perfilFoto"></span>
-        <div class="campos">
-          <label for="perfilNome">Seu nome (aparece na fila, no ranking e no telão)</label>
-          <input id="perfilNome" maxlength="20" autocomplete="nickname">
-        </div>
-      </div>
-      <div class="perfil-acoes">
-        <label class="btn" for="perfilArquivo">📷 Escolher foto</label>
-        <input id="perfilArquivo" type="file" accept="image/*" hidden>
-        <button class="sm r" id="perfilRemoverFoto" type="button">Remover foto</button>
-        <button class="btn" id="perfilSalvar" type="button">Salvar perfil</button>
-      </div>
-      <p class="msg" id="perfilMsg" role="status"></p>
-      <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
-        <button class="sm r" id="excluirContaBtn" type="button">Excluir minha conta</button>
-        <div id="excluirContaBox" hidden>
-          <p style="color:#ffb3a7">Isso apaga tudo para sempre: sua conta, seu nome, sua foto, suas músicas pedidas e seu lugar no ranking. Não tem como desfazer.</p>
-          <label for="excluirSenha">Digite sua senha para confirmar</label>
-          <input id="excluirSenha" type="password" autocomplete="current-password">
-          <div class="perfil-acoes">
-            <button class="sm" id="excluirCancelar" type="button">Cancelar</button>
-            <button class="sm r" id="excluirConfirmar" type="button">Excluir para sempre</button>
-          </div>
-          <p class="msg" id="excluirMsg" role="status"></p>
-        </div>
-      </div>
-    </section>
     </div>
     <div id="viewInicio">
     <section class="card glow" aria-labelledby="hNow">
@@ -443,6 +424,35 @@ label.btn{cursor:pointer;text-align:center}
         <button id="storyFechar" type="button">Fechar</button>
       </div>
       <p id="storyPreviewAviso" role="status"></p>
+    </div>
+  </div>
+  <div id="editarPerfilOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="hPerfil">
+    <div class="editar-card">
+      <button class="editar-fechar" id="editarPerfilFechar" type="button" aria-label="Fechar">✕</button>
+      <h2 id="hPerfil">Editar perfil</h2>
+      <div class="editar-avatar"><span id="perfilFoto"></span></div>
+      <div class="editar-foto-acoes">
+        <label class="btn" for="perfilArquivo">📷 Escolher foto</label>
+        <input id="perfilArquivo" type="file" accept="image/*" hidden>
+        <button class="sm r" id="perfilRemoverFoto" type="button">Remover foto</button>
+      </div>
+      <label for="perfilNome">Seu nome (aparece na fila, no ranking e no telão)</label>
+      <input id="perfilNome" maxlength="20" autocomplete="nickname">
+      <button class="btn full" id="perfilSalvar" type="button">Salvar perfil</button>
+      <p class="msg" id="perfilMsg" role="status"></p>
+      <div class="editar-excluir">
+        <button id="excluirContaBtn" type="button">Excluir minha conta</button>
+        <div id="excluirContaBox" hidden>
+          <p style="color:#ffb3a7;text-align:left">Isso apaga tudo para sempre: sua conta, seu nome, sua foto, suas músicas pedidas e seu lugar no ranking. Não tem como desfazer.</p>
+          <label for="excluirSenha" style="text-align:left">Digite sua senha para confirmar</label>
+          <input id="excluirSenha" type="password" autocomplete="current-password">
+          <div class="perfil-acoes">
+            <button class="sm" id="excluirCancelar" type="button">Cancelar</button>
+            <button class="sm r" id="excluirConfirmar" type="button">Excluir para sempre</button>
+          </div>
+          <p class="msg" id="excluirMsg" role="status"></p>
+        </div>
+      </div>
     </div>
   </div>
   <p class="muted" style="text-align:center">Busca de músicas via YouTube · <a href="privacidade.html" style="color:var(--accent)">Privacidade</a> · <a href="termos.html" style="color:var(--accent)">Termos de Uso</a></p>
@@ -572,9 +582,27 @@ label.btn{cursor:pointer;text-align:center}
       perfis[me.id]={user_id:me.id,nome:nome,foto:fotoNova!==undefined?fotoNova:(antes.foto||null)};
       fotoNova=undefined;
       renderWho();renderPerfilForm();renderNow();renderQueue();loadRank();
+      meuSocialEm=0;loadMeuSocial(true);
       $("perfilMsg").textContent="Perfil salvo! Seu nome e sua foto já aparecem para todo mundo.";
     }catch(e){$("perfilMsg").textContent="Não consegui salvar agora. Verifique a internet e tente de novo."}
     btn.disabled=false;
+  });
+
+  /* ---------- editar perfil: janela aberta ao tocar na foto ---------- */
+  function abrirEditarPerfil(){
+    if(!me)return;
+    fotoNova=undefined; // abre limpo: descarta foto nao salva de uma abertura anterior
+    $("perfilMsg").textContent="";$("excluirMsg").textContent="";$("excluirSenha").value="";
+    renderPerfilForm();
+    navIr({tipo:"editar"});
+    $("editarPerfilFechar").focus();
+  }
+  $("editarPerfilFechar").addEventListener("click",navVoltar);
+  $("editarPerfilOverlay").addEventListener("click",function(e){
+    if(e.target===$("editarPerfilOverlay"))navVoltar(); // tocar fora fecha so a janela
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&!$("editarPerfilOverlay").hidden)navVoltar();
   });
 
   /* ---------- excluir minha conta ---------- */
@@ -1520,13 +1548,14 @@ label.btn{cursor:pointer;text-align:center}
     return pilha.length>1?pilha.slice(0,-1):pilha;
   }
   function navResumo(pilha){
-    var aba="inicio",abaIdx=-1,perfil=null,perfilIdx=-1,lista=null,listaIdx=-1,notifIdx=-1,storyIdx=-1;
+    var aba="inicio",abaIdx=-1,perfil=null,perfilIdx=-1,lista=null,listaIdx=-1,notifIdx=-1,storyIdx=-1,editarIdx=-1;
     (pilha||[]).forEach(function(c,i){
       if(c.tipo==="aba"){aba=c.nome;abaIdx=i}
       else if(c.tipo==="perfil"){perfil=c;perfilIdx=i}
       else if(c.tipo==="lista"){lista=c;listaIdx=i}
       else if(c.tipo==="notif"){notifIdx=i}
       else if(c.tipo==="story"){storyIdx=i}
+      else if(c.tipo==="editar"){editarIdx=i}
     });
     return {
       topo:pilha&&pilha.length?pilha[pilha.length-1]:{tipo:"aba",nome:"inicio"},
@@ -1536,6 +1565,7 @@ label.btn{cursor:pointer;text-align:center}
       temLista:!!(lista&&listaIdx>abaIdx),
       notif:notifIdx>abaIdx&&notifIdx>perfilIdx&&notifIdx>listaIdx,
       story:storyIdx>abaIdx&&storyIdx>perfilIdx&&storyIdx>listaIdx&&storyIdx>notifIdx,
+      editar:editarIdx>abaIdx&&editarIdx>perfilIdx&&editarIdx>listaIdx&&editarIdx>notifIdx&&editarIdx>storyIdx,
       excluir:!!(pilha&&pilha.length&&pilha[pilha.length-1].tipo==="excluir")
     };
   }
@@ -1547,7 +1577,7 @@ label.btn{cursor:pointer;text-align:center}
       return {tipo:"lista",uid:c.uid,listaTipo:c.listaTipo};
     if(c.tipo==="notif")return {tipo:"notif"};
     // story nao e restaurado: o arquivo gerado nao sobrevive ao recarregar
-    return null; // auth/rec/excluir nao sao restaurados
+    return null; // auth/rec/excluir/editar nao sao restaurados
   }
   function navSanitizarPilha(pilha){
     if(!Array.isArray(pilha))return null;
@@ -1590,6 +1620,7 @@ label.btn{cursor:pointer;text-align:center}
     try{
       if(!me){
         storyAplicarPreview(false);
+        $("editarPerfilOverlay").hidden=true;
         $("perfilOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;
         perfilAbertoId=null;listaAtual=null;
         viewRec=r.topo.tipo==="rec";
@@ -1598,6 +1629,7 @@ label.btn{cursor:pointer;text-align:center}
         return;
       }
       if(r.aba!==abaAtual)showView(r.aba,true,navRestaurando); // mesma aba: preserva rolagem e conteudo
+      $("editarPerfilOverlay").hidden=!r.editar;
       $("excluirContaBox").hidden=!r.excluir;
       $("excluirContaBtn").hidden=r.excluir;
       if(r.perfilUid){
@@ -1637,6 +1669,7 @@ label.btn{cursor:pointer;text-align:center}
       history.back();
     }else{
       storyAplicarPreview(false);
+      $("editarPerfilOverlay").hidden=true;
       $("perfilOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;
       perfilAbertoId=null;listaAtual=null;
     }
@@ -1645,6 +1678,7 @@ label.btn{cursor:pointer;text-align:center}
     navSessao++; // entradas antigas do historico viram de outra sessao e sao puladas
     navPilha=[base];navVoltando=false;abaAtual="inicio";
     limparPreviewStory();
+    $("editarPerfilOverlay").hidden=true;
     $("perfilOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;
     perfilAbertoId=null;listaAtual=null;
     $("excluirContaBox").hidden=true;$("excluirContaBtn").hidden=false;
@@ -1714,6 +1748,7 @@ label.btn{cursor:pointer;text-align:center}
     navPilha=estado.pilha;navVoltando=false;abaAtual="";
     navRolagemPendente=estado.rolagem;navRestaurando=true;
     limparPreviewStory();
+    $("editarPerfilOverlay").hidden=true;
     $("perfilOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;
     perfilAbertoId=null;listaAtual=null;
     $("excluirContaBox").hidden=true;$("excluirContaBtn").hidden=false;
@@ -2034,14 +2069,18 @@ label.btn{cursor:pointer;text-align:center}
   }
   function socialHeadHtml(uid,d){
     var meu=me&&uid===me.id;
+    var avatarTopo=meu
+      ?'<button type="button" class="avatar-editar" data-editar-perfil aria-label="Editar perfil">'+avatarHtml(autorRow(uid),"xl")+'<span class="lapis" aria-hidden="true">✏️</span></button>'
+      :avatarHtml(autorRow(uid),"xl");
     var h='<div class="social-head"><div class="social-top">'
-      +avatarHtml(autorRow(uid),"xl")
+      +avatarTopo
       +'<div class="contadores">'
       +'<button type="button" class="contador-btn" data-lista="musicas" data-lista-uid="'+esc(uid)+'" aria-label="Ver músicas cantadas"><b id="cnt-musicas-'+uid+'">'+d.musicas+'</b><span>músicas</span></button>'
       +'<button type="button" class="contador-btn" data-lista="seguidores" data-lista-uid="'+esc(uid)+'" aria-label="Ver seguidores"><b id="cnt-seguidores-'+uid+'">'+d.seguidores+'</b><span>seguidores</span></button>'
       +'<button type="button" class="contador-btn" data-lista="seguindo" data-lista-uid="'+esc(uid)+'" aria-label="Ver quem segue"><b id="cnt-seguindo-'+uid+'">'+d.seguindo+'</b><span>seguindo</span></button>'
       +'</div></div>'
       +'<div class="social-nome">'+esc(nomePerfil(autorRow(uid)))+'</div>'
+      +(meu?'<div class="editar-dica">Toque na foto para editar ✏️</div>':"")
       +(Number(d.media)>0?'<div class="muted">🎤 média '+fmt(d.media)+' no ranking</div>':"")
       +estiloPillHtml(d.estilo);
     if(!meu)h+=botaoSeguirHtml(uid);
@@ -2219,6 +2258,7 @@ label.btn{cursor:pointer;text-align:center}
     });
   }
   document.addEventListener("click",async function(e){
+    if(e.target.closest("[data-editar-perfil]")&&me){abrirEditarPerfil();return}
     var bLista=e.target.closest("[data-lista]");
     if(bLista&&me){abrirLista(bLista.getAttribute("data-lista-uid"),bLista.getAttribute("data-lista"));return}
     var bApagarTudo=e.target.closest("[data-apagar-tudo]");
