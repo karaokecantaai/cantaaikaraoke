@@ -378,7 +378,7 @@ label.btn{cursor:pointer;text-align:center}
     <div id="viewFeed" hidden>
       <section class="card" aria-label="Nova publicação">
         <h2 style="margin:0">Nova publicação</h2>
-        <p class="muted" style="margin:6px 0 0">Foto ou vídeo de até 10 segundos, direto da câmera do seu celular, para quem te segue.</p>
+        <p class="muted" style="margin:6px 0 0">Foto ou vídeo direto da câmera do seu celular, para quem te segue. Vídeo a gente deixa leve e corta em 10 segundos para publicar.</p>
         <div class="pub-botoes">
           <label class="pub-nativo" for="pubFotoInput"><span class="ico">📷</span>Tirar foto</label>
           <label class="pub-nativo" for="pubVideoInput"><span class="ico">📹</span>Gravar vídeo</label>
@@ -995,8 +995,8 @@ label.btn{cursor:pointer;text-align:center}
       video.src=src;
     });
   }
-  function storyDesenhar(ctx,p,logo,midia,avatar,incluirMidia){
-    var W=1080,H=1920,nome=nomePerfil(autorRow(p.user_id));
+  function storyDesenhar(ctx,p,logo,midia,avatar,incluirMidia,animado){
+    var W=1080,H=1920,ehVideo=p.tipo==="video",nome=nomePerfil(autorRow(p.user_id));
     var fundo=ctx.createLinearGradient(0,0,0,H);
     fundo.addColorStop(0,"#5c0718");fundo.addColorStop(.55,"#36040f");fundo.addColorStop(1,"#17020a");
     ctx.fillStyle=fundo;ctx.fillRect(0,0,W,H);
@@ -1009,39 +1009,40 @@ label.btn{cursor:pointer;text-align:center}
     // feixes de luz
     [[150,"rgba(255,180,0,.20)"],[540,"rgba(0,188,212,.15)"],[930,"rgba(233,30,99,.20)"]].forEach(function(feixe){
       ctx.fillStyle=feixe[1];ctx.beginPath();ctx.moveTo(feixe[0],-30);
-      ctx.lineTo(feixe[0]-330,1380);ctx.lineTo(feixe[0]+330,1380);ctx.closePath();ctx.fill();
+      ctx.lineTo(feixe[0]-330,ehVideo?1660:1380);ctx.lineTo(feixe[0]+330,ehVideo?1660:1380);ctx.closePath();ctx.fill();
     });
     ctx.fillStyle="rgba(10,0,5,.55)";ctx.beginPath();ctx.ellipse(540,1980,760,300,0,0,Math.PI*2);ctx.fill();
-    // logo neon
+    // logo neon (menor no card de video, para o frame ocupar quase a tela toda)
     if(logo&&logo.naturalWidth){
-      var lw=610,lh=lw*logo.naturalHeight/logo.naturalWidth;
-      if(lh>420){lh=420;lw=lh*logo.naturalWidth/logo.naturalHeight}
-      ctx.save();ctx.shadowColor="rgba(255,64,129,.75)";ctx.shadowBlur=34;
-      ctx.drawImage(logo,(W-lw)/2,58,lw,lh);ctx.restore();
+      var lw=ehVideo?280:610,lh=lw*logo.naturalHeight/logo.naturalWidth,logoMaxH=ehVideo?200:420;
+      if(lh>logoMaxH){lh=logoMaxH;lw=lh*logo.naturalWidth/logo.naturalHeight}
+      ctx.save();ctx.shadowColor="rgba(255,64,129,.75)";ctx.shadowBlur=ehVideo?24:34;
+      ctx.drawImage(logo,(W-lw)/2,ehVideo?14:58,lw,lh);ctx.restore();
     }else{
-      ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="900 92px system-ui,sans-serif";
-      ctx.fillText("CantaAí",540,190);
-      ctx.fillStyle="#ffd54d";ctx.font="800 38px system-ui,sans-serif";ctx.fillText("K A R A O K Ê",540,252);
+      ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="900 "+(ehVideo?54:92)+"px system-ui,sans-serif";
+      ctx.fillText("CantaAí",540,ehVideo?112:190);
+      ctx.fillStyle="#ffd54d";ctx.font="800 "+(ehVideo?24:38)+"px system-ui,sans-serif";ctx.fillText("K A R A O K Ê",540,ehVideo?152:252);
     }
-    // autor
-    var ay=522;
-    ctx.save();ctx.beginPath();ctx.arc(150,ay,58,0,Math.PI*2);ctx.clip();
-    if(avatar&&avatar.naturalWidth)ctx.drawImage(avatar,92,ay-58,116,116);
-    else{
-      ctx.fillStyle="#ffb300";ctx.fillRect(92,ay-58,116,116);
-      ctx.fillStyle="#2a1500";ctx.textAlign="center";ctx.font="900 58px system-ui,sans-serif";
-      ctx.fillText((nome.trim().charAt(0)||"?").toUpperCase(),150,ay+21);
+    function desenharAutor(ay,raio,xAvatar,xTexto,fonteNome,fonteSub,nomeDy,subDy,larguraNome){
+      ctx.save();ctx.beginPath();ctx.arc(xAvatar,ay,raio,0,Math.PI*2);ctx.clip();
+      if(avatar&&avatar.naturalWidth)ctx.drawImage(avatar,xAvatar-raio,ay-raio,raio*2,raio*2);
+      else{
+        ctx.fillStyle="#ffb300";ctx.fillRect(xAvatar-raio,ay-raio,raio*2,raio*2);
+        ctx.fillStyle="#2a1500";ctx.textAlign="center";ctx.font="900 "+raio+"px system-ui,sans-serif";
+        ctx.fillText((nome.trim().charAt(0)||"?").toUpperCase(),xAvatar,ay+raio*.36);
+      }
+      ctx.restore();
+      ctx.strokeStyle="#ffd54d";ctx.lineWidth=ehVideo?5:6;ctx.beginPath();ctx.arc(xAvatar,ay,raio,0,Math.PI*2);ctx.stroke();
+      ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font="900 "+fonteNome+"px system-ui,sans-serif";
+      var nomeCurto=nome;while(nomeCurto.length>3&&ctx.measureText(nomeCurto).width>larguraNome)nomeCurto=nomeCurto.slice(0,-1);
+      if(nomeCurto!==nome)nomeCurto=nomeCurto.trim()+"…";
+      ctx.fillText(nomeCurto,xTexto,ay+nomeDy);
+      ctx.fillStyle="rgba(255,255,255,.78)";ctx.font="600 "+fonteSub+"px system-ui,sans-serif";
+      ctx.fillText("publicou no CantaAí 🎤",xTexto,ay+subDy);
     }
-    ctx.restore();
-    ctx.strokeStyle="#ffd54d";ctx.lineWidth=6;ctx.beginPath();ctx.arc(150,ay,58,0,Math.PI*2);ctx.stroke();
-    ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font="900 54px system-ui,sans-serif";
-    var nomeCurto=nome;while(nomeCurto.length>3&&ctx.measureText(nomeCurto).width>730)nomeCurto=nomeCurto.slice(0,-1);
-    if(nomeCurto!==nome)nomeCurto=nomeCurto.trim()+"…";
-    ctx.fillText(nomeCurto,238,ay+4);
-    ctx.fillStyle="rgba(255,255,255,.78)";ctx.font="600 34px system-ui,sans-serif";
-    ctx.fillText("publicou no CantaAí 🎤",238,ay+52);
-    // midia em destaque
-    var mx=72,my=626,mw=936,mh=690;
+    if(!ehVideo)desenharAutor(522,58,150,238,54,34,4,52,730);
+    // midia em destaque: no video, frame gigante (1008x1390 = 93% da largura, 72% da altura)
+    var mx=ehVideo?36:72,my=ehVideo?222:626,mw=ehVideo?1008:936,mh=ehVideo?1390:690;
     ctx.save();ctx.shadowColor="rgba(0,0,0,.65)";ctx.shadowBlur=38;ctx.shadowOffsetY=16;
     storyRoundRect(ctx,mx,my,mw,mh,42);ctx.fillStyle="#12020a";ctx.fill();ctx.restore();
     var desenhou=false;
@@ -1053,16 +1054,51 @@ label.btn{cursor:pointer;text-align:center}
       brilho.addColorStop(0,"rgba(255,64,129,.38)");brilho.addColorStop(.5,"rgba(0,229,255,.20)");brilho.addColorStop(1,"rgba(255,196,0,.34)");
       storyRoundRect(ctx,mx,my,mw,mh,42);ctx.fillStyle=brilho;ctx.fill();
       ctx.textAlign="center";ctx.font="150px system-ui,sans-serif";
-      ctx.fillText(p.tipo==="video"?"🎬":"📸",540,my+330);
+      ctx.fillText(p.tipo==="video"?"🎬":"📸",540,my+(ehVideo?660:330));
       ctx.fillStyle="#fff";ctx.font="900 54px system-ui,sans-serif";
-      ctx.fillText(p.tipo==="video"?"Vídeo no feed":"Foto no feed",540,my+430);
+      ctx.fillText(p.tipo==="video"?"Vídeo no feed":"Foto no feed",540,my+(ehVideo?760:430));
       ctx.fillStyle="rgba(255,255,255,.82)";ctx.font="600 36px system-ui,sans-serif";
-      ctx.fillText("Veja a publicação completa no app",540,my+492);
+      ctx.fillText("Veja a publicação completa no app",540,my+(ehVideo?822:492));
     }
-    storyRoundRect(ctx,mx,my,mw,mh,42);ctx.strokeStyle="#ffd54d";ctx.lineWidth=7;ctx.stroke();
+    storyRoundRect(ctx,mx,my,mw,mh,42);ctx.strokeStyle="#ffd54d";ctx.lineWidth=ehVideo?5:7;ctx.stroke();
+    var legenda=(p.legenda||"").trim()||"Brilhando no palco do CantaAí ✨";
+    if(ehVideo){
+      // veu escuro no rodape do frame: legenda e autor compactos sobre o video
+      ctx.save();storyRoundRect(ctx,mx,my,mw,mh,42);ctx.clip();
+      var veu=ctx.createLinearGradient(0,my+mh-300,0,my+mh);
+      veu.addColorStop(0,"rgba(0,0,0,0)");veu.addColorStop(1,"rgba(0,0,0,.82)");
+      ctx.fillStyle=veu;ctx.fillRect(mx,my+mh-300,mw,300);ctx.restore();
+      storyRoundRect(ctx,mx,my,mw,mh,42);ctx.strokeStyle="#ffd54d";ctx.lineWidth=5;ctx.stroke();
+      // selo de video
+      storyRoundRect(ctx,mx+mw-238,my+28,210,62,31);ctx.fillStyle="rgba(0,0,0,.62)";ctx.fill();
+      ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="800 32px system-ui,sans-serif";
+      ctx.fillText("🎬 VÍDEO",mx+mw-133,my+69);
+      if(desenhou&&!animado){
+        var playY=my+mh/2-60;
+        ctx.beginPath();ctx.arc(540,playY,62,0,Math.PI*2);
+        ctx.fillStyle="rgba(0,0,0,.45)";ctx.fill();
+        ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=4;ctx.stroke();
+        ctx.beginPath();ctx.moveTo(518,playY-34);ctx.lineTo(518,playY+34);ctx.lineTo(578,playY);ctx.closePath();
+        ctx.fillStyle="#fff";ctx.fill();
+      }
+      var ayVideo=my+mh-78;
+      ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="700 36px system-ui,sans-serif";
+      var linhasLegenda=storyWrap(ctx,legenda,920,2);
+      linhasLegenda.forEach(function(linha,i){
+        ctx.fillText(linha,540,ayVideo-96-(linhasLegenda.length-1-i)*44);
+      });
+      desenharAutor(ayVideo,44,112,180,42,28,0,40,790);
+      // convite compacto embaixo do frame
+      ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="900 40px system-ui,sans-serif";
+      ctx.fillText("VENHA FAZER PARTE",540,1692);
+      ctx.fillStyle="#ffd54d";ctx.fillText("DA REDE DE CANTORES",540,1740);
+      ctx.font="40px system-ui,sans-serif";ctx.fillText("👥 ❤️ 💬 ⭐ 🎤 🔥 👏 🏆",540,1808);
+      ctx.fillStyle="rgba(255,255,255,.82)";ctx.font="600 28px system-ui,sans-serif";
+      ctx.fillText("Siga · Curta · Comente · Suba no ranking",540,1872);
+      return;
+    }
     // legenda
     ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="700 43px system-ui,sans-serif";
-    var legenda=(p.legenda||"").trim()||"Brilhando no palco do CantaAí ✨";
     storyWrap(ctx,legenda,900,3).forEach(function(linha,i){ctx.fillText(linha,540,1402+i*56)});
     // convite
     ctx.fillStyle="#fff";ctx.font="900 50px system-ui,sans-serif";
@@ -1094,30 +1130,170 @@ label.btn{cursor:pointer;text-align:center}
       return storyBlob(canvas);
     }
   }
-  function storyBaixar(blob){
+  /* video de Stories 1080x1920: grava o canvas com o video tocando */
+  function storyMimeVideo(){
+    if(typeof MediaRecorder==="undefined"||!MediaRecorder.isTypeSupported)return "";
+    var candidatos=[
+      "video/mp4;codecs=avc1.640028,mp4a.40.2",
+      "video/mp4;codecs=avc1,mp4a.40.2",
+      "video/mp4",
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm"
+    ];
+    for(var i=0;i<candidatos.length;i++){
+      try{if(MediaRecorder.isTypeSupported(candidatos[i]))return candidatos[i]}catch(e){}
+    }
+    return "";
+  }
+  function storyExtensaoMime(mime){
+    return /mp4/i.test(mime||"")?"mp4":"webm";
+  }
+  function storySuportaVideoStory(){
+    try{
+      var teste=document.createElement("canvas");
+      return typeof MediaRecorder!=="undefined"&&!!teste.captureStream&&!!storyMimeVideo();
+    }catch(e){return false}
+  }
+  function storyEscolherFormato(p,suportaVideo){
+    return p&&p.tipo==="video"&&suportaVideo?"video":"imagem";
+  }
+  function storyCarregarVideo(src){
+    return new Promise(function(resolve,reject){
+      if(!src)return reject(new Error("sem video"));
+      var video=document.createElement("video"),pronto=false;
+      function ok(){if(!pronto){pronto=true;resolve(video)}}
+      function falhou(){if(!pronto){pronto=true;reject(new Error("video nao carregou"))}}
+      video.crossOrigin="anonymous";video.playsInline=true;video.preload="auto";
+      video.onloadedmetadata=function(){if(video.videoWidth)ok()};
+      video.oncanplay=ok;
+      video.onerror=falhou;
+      setTimeout(function(){video.videoWidth?ok():falhou()},15000);
+      video.src=src;
+    });
+  }
+  async function gerarStoryVideo(p,aoProgresso){
+    var url=midiaUrl(p),perfil=perfis[p.user_id]||{};
+    var resultados=await Promise.all([
+      storyCarregarImagem("logo-cantaai.png",false),
+      storyCarregarVideo(url),
+      perfil.foto&&/^data:image\/(jpeg|png|webp);base64,/.test(perfil.foto)?storyCarregarImagem(perfil.foto,false):Promise.resolve(null)
+    ]);
+    var logo=resultados[0],video=resultados[1],avatar=resultados[2];
+    var canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1920;
+    var ctx=canvas.getContext("2d");
+    if(!ctx||!canvas.captureStream)throw new Error("sem canvas stream");
+    // primeiro frame: detecta canvas contaminado antes de gravar
+    try{video.currentTime=0}catch(e){}
+    storyDesenhar(ctx,p,logo,video,avatar,true,true);
+    ctx.getImageData(0,0,1,1);
+    var stream=canvas.captureStream(30);
+    var audioCtx=null,temAudio=false;
+    try{ // audio via AudioContext: captura sem tocar alto no aparelho
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(AC){
+        audioCtx=new AC();
+        var fonte=audioCtx.createMediaElementSource(video);
+        var destino=audioCtx.createMediaStreamDestination();
+        fonte.connect(destino);
+        destino.stream.getAudioTracks().forEach(function(t){stream.addTrack(t);temAudio=true});
+        if(audioCtx.state==="suspended")await audioCtx.resume();
+      }
+    }catch(e){temAudio=false}
+    if(!temAudio){
+      try{ // alternativa: faixa de audio do proprio elemento
+        var captura=video.captureStream?video.captureStream():(video.mozCaptureStream?video.mozCaptureStream():null);
+        if(captura)captura.getAudioTracks().forEach(function(t){stream.addTrack(t);temAudio=true});
+      }catch(e){}
+    }
+    var mime=storyMimeVideo();
+    if(!mime)throw new Error("sem formato de video");
+    var gravador;
+    try{
+      gravador=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000,audioBitsPerSecond:128000});
+    }catch(e){
+      gravador=new MediaRecorder(stream,{mimeType:mime});
+    }
+    var pedacos=[];
+    gravador.ondataavailable=function(e){if(e.data&&e.data.size)pedacos.push(e.data)};
+    var gravacao=new Promise(function(resolve,reject){
+      gravador.onstop=function(){resolve()};
+      gravador.onerror=function(e){reject((e&&e.error)||new Error("erro ao gravar"))};
+    });
+    var duracao=Math.min(Math.max(video.duration||10,0.5),12);
+    var raf=0,parou=false;
+    function desenhar(){
+      if(parou)return;
+      storyDesenhar(ctx,p,logo,video,avatar,true,true);
+      if(aoProgresso)aoProgresso(Math.min(99,Math.round(100*(video.currentTime||0)/duracao)));
+      raf=requestAnimationFrame(desenhar);
+    }
+    try{
+      video.muted=!temAudio;video.volume=1;
+      gravador.start(250);
+      desenhar();
+      try{await video.play()}
+      catch(e){ // sem gesto valido para audio: toca mudo e grava so a imagem
+        video.muted=true;await video.play();
+      }
+      await new Promise(function(resolve){
+        var limite,vigia;
+        function fim(){clearTimeout(limite);clearInterval(vigia);resolve()}
+        limite=setTimeout(fim,(duracao+3)*1000);
+        video.onended=fim;
+        vigia=setInterval(function(){
+          if(video.ended||(video.currentTime||0)>=duracao)fim();
+        },200);
+      });
+      if(aoProgresso)aoProgresso(100);
+    }finally{
+      parou=true;cancelAnimationFrame(raf);
+      try{video.pause()}catch(e){}
+      if(gravador.state!=="inactive"){try{gravador.stop()}catch(e){}}
+      stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});
+      if(audioCtx){try{audioCtx.close()}catch(e){}}
+      try{video.removeAttribute("src");video.load()}catch(e){}
+    }
+    await gravacao;
+    var tipoFinal=gravador.mimeType||mime;
+    var blob=new Blob(pedacos,{type:tipoFinal.split(";")[0]});
+    if(!blob.size)throw new Error("video vazio");
+    return {blob:blob,nome:"cantaai-story."+storyExtensaoMime(tipoFinal),tipo:blob.type};
+  }
+  async function gerarStory(p,aoProgresso){
+    if(storyEscolherFormato(p,storySuportaVideoStory())==="video"){
+      try{return await gerarStoryVideo(p,aoProgresso)}
+      catch(e){/* cai para o card em imagem, nunca fica sem nada */}
+    }
+    var blob=await gerarStoryBlob(p);
+    return {blob:blob,nome:"cantaai-story.png",tipo:"image/png"};
+  }
+  function storyBaixar(blob,nome){
     var a=document.createElement("a"),url=URL.createObjectURL(blob);
-    a.href=url;a.download="cantaai-story.png";document.body.appendChild(a);a.click();a.remove();
+    a.href=url;a.download=nome||"cantaai-story.png";document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(url)},4000);
   }
   async function compartilharStory(p,botao){
     if(storyGerando||!p)return;
     storyGerando=true;
-    var textoOriginal=botao?botao.textContent:"";
-    if(botao){botao.disabled=true;botao.textContent="⏳ Gerando…"}
+    var textoOriginal=botao?botao.textContent:"",ehVideo=p.tipo==="video";
+    if(botao){botao.disabled=true;botao.textContent=ehVideo?"⏳ Gerando vídeo…":"⏳ Gerando…"}
     try{
-      var blob=await gerarStoryBlob(p);
-      var arquivo=new File([blob],"cantaai-story.png",{type:"image/png"});
+      var resultado=await gerarStory(p,function(pct){
+        if(botao&&botao.isConnected)botao.textContent="⏳ Gerando vídeo… "+pct+"%";
+      });
+      var arquivo=new File([resultado.blob],resultado.nome,{type:resultado.tipo});
       var dados={files:[arquivo],title:"CantaAí Karaokê",text:"Venha fazer parte da rede de cantores 🎤"};
       if(navigator.share&&(!navigator.canShare||navigator.canShare(dados))){
         try{await navigator.share(dados)}
-        catch(e){if(!e||e.name!=="AbortError")storyBaixar(blob)}
-      }else storyBaixar(blob);
+        catch(e){if(!e||e.name!=="AbortError")storyBaixar(resultado.blob,resultado.nome)}
+      }else storyBaixar(resultado.blob,resultado.nome);
     }catch(e){
       if(botao)botao.textContent="Tente de novo";
       setTimeout(function(){if(botao&&botao.isConnected)botao.textContent=textoOriginal},1800);
     }finally{
       storyGerando=false;
-      if(botao){botao.disabled=false;if(botao.textContent==="⏳ Gerando…")botao.textContent=textoOriginal}
+      if(botao){botao.disabled=false;if(/^⏳/.test(botao.textContent))botao.textContent=textoOriginal}
     }
   }
   // STORY-FIM
@@ -2266,31 +2442,206 @@ label.btn{cursor:pointer;text-align:center}
   }
   function duracaoVideo(url){
     return new Promise(function(ok,err){
-      var v=document.createElement("video");
-      v.preload="metadata";v.muted=true;
-      v.onloadedmetadata=function(){ok(v.duration)};
-      v.onerror=function(){err(new Error("video"))};
+      var v=document.createElement("video"),pronto=false;
+      v.preload="metadata";v.muted=true;v.playsInline=true;
+      function fim(d){if(!pronto){pronto=true;ok(d)}}
+      v.onloadedmetadata=function(){
+        if(isFinite(v.duration)&&v.duration>0)fim(v.duration);
+        else{ /* webm gravado as vezes vem com duracao infinita: buscar o fim revela */
+          v.ondurationchange=function(){if(isFinite(v.duration)&&v.duration>0)fim(v.duration)};
+          try{v.currentTime=1e7}catch(e){fim(v.duration)}
+          setTimeout(function(){fim(v.duration)},3000);
+        }
+      };
+      v.onerror=function(){if(!pronto){pronto=true;err(new Error("video"))}};
       v.src=url;
     });
   }
-  async function prepararVideoPub(blob,ext,durConhecida){
-    if(blob.size>VIDEO_MAX_BYTES)throw new Error("grande");
+  /* COMPRESSAO-VIDEO-INICIO (funcoes puras, testaveis) */
+  var VIDEO_COMPRIMIR_BYTES=Math.round(3.5*1024*1024);
+  function pubVideoDecisao(tamanho,duracao){
+    /* leve e curto: publica o arquivo original, sem recomprimir */
+    if(tamanho<=VIDEO_COMPRIMIR_BYTES&&isFinite(duracao)&&duracao<=VIDEO_MAX_SEG)return "direto";
+    return "comprimir";
+  }
+  function pubVideoBitrate(duracao){
+    /* mira ~3,3 MB no total (margem para o teto de 4 MB do bucket),
+       video no maximo ~2,5 Mbps e audio de 128 kbps */
+    var dur=Math.min(Math.max(isFinite(duracao)?duracao:10,0.5),10);
+    var audio=128000;
+    var total=Math.floor(3.3*1024*1024*8/dur);
+    var video=Math.min(2500000,Math.max(400000,total-audio));
+    return {video:video,audio:audio};
+  }
+  function pubVideoTamanhoCanvas(largura,altura,limiteCurto){
+    /* no maximo 720p: lado curto ate 720 e lado longo ate 1280,
+       mantendo a proporcao (vertical continua vertical) e lados pares */
+    limiteCurto=limiteCurto||720;
+    var maior=Math.max(largura,altura),menor=Math.min(largura,altura);
+    var escala=Math.min(1,limiteCurto/menor,(1280*limiteCurto/720)/maior);
+    return {
+      largura:Math.max(2,Math.round(largura*escala/2)*2),
+      altura:Math.max(2,Math.round(altura*escala/2)*2)
+    };
+  }
+  /* COMPRESSAO-VIDEO-FIM */
+  function pubVideoSuportaCompressao(){
+    try{
+      var teste=document.createElement("canvas");
+      return typeof MediaRecorder!=="undefined"&&!!teste.captureStream&&!!storyMimeVideo();
+    }catch(e){return false}
+  }
+  function carregarVideoPub(url){
+    return new Promise(function(resolve,reject){
+      var video=document.createElement("video"),pronto=false;
+      function ok(){if(!pronto){pronto=true;resolve(video)}}
+      function falhou(){if(!pronto){pronto=true;reject(new Error("video nao carregou"))}}
+      video.playsInline=true;video.preload="auto";
+      video.onloadedmetadata=function(){if(video.videoWidth)ok()};
+      video.oncanplay=ok;
+      video.onerror=falhou;
+      setTimeout(function(){video.videoWidth?ok():falhou()},15000);
+      video.src=url;
+    });
+  }
+  async function comprimirVideoPubUmaVez(blob,duracao,limiteCurto,fatorBitrate,aoProgresso){
+    var url=URL.createObjectURL(blob);
+    var video=null,audioCtx=null,stream=null,gravador=null,raf=0,parou=false;
+    try{
+      video=await carregarVideoPub(url);
+      var durReal=isFinite(video.duration)&&video.duration>0?video.duration:duracao;
+      var durCorte=Math.min(Math.max(isFinite(durReal)?durReal:10,0.5),10);
+      var tam=pubVideoTamanhoCanvas(video.videoWidth||720,video.videoHeight||1280,limiteCurto);
+      var canvas=document.createElement("canvas");canvas.width=tam.largura;canvas.height=tam.altura;
+      var ctx=canvas.getContext("2d");
+      if(!ctx||!canvas.captureStream)throw new Error("sem canvas stream");
+      try{video.currentTime=0}catch(e){}
+      ctx.drawImage(video,0,0,tam.largura,tam.altura);
+      stream=canvas.captureStream(30);
+      var temAudio=false;
+      try{ /* audio via AudioContext: captura sem tocar alto no aparelho */
+        var AC=window.AudioContext||window.webkitAudioContext;
+        if(AC){
+          audioCtx=new AC();
+          var fonte=audioCtx.createMediaElementSource(video);
+          var destino=audioCtx.createMediaStreamDestination();
+          fonte.connect(destino);
+          destino.stream.getAudioTracks().forEach(function(t){stream.addTrack(t);temAudio=true});
+          if(audioCtx.state==="suspended")await audioCtx.resume();
+        }
+      }catch(e){temAudio=false}
+      if(!temAudio){
+        try{ /* alternativa: faixa de audio do proprio elemento */
+          var captura=video.captureStream?video.captureStream():(video.mozCaptureStream?video.mozCaptureStream():null);
+          if(captura)captura.getAudioTracks().forEach(function(t){stream.addTrack(t);temAudio=true});
+        }catch(e){}
+      }
+      var mime=storyMimeVideo();
+      if(!mime)throw new Error("sem formato de video");
+      var taxas=pubVideoBitrate(durCorte);
+      try{
+        gravador=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:Math.round(taxas.video*fatorBitrate),audioBitsPerSecond:taxas.audio});
+      }catch(e){
+        gravador=new MediaRecorder(stream,{mimeType:mime});
+      }
+      var pedacos=[];
+      gravador.ondataavailable=function(e){if(e.data&&e.data.size)pedacos.push(e.data)};
+      var gravacao=new Promise(function(resolve,reject){
+        gravador.onstop=function(){resolve()};
+        gravador.onerror=function(e){reject((e&&e.error)||new Error("erro ao gravar"))};
+      });
+      function desenhar(){
+        if(parou)return;
+        ctx.drawImage(video,0,0,tam.largura,tam.altura);
+        if(aoProgresso)aoProgresso(Math.min(99,Math.round(100*(video.currentTime||0)/durCorte)));
+        raf=requestAnimationFrame(desenhar);
+      }
+      try{
+        video.muted=!temAudio;video.volume=1;
+        gravador.start(250);
+        desenhar();
+        try{await video.play()}
+        catch(e){ /* sem gesto valido para audio: toca mudo e grava so a imagem */
+          video.muted=true;await video.play();
+        }
+        await new Promise(function(resolve){
+          var limite,vigia;
+          function fim(){clearTimeout(limite);clearInterval(vigia);resolve()}
+          limite=setTimeout(fim,(durCorte+4)*1000);
+          video.onended=fim;
+          vigia=setInterval(function(){
+            if(video.ended||(video.currentTime||0)>=durCorte)fim();
+          },150);
+        });
+        if(aoProgresso)aoProgresso(100);
+        /* travou no meio: nao publica video cortado pela metade */
+        if(!video.ended&&(video.currentTime||0)<durCorte*0.8)throw new Error("video travou");
+      }finally{
+        parou=true;cancelAnimationFrame(raf);
+        try{video.pause()}catch(e){}
+        if(gravador&&gravador.state!=="inactive"){try{gravador.stop()}catch(e){}}
+      }
+      await gravacao;
+      var tipoFinal=gravador.mimeType||mime;
+      var saida=new Blob(pedacos,{type:tipoFinal.split(";")[0]});
+      if(!saida.size)throw new Error("video vazio");
+      return {blob:saida,ext:storyExtensaoMime(tipoFinal)};
+    }finally{
+      if(stream)stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});
+      if(audioCtx){try{audioCtx.close()}catch(e){}}
+      if(video){try{video.removeAttribute("src");video.load()}catch(e){}}
+      URL.revokeObjectURL(url);
+    }
+  }
+  async function comprimirVideoPub(blob,duracao,aoProgresso){
+    /* primeira tentativa 720p; se ainda passar de 4 MB, tenta 540p mais leve */
+    var tentativas=[{limite:720,fator:1},{limite:540,fator:0.55}],ultimo=null;
+    for(var i=0;i<tentativas.length;i++){
+      ultimo=await comprimirVideoPubUmaVez(blob,duracao,tentativas[i].limite,tentativas[i].fator,aoProgresso);
+      if(ultimo.blob.size<=VIDEO_MAX_BYTES)return ultimo;
+    }
+    return ultimo;
+  }
+  async function prepararVideoPub(blob,ext,durConhecida,aoProgresso){
     var url=URL.createObjectURL(blob);
     var dur=(typeof durConhecida==="number"&&durConhecida>0)?durConhecida:await duracaoVideo(url);
-    if(!isFinite(dur)||dur>VIDEO_MAX_SEG){URL.revokeObjectURL(url);throw new Error("longo")}
-    return {tipo:"video",blob:blob,ext:ext,previewUrl:url};
+    var originalServe=blob.size<=VIDEO_MAX_BYTES&&isFinite(dur)&&dur<=VIDEO_MAX_SEG;
+    if(pubVideoDecisao(blob.size,dur)==="direto"){
+      return {tipo:"video",blob:blob,ext:ext,previewUrl:url};
+    }
+    /* pesado ou longo: o app comprime/corta sozinho, sem mexer na camera */
+    if(!pubVideoSuportaCompressao()){
+      if(originalServe)return {tipo:"video",blob:blob,ext:ext,previewUrl:url};
+      URL.revokeObjectURL(url);
+      throw new Error(blob.size>VIDEO_MAX_BYTES?"grande":"longo");
+    }
+    try{
+      var comp=await comprimirVideoPub(blob,dur,aoProgresso);
+      if(comp.blob.size>VIDEO_MAX_BYTES)throw new Error("grande");
+      if(originalServe&&comp.blob.size>=blob.size){
+        return {tipo:"video",blob:blob,ext:ext,previewUrl:url};
+      }
+      URL.revokeObjectURL(url);
+      return {tipo:"video",blob:comp.blob,ext:comp.ext,previewUrl:URL.createObjectURL(comp.blob),
+        comprimido:true,cortado:isFinite(dur)&&dur>10.05};
+    }catch(err){
+      if(originalServe)return {tipo:"video",blob:blob,ext:ext,previewUrl:url};
+      URL.revokeObjectURL(url);
+      throw new Error(blob.size>VIDEO_MAX_BYTES?"grande":"longo");
+    }
   }
   async function tratarArquivoPub(e){
     var f=e.target.files&&e.target.files[0];e.target.value="";
     if(!f)return;
+    pubPendente=null;pubPronta();
     pubMsg("Preparando…");
     try{
       if(/^image\//.test(f.type))pubPendente=await prepararFotoPub(f);
-      else if(f.type==="video/mp4")pubPendente=await prepararVideoPub(f,"mp4");
-      else if(f.type==="video/webm")pubPendente=await prepararVideoPub(f,"webm");
+      else if(f.type==="video/mp4"||f.type==="video/webm")pubPendente=await prepararVideoPub(f,f.type==="video/mp4"?"mp4":"webm",null,function(pct){pubMsg("⏳ Preparando vídeo… "+pct+"%")});
       else{pubMsg("Escolha uma foto ou um vídeo MP4 de até 10 segundos.");return}
       pubPronta();
-      pubMsg(pubPendente.tipo==="video"?"Vídeo pronto! Escreva a legenda e toque em Publicar.":"Foto pronta! Escreva a legenda e toque em Publicar.");
+      var avisoPub=pubPendente.cortado?" Cortamos nos primeiros 10 segundos.":pubPendente.comprimido?" Deixamos o vídeo mais leve para publicar.":"";
+      pubMsg((pubPendente.tipo==="video"?"Vídeo pronto!":"Foto pronta!")+avisoPub+" Escreva a legenda e toque em Publicar.");
       $("pubLegenda").focus();
     }catch(err){
       pubPendente=null;pubPronta();
