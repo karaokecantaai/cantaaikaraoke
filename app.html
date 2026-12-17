@@ -356,6 +356,15 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
 .editar-card{border-color:rgba(255,213,79,.5);box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 34px rgba(255,64,129,.22)}
 @media(prefers-reduced-motion:reduce){.btn:active{transform:none}}
 .avatar{position:relative;overflow:hidden}.avatar-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.avatar-inicial{display:grid;place-items:center;width:100%;height:100%}
+.perfil-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:0 0 14px}
+.perfil-grade-item{position:relative;display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:4px;overflow:hidden;background:#1d0310;cursor:pointer;color:#fff}
+.perfil-grade-item img,.perfil-grade-item video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+.perfil-grade-vazio{display:grid;place-items:center;width:100%;height:100%;font-size:2rem;background:radial-gradient(circle at 35% 30%,#a30f2c,#240512)}
+.perfil-grade-selo{position:absolute;top:7px;right:7px;background:rgba(0,0,0,.62);border:1px solid rgba(255,213,79,.65);color:#fff;border-radius:999px;padding:3px 8px;font-size:.78rem;font-weight:900;line-height:1;text-shadow:0 1px 4px #000}
+.perfil-grade-item:focus-visible{outline:3px solid var(--accent);outline-offset:2px;z-index:1}
+#postOverlay{position:fixed;inset:0;z-index:75;overflow-y:auto;background:radial-gradient(90% 50% at 15% 0%,rgba(255,64,129,.28),transparent 60%),radial-gradient(80% 45% at 90% 5%,rgba(0,229,255,.18),transparent 60%),linear-gradient(180deg,#4a0a22,#240512);padding:14px}
+#postOverlay .wrap{max-width:560px;margin:0 auto}
+#postOverlay .post-midia{max-height:calc(100dvh - 270px);object-fit:contain}
 .membro-foto-wrap{position:relative;overflow:hidden}.membro-foto-wrap .membro-inicial{position:absolute;inset:0;box-shadow:none}.membro-foto-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </head>
@@ -507,6 +516,12 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     <div class="wrap">
       <button class="voltar" id="perfilVoltar" type="button">← Voltar</button>
       <div id="perfilSocial"></div>
+    </div>
+  </div>
+  <div id="postOverlay" hidden role="dialog" aria-modal="true" aria-label="Publicação">
+    <div class="wrap">
+      <button class="voltar" id="postVoltar" type="button">← Voltar</button>
+      <div id="postAberto"></div>
     </div>
   </div>
   <div id="notifOverlay" hidden role="dialog" aria-label="Notificações">
@@ -723,6 +738,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   });
   document.addEventListener("keydown",function(e){
     if(e.key==="Escape"&&!$("editarPerfilOverlay").hidden)navVoltar();
+    else if(e.key==="Escape"&&!$("postOverlay").hidden&&$("storyOverlay").hidden)navVoltar();
   });
 
   /* ---------- excluir minha conta ---------- */
@@ -1193,10 +1209,10 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   /* ---------- perfil social (seguir, publicacoes, curtidas, comentarios) ---------- */
   var seguindo={},meSeguem={},membros={},membrosEm=0,feedEm=0,feedCarregado=false,meuSocialEm=0,perfilAbertoId=null;
   var abaAtual="inicio",navPilha=[{tipo:"auth",modo:"login"}],navSessao=1,navAplicando=false,navVoltando=false;
-  var postsPorId={},curtidasPorPost={},comentariosPorPost={},pubPendente=null;
+  var postsPorId={},curtidasPorPost={},comentariosPorPost={},pubPendente=null,postAbertoId=null;
   var VIDEO_MAX_BYTES=4*1024*1024,VIDEO_MAX_SEG=10.5;
   function socialReset(restaurar){
-    seguindo={};meSeguem={};membros={};membrosEm=0;atualizarBadge(0);sugestoesLista=[];sugestoesEm=0;sugestoesCarregado=false;estilosCache={};estilosPendentes={};feedEm=0;feedCarregado=false;meuSocialEm=0;postsPorId={};curtidasPorPost={};comentariosPorPost={};pubPendente=null;favoritos=[];favoritosBanco=null;favoritosUid=null;renderFavoritos();
+    seguindo={};meSeguem={};membros={};membrosEm=0;atualizarBadge(0);sugestoesLista=[];sugestoesEm=0;sugestoesCarregado=false;estilosCache={};estilosPendentes={};feedEm=0;feedCarregado=false;meuSocialEm=0;postsPorId={};curtidasPorPost={};comentariosPorPost={};pubPendente=null;postAbertoId=null;favoritos=[];favoritosBanco=null;favoritosUid=null;renderFavoritos();
     // Recarregou (puxar para atualizar/F5): volta para a mesma tela salva.
     // Login novo apos sair nao restaura: sair limpa o estado salvo.
     var salvo=restaurar&&me&&navFoiRecarregamento()?lerEstadoNav(me.id):null;
@@ -1338,10 +1354,24 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       return '<div class="comentario"><button type="button" class="user-link" data-user="'+esc(c.user_id)+'">'+avatarHtml(autorRow(c.user_id),"sm")+'</button><span class="txt"><strong>'+esc(nomePerfil(autorRow(c.user_id)))+'</strong> '+textoComMencoes(c.texto)+' <span class="muted">· '+tempoAtras(c.criado_em)+'</span></span>'+(me&&c.user_id===me.id?'<button type="button" class="apagar" data-delcomentario="'+c.id+'" data-post="'+pid+'" aria-label="Apagar comentário">✕</button>':"")+'</div>';
     }).join("");
   }
-  function postHtml(p){
+  // GRADE-PERFIL-INICIO
+  function gradePostHtml(p){
+    var u=midiaUrl(p),video=p.tipo==="video";
+    var midia=!u?'<span class="perfil-grade-vazio" aria-hidden="true">'+(video?"🎬":"📷")+'</span>'
+      :video?'<video src="'+esc(u)+'#t=0.1" muted playsinline preload="metadata" aria-hidden="true"></video>'
+      :'<img src="'+esc(u)+'" alt="" loading="lazy">';
+    return '<button type="button" class="perfil-grade-item" data-abrir-post="'+p.id+'" aria-label="Abrir publicação de '+esc(nomePerfil(autorRow(p.user_id)))+(video?", vídeo":", foto")+'">'+midia+(video?'<span class="perfil-grade-selo" aria-hidden="true">▶ 🎬</span>':"")+'</button>';
+  }
+  function gradePerfilHtml(posts){
+    if(!posts||!posts.length)return "";
+    return '<div class="perfil-grade" aria-label="Publicações em grade">'+posts.map(gradePostHtml).join("")+'</div>';
+  }
+  // GRADE-PERFIL-FIM
+  function postHtml(p,prefixo){
     var cur=curtidasPorPost[p.id]||{total:0,eu:false};
     var ncom=(comentariosPorPost[p.id]||[]).length;
-    return '<article class="post" id="post-'+p.id+'">'
+    var px=prefixo||"";
+    return '<article class="post" id="post-'+px+p.id+'" data-post-article="'+p.id+'" data-post-prefixo="'+px+'">'
       +'<div class="post-head"><button type="button" class="user-link" data-user="'+esc(p.user_id)+'">'+avatarHtml(autorRow(p.user_id))+'<span><strong>'+esc(nomePerfil(autorRow(p.user_id)))+'</strong></span></button><span class="tempo">'+tempoAtras(p.criado_em)+'</span>'+(me&&p.user_id===me.id?'<button type="button" class="post-excluir" data-delpost="'+p.id+'" aria-label="Excluir publicação">🗑️ Excluir</button>':"")+'</div>'
       +midiaHtml(p)
       +(p.legenda?'<p class="post-legenda"><strong>'+esc(nomePerfil(autorRow(p.user_id)))+'</strong> '+textoComMencoes(p.legenda)+'</p>':"")
@@ -1349,8 +1379,8 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       +'<button type="button" data-vercomentarios="'+p.id+'">💬 '+ncom+'</button>'
       +'<button type="button" class="post-story" data-story="'+p.id+'" aria-label="Criar card desta publicação para os Stories"><img src="stories-btn.png" alt="Stories"></button>'
       +'</div>'
-      +'<div class="comentarios" id="comentarios-'+p.id+'" hidden><div id="lista-comentarios-'+p.id+'">'+comentariosHtml(p.id)+'</div>'
-      +'<div class="comentar-row"><input id="input-comentario-'+p.id+'" maxlength="300" placeholder="Escreva um comentário…" aria-label="Escreva um comentário"><button class="sm" type="button" data-comentar="'+p.id+'">Enviar</button></div></div>'
+      +'<div class="comentarios" id="comentarios-'+px+p.id+'" hidden><div id="lista-comentarios-'+px+p.id+'">'+comentariosHtml(p.id)+'</div>'
+      +'<div class="comentar-row"><input id="input-comentario-'+px+p.id+'" maxlength="300" placeholder="Escreva um comentário…" aria-label="Escreva um comentário"><button class="sm" type="button" data-comentar="'+p.id+'">Enviar</button></div></div>'
       +'</article>';
   }
 
@@ -1979,7 +2009,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   function swipeAbaBloqueado(alvo,x){
     if(!me||$("appBox").hidden)return true;
     // modal/overlay aberto: o gesto e dele, nao troca aba
-    if(!$("perfilOverlay").hidden||!$("notifOverlay").hidden||!$("listaOverlay").hidden
+    if(!$("perfilOverlay").hidden||!$("postOverlay").hidden||!$("notifOverlay").hidden||!$("listaOverlay").hidden
       ||!$("storyOverlay").hidden||!$("editarPerfilOverlay").hidden)return true;
     if(x<24||x>window.innerWidth-24)return true; // borda da tela: gesto de voltar do Android
     if(!alvo||!alvo.closest)return true;
@@ -2033,6 +2063,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     if(a.tipo==="auth")return (a.modo||"login")===(b.modo||"login");
     if(a.tipo==="perfil")return a.uid===b.uid;
     if(a.tipo==="lista")return a.uid===b.uid&&a.listaTipo===b.listaTipo;
+    if(a.tipo==="post")return a.pid===b.pid;
     return true; // notif, rec, excluir: um de cada vez
   }
   function navEmpilhar(pilha,camada){
@@ -2043,7 +2074,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     return pilha.length>1?pilha.slice(0,-1):pilha;
   }
   function navResumo(pilha){
-    var aba="inicio",abaIdx=-1,perfil=null,perfilIdx=-1,lista=null,listaIdx=-1,notifIdx=-1,storyIdx=-1,editarIdx=-1;
+    var aba="inicio",abaIdx=-1,perfil=null,perfilIdx=-1,lista=null,listaIdx=-1,notifIdx=-1,storyIdx=-1,editarIdx=-1,post=null,postIdx=-1;
     (pilha||[]).forEach(function(c,i){
       if(c.tipo==="aba"){aba=c.nome;abaIdx=i}
       else if(c.tipo==="perfil"){perfil=c;perfilIdx=i}
@@ -2051,6 +2082,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       else if(c.tipo==="notif"){notifIdx=i}
       else if(c.tipo==="story"){storyIdx=i}
       else if(c.tipo==="editar"){editarIdx=i}
+      else if(c.tipo==="post"){post=c;postIdx=i}
     });
     return {
       topo:pilha&&pilha.length?pilha[pilha.length-1]:{tipo:"aba",nome:"inicio"},
@@ -2061,6 +2093,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       notif:notifIdx>abaIdx&&notifIdx>perfilIdx&&notifIdx>listaIdx,
       story:storyIdx>abaIdx&&storyIdx>perfilIdx&&storyIdx>listaIdx&&storyIdx>notifIdx,
       editar:editarIdx>abaIdx&&editarIdx>perfilIdx&&editarIdx>listaIdx&&editarIdx>notifIdx&&editarIdx>storyIdx,
+      post:(post&&postIdx>abaIdx&&postIdx>perfilIdx&&postIdx>listaIdx&&postIdx>notifIdx)?post.pid:null,
       excluir:!!(pilha&&pilha.length&&pilha[pilha.length-1].tipo==="excluir")
     };
   }
@@ -2071,7 +2104,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     if(c.tipo==="lista"&&typeof c.uid==="string"&&c.uid&&(c.listaTipo==="seguidores"||c.listaTipo==="seguindo"||c.listaTipo==="musicas"))
       return {tipo:"lista",uid:c.uid,listaTipo:c.listaTipo};
     if(c.tipo==="notif")return {tipo:"notif"};
-    // story nao e restaurado: o arquivo gerado nao sobrevive ao recarregar
+    // story/post nao sao restaurados ao recarregar: volta para o perfil/grade
     return null; // auth/rec/excluir/editar nao sao restaurados
   }
   function navSanitizarPilha(pilha){
@@ -2116,8 +2149,8 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       if(!me){
         storyAplicarPreview(false);
         $("editarPerfilOverlay").hidden=true;
-        $("perfilOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;
-        perfilAbertoId=null;listaAtual=null;
+        $("perfilOverlay").hidden=true;$("postOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;
+        perfilAbertoId=null;postAbertoId=null;listaAtual=null;
         viewRec=r.topo.tipo==="rec";
         render();
         if(r.topo.tipo==="auth")setMode(r.topo.modo||"login");
@@ -2143,6 +2176,8 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       }else if(!$("notifOverlay").hidden){
         $("notifOverlay").hidden=true;loadBadge();
       }
+      if(r.post)renderPostOverlay(r.post);
+      else{$("postOverlay").hidden=true;postAbertoId=null}
       storyAplicarPreview(r.story);
     }finally{navAplicando=false}
     if(me)salvarEstadoNav();
@@ -2165,8 +2200,8 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     }else{
       storyAplicarPreview(false);
       $("editarPerfilOverlay").hidden=true;
-      $("perfilOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;
-      perfilAbertoId=null;listaAtual=null;
+      $("perfilOverlay").hidden=true;$("postOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;
+      perfilAbertoId=null;postAbertoId=null;listaAtual=null;
     }
   }
   function navResetar(base){
@@ -2174,8 +2209,8 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     navPilha=[base];navVoltando=false;abaAtual="inicio";
     limparPreviewStory();
     $("editarPerfilOverlay").hidden=true;
-    $("perfilOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;
-    perfilAbertoId=null;listaAtual=null;
+    $("perfilOverlay").hidden=true;$("postOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;
+    perfilAbertoId=null;postAbertoId=null;listaAtual=null;
     $("excluirContaBox").hidden=true;$("excluirContaBtn").hidden=false;
     navMarcarHistorico(true);
     if(base.tipo==="aba")showView("inicio",true);
@@ -2244,8 +2279,8 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     navRolagemPendente=estado.rolagem;navRestaurando=true;
     limparPreviewStory();
     $("editarPerfilOverlay").hidden=true;
-    $("perfilOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;
-    perfilAbertoId=null;listaAtual=null;
+    $("perfilOverlay").hidden=true;$("postOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;
+    perfilAbertoId=null;postAbertoId=null;listaAtual=null;
     $("excluirContaBox").hidden=true;$("excluirContaBtn").hidden=false;
     // reconstroi o historico camada a camada: o voltar continua fechando uma por uma
     var pilhaFinal=navPilha;
@@ -2580,7 +2615,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       +estiloPillHtml(d.estilo);
     if(!meu)h+=botaoSeguirHtml(uid);
     h+=top3Html(d.top3);
-    h+='<div class="top3-titulo">Publicações'+(meu&&d.posts.length?' ('+d.posts.length+')':'')+'</div>';
+    h+='<div class="top3-titulo">Publicações'+(d.posts.length?' ('+d.posts.length+')':'')+'</div>';
     if(d.privado){
       h+='<div class="privado-aviso">🔒<br>As publicações são só para seguidores.<br>Toque em <strong>Seguir</strong> para ver na hora.</div>';
     }else if(d.postsErro){
@@ -2589,7 +2624,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       h+='<p class="muted" style="margin:0">'+(meu?'Você ainda não publicou nada. Poste uma foto ou vídeo no Feed e ele aparece aqui.':'Nenhuma publicação ainda.')+'</p>';
     }
     h+='</div>';
-    if(d.posts.length)h+=d.posts.map(postHtml).join("");
+    if(d.posts.length&&!d.privado)h+=gradePerfilHtml(d.posts);
     return h;
   }
   async function contarAmizade(campo,uid){
@@ -2642,6 +2677,19 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       $("meuSocial").innerHTML='<section class="card"><p class="muted" style="margin:0">'+(semTabelaSocial(e)?MSG_SEM_SOCIAL:"Não consegui carregar seu perfil agora.")+'</p></section>';
     }
   }
+  function renderPostOverlay(pid){
+    var p=postsPorId[pid];
+    if(!p){$("postOverlay").hidden=true;postAbertoId=null;return}
+    if(postAbertoId===pid&&!$("postOverlay").hidden)return; // nao reinicia video/comentario a cada reaplicacao
+    postAbertoId=pid;
+    $("postAberto").innerHTML=postHtml(p,"aberto-");
+    $("postOverlay").hidden=false;
+    $("postOverlay").scrollTop=0;
+  }
+  function abrirPost(pid){
+    if(!me||!postsPorId[pid])return;
+    navIr({tipo:"post",pid:pid});
+  }
   function abrirPerfil(uid,apenasAtualizar){
     if(!me||!uid)return;
     if(uid===me.id){if(!apenasAtualizar)navIr({tipo:"aba",nome:"perfil"});return}
@@ -2667,6 +2715,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     }
   }
   $("perfilVoltar").addEventListener("click",navVoltar);
+  $("postVoltar").addEventListener("click",navVoltar);
 
   /* ---------- listas de seguidores / seguindo ---------- */
   var listaAtual=null;
@@ -2759,9 +2808,9 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
 
   function atualizarPost(pid){
     var p=postsPorId[pid];if(!p)return;
-    document.querySelectorAll("#post-"+pid).forEach(function(el){
+    document.querySelectorAll('[data-post-article="'+pid+'"]').forEach(function(el){
       var aberto=el.querySelector(".comentarios")&&!el.querySelector(".comentarios").hidden;
-      var novo=document.createElement("div");novo.innerHTML=postHtml(p);
+      var novo=document.createElement("div");novo.innerHTML=postHtml(p,el.getAttribute("data-post-prefixo")||"");
       var art=novo.firstChild;
       el.replaceWith(art);
       if(aberto){var cx=art.querySelector(".comentarios");if(cx)cx.hidden=false}
@@ -2797,6 +2846,8 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     }
     var bDisp=e.target.closest("[data-dispensar-sug]");
     if(bDisp){sugDispensar(bDisp.getAttribute("data-dispensar-sug"));renderSugestoes();return}
+    var bAbrirPost=e.target.closest("[data-abrir-post]");
+    if(bAbrirPost&&me){abrirPost(Number(bAbrirPost.getAttribute("data-abrir-post")));return}
     var bUser=e.target.closest("[data-user]");
     if(bUser&&bUser.getAttribute("data-user")){abrirPerfil(bUser.getAttribute("data-user"));return}
     var bSeguir=e.target.closest("[data-seguir]");
@@ -2864,14 +2915,14 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     }
     var bVer=e.target.closest("[data-vercomentarios]");
     if(bVer){
-      var cx=document.getElementById("comentarios-"+bVer.getAttribute("data-vercomentarios"));
+      var artVer=bVer.closest(".post"),cx=artVer?artVer.querySelector(".comentarios"):null;
       if(cx){cx.hidden=!cx.hidden;if(!cx.hidden){var inp=cx.querySelector("input");if(inp)inp.focus()}}
       return;
     }
     var bComentar=e.target.closest("[data-comentar]");
     if(bComentar&&me){
       var pid2=Number(bComentar.getAttribute("data-comentar"));
-      var input=document.getElementById("input-comentario-"+pid2);
+      var artCom=bComentar.closest(".post"),input=artCom?artCom.querySelector(".comentar-row input"):null;
       var texto=(input?input.value:"").trim().slice(0,300);
       if(!texto)return;
       bComentar.disabled=true;
@@ -2880,7 +2931,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
         if(rcm.error)throw rcm.error;
         (comentariosPorPost[pid2]=comentariosPorPost[pid2]||[]).push(rcm.data);notificarMencoes(texto,pid2,true);fecharMencoes();
         atualizarPost(pid2);
-        var cx2=document.getElementById("comentarios-"+pid2);if(cx2)cx2.hidden=false;
+        document.querySelectorAll('[data-post-article="'+pid2+'"] .comentarios').forEach(function(x){x.hidden=false});
       }catch(err){bComentar.disabled=false;if(input)input.placeholder=semTabelaSocial(err)?"Comentários indisponíveis":"Não foi possível comentar"}
       return;
     }
@@ -2892,7 +2943,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       if(!rdel.error){
         comentariosPorPost[pid3]=(comentariosPorPost[pid3]||[]).filter(function(c){return c.id!==cid});
         atualizarPost(pid3);
-        var cx3=document.getElementById("comentarios-"+pid3);if(cx3)cx3.hidden=false;
+        document.querySelectorAll('[data-post-article="'+pid3+'"] .comentarios').forEach(function(x){x.hidden=false});
       }else bDelCom.disabled=false;
       return;
     }
@@ -2908,9 +2959,11 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       var rdp=await sb.from("publicacoes").delete().eq("id",pid4).eq("user_id",me.id);
       if(rdp.error){bDelPost.disabled=false;return}
       if(post&&post.midia){try{await sb.storage.from("publicacoes").remove([post.midia])}catch(e2){}}
-      document.querySelectorAll("#post-"+pid4).forEach(function(el){el.remove()});
+      document.querySelectorAll('[data-post-article="'+pid4+'"]').forEach(function(el){el.remove()});
+      document.querySelectorAll('[data-abrir-post="'+pid4+'"]').forEach(function(el){el.remove()});
       delete postsPorId[pid4];
       feedCarregado=false;meuSocialEm=0;
+      if(postAbertoId===pid4)navVoltar();
       if(!$("viewPerfil").hidden)loadMeuSocial(true);
       return;
     }
