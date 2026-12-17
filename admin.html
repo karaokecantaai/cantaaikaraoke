@@ -40,11 +40,9 @@ li.reserva{opacity:.92}
 li .t{font-weight:600;font-size:1.1rem;overflow-wrap:anywhere}
 li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
-.judge{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
-.judge .lb{font-size:.9rem;color:var(--muted);margin:8px 0 4px}
-.nums{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
-.nums button{padding:8px 0;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.4);box-shadow:none;font-size:.95rem}
-.nums button[aria-pressed="true"]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.publico{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.publico .lb{font-size:.9rem;color:var(--muted);margin:8px 0 4px}
+.zerarbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 [hidden]{display:none!important}
 #msg{color:var(--accent);min-height:1.4em}
 .rk{padding-left:1.6em;margin:0 0 12px}
@@ -53,6 +51,7 @@ li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .avatar.sm{width:30px;height:30px;font-size:.95rem}
 .avatar.lg{width:76px;height:76px;font-size:2rem}
 .quem{display:flex;align-items:center;gap:10px;margin-top:4px}
+.avatar{position:relative;overflow:hidden}.avatar-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.avatar-inicial{display:grid;place-items:center;width:100%;height:100%}
 </style>
 </head>
 <body>
@@ -71,12 +70,15 @@ li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 </form>
 
 <section id="painel" hidden>
-  <div class="bar"><strong id="cont"></strong><span><button class="o" id="teladoBtn" type="button" aria-pressed="false">📺 Telão</button> · <a href="tv.html" style="color:var(--accent)">Abrir telão</a> · <button class="o" id="sair" type="button">Sair</button></span></div>
+  <div class="bar"><strong id="cont"></strong><span><button class="o" id="teladoBtn" type="button" aria-pressed="false">📺 Telão</button> · <button class="o" id="sair" type="button">Sair</button></span></div>
   <div id="telaoPanel" hidden style="margin:12px 0"><iframe id="telaoFrame" src="tv.html" title="Telão CantaAí" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:14px;background:#1c0007" allowfullscreen></iframe></div>
   <ul id="lista" aria-label="Fila"></ul>
   <h2 style="font-size:1.2rem;margin:20px 0 6px">Ranking da noite</h2>
   <ol id="rk" class="rk" aria-label="Ranking"></ol>
-  <button class="r" id="zerar" type="button">Zerar ranking (novo evento)</button>
+  <div class="zerarbtns">
+    <button class="r" id="zerar" type="button">Zerar ranking (novo evento)</button>
+    <button class="r" id="zerarFila" type="button">Zerar fila de cantores</button>
+  </div>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -107,16 +109,20 @@ li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
     perfisBusy=false;
   }
   function nomePerfil(i){var p=i&&perfis[i.user_id];return (p&&p.nome)||(i&&i.nome)||"Cantor"}
-  function avatarHtml(i,cls){
-    var p=i&&perfis[i.user_id],nome=nomePerfil(i);
-    if(p&&p.foto&&/^data:image\/(jpeg|png|webp);base64,/.test(p.foto))
-      return '<img class="avatar '+(cls||"")+'" src="'+esc(p.foto)+'" alt="">';
-    return '<span class="avatar '+(cls||"")+'" aria-hidden="true">'+esc(nome.trim().charAt(0).toUpperCase()||"?")+'</span>';
+  function fotoValida(f){ // aceita foto salva (data URL) ou endereco https; limpa espacos/quebras
+    if(typeof f!=="string")return "";
+    f=f.trim().replace(/\s+/g,"");
+    if(/^data:image\/(jpeg|jpg|png|webp|gif|avif);base64,[A-Za-z0-9+/=]+$/.test(f))return f;
+    if(/^https?:\/\/[^\s"'<>]+$/.test(f))return f;
+    return "";
   }
-  function nums(campo,val){
-    var h='<div class="nums">';
-    for(var n=0;n<=10;n++)h+='<button type="button" data-campo="'+campo+'" data-n="'+n+'" aria-pressed="'+(val!=null&&Number(val)===n)+'">'+n+'</button>';
-    return h+'</div>';
+  function avatarHtml(i,cls){ // foto de perfil dentro da bolinha; inicial atras, nunca bolinha vazia
+    var p=i&&perfis[i.user_id],nome=nomePerfil(i);
+    var inicial=esc(nome.trim().charAt(0).toUpperCase()||"?");
+    var foto=fotoValida(p&&p.foto)||fotoValida(i&&i.foto);
+    if(foto)
+      return '<span class="avatar avatar-foto '+(cls||"")+'" aria-hidden="true"><span class="avatar-inicial">'+inicial+'</span><img src="'+esc(foto)+'" alt="" loading="lazy" onerror="this.remove()"></span>';
+    return '<span class="avatar '+(cls||"")+'" aria-hidden="true">'+inicial+'</span>';
   }
   var mainRows=[],reserveRows=[];
   function itemHtml(i,rotulo,reserva){
@@ -125,7 +131,7 @@ li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
       (now?'<button data-a="fim" data-id="'+i.id+'">Concluir</button>':'<button data-a="chamar" data-id="'+i.id+'">Chamar ao palco</button>')+
       '<button class="r" data-a="del" data-id="'+i.id+'">Remover</button></div>';
     if(now){
-      h+='<div class="judge"><div class="lb">Tempo (0 a 10)</div>'+nums("nota_tempo",i.nota_tempo)+'<div class="lb">Afinação (0 a 10)</div>'+nums("nota_afinacao",i.nota_afinacao)+'<div class="lb" id="pub" data-id="'+i.id+'">Público ao vivo: carregando…</div></div>';
+      h+='<div class="publico"><div class="lb" id="pub" data-id="'+i.id+'">Público ao vivo: carregando…</div></div>';
     }
     return h+'</li>';
   }
@@ -193,14 +199,6 @@ li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   });
   $("sair").addEventListener("click",async function(){await sb.auth.signOut();location.reload()});
   lista.addEventListener("click",async function(e){
-    var j=e.target.closest("button[data-campo]");
-    if(j){
-      var li=j.closest("li"),b=li.querySelector("button[data-id]"),id=Number(b.getAttribute("data-id")),u={};
-      u[j.getAttribute("data-campo")]=Number(j.getAttribute("data-n"));
-      var rr=await sb.from("pedidos").update(u).eq("id",id).select("id");
-      if(rr.error||!rr.data||!rr.data.length)msg.textContent="Não foi possível salvar a nota. Tente de novo.";
-      load();return;
-    }
     var b2=e.target.closest("button[data-a]");if(!b2||b2.disabled)return;
     var id2=Number(b2.getAttribute("data-id")),a=b2.getAttribute("data-a");
     var alvo=findRow(id2);
@@ -240,11 +238,37 @@ li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
     }
     load();
   });
+  function confirmarForte(texto){
+    var digitado=prompt(texto+"\n\nPara confirmar, digite ZERAR:");
+    return digitado!=null&&digitado.trim().toUpperCase()==="ZERAR";
+  }
   $("zerar").addEventListener("click",async function(){
-    if(!confirm("Zerar o ranking? As notas já dadas continuam salvas, mas o ranking recomeça do zero."))return;
-    var r=await sb.from("evento").update({ranking_desde:new Date().toISOString()}).eq("id",1);
-    msg.textContent=r.error?"Não foi possível zerar o ranking.":"Ranking zerado.";
-    loadRank();
+    var btn=this;if(btn.disabled)return;
+    if(!confirmarForte("Zerar o ranking? As músicas e notas já dadas continuam salvas no histórico, mas o ranking recomeça do zero a partir de agora.")){msg.textContent="Zerar ranking cancelado.";return}
+    btn.disabled=true;
+    try{
+      var r=await sb.from("evento").update({ranking_desde:new Date().toISOString()}).eq("id",1).select("id");
+      if(r.error||!r.data||!r.data.length)msg.textContent="Não foi possível zerar o ranking. Confira a internet e tente de novo.";
+      else msg.textContent="Ranking zerado. O histórico de músicas foi mantido.";
+    }catch(e){msg.textContent="Não foi possível zerar o ranking. Confira a internet e tente de novo."}
+    btn.disabled=false;loadRank();
+  });
+  $("zerarFila").addEventListener("click",async function(){
+    var btn=this;if(btn.disabled)return;
+    if(!confirmarForte("Zerar a fila de cantores? Todos os pedidos aguardando (inclusive reserva) serão removidos e quem está no palco será encerrado sem nota do organizador. Contas, publicações, favoritos e histórico de músicas concluídas NÃO serão apagados.")){msg.textContent="Zerar fila cancelado.";return}
+    btn.disabled=true;
+    try{
+      var agora=new Date().toISOString();
+      var c=await sb.from("pedidos").update({status:"concluido",concluido_em:agora,nota_tempo:null,nota_afinacao:null}).eq("status","cantando").select("id");
+      if(c.error)throw new Error("encerrar-atual");
+      var d=await sb.from("pedidos").delete().eq("status","aguardando").select("id");
+      if(d.error)throw new Error("apagar-aguardando");
+      var removidos=d.data?d.data.length:0,encerrados=c.data?c.data.length:0;
+      msg.textContent="Fila zerada: "+removidos+(removidos===1?" pedido aguardando removido":" pedidos aguardando removidos")+(encerrados?"; cantor no palco encerrado sem nota.":".");
+    }catch(e){
+      msg.textContent="Não foi possível zerar a fila por completo. Confira a internet, recarregue o painel e tente de novo.";
+    }
+    btn.disabled=false;load();
   });
   /* ---------- telão embutido (v67) ---------- */
   var telaoBtn=$("teladoBtn"),telaoPanel=$("telaoPanel");

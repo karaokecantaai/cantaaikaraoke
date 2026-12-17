@@ -355,6 +355,8 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
 #sininho{background:rgba(16,2,9,.75);border-color:rgba(255,213,79,.45);box-shadow:0 0 16px rgba(255,64,129,.25)}
 .editar-card{border-color:rgba(255,213,79,.5);box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 34px rgba(255,64,129,.22)}
 @media(prefers-reduced-motion:reduce){.btn:active{transform:none}}
+.avatar{position:relative;overflow:hidden}.avatar-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.avatar-inicial{display:grid;place-items:center;width:100%;height:100%}
+.membro-foto-wrap{position:relative;overflow:hidden}.membro-foto-wrap .membro-inicial{position:absolute;inset:0;box-shadow:none}.membro-foto-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </head>
 <body>
@@ -611,11 +613,20 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     return perfisPromise;
   }
   function nomePerfil(i){var p=i&&perfis[i.user_id];return (p&&p.nome)||(i&&i.nome)||"Cantor"}
-  function avatarHtml(i,cls){
+  function fotoValida(f){ // aceita foto salva (data URL) ou endereco https; limpa espacos/quebras
+    if(typeof f!=="string")return "";
+    f=f.trim().replace(/\s+/g,"");
+    if(/^data:image\/(jpeg|jpg|png|webp|gif|avif);base64,[A-Za-z0-9+/=]+$/.test(f))return f;
+    if(/^https?:\/\/[^\s"'<>]+$/.test(f))return f;
+    return "";
+  }
+  function avatarHtml(i,cls){ // foto de perfil dentro da bolinha; inicial atras, nunca bolinha vazia
     var p=i&&perfis[i.user_id],nome=nomePerfil(i);
-    if(p&&p.foto&&/^data:image\/(jpeg|png|webp);base64,/.test(p.foto))
-      return '<img class="avatar '+(cls||"")+'" src="'+esc(p.foto)+'" alt="">';
-    return '<span class="avatar '+(cls||"")+'" aria-hidden="true">'+esc(nome.trim().charAt(0).toUpperCase()||"?")+'</span>';
+    var inicial=esc(nome.trim().charAt(0).toUpperCase()||"?");
+    var foto=fotoValida(p&&p.foto)||fotoValida(i&&i.foto);
+    if(foto)
+      return '<span class="avatar avatar-foto '+(cls||"")+'" aria-hidden="true"><span class="avatar-inicial">'+inicial+'</span><img src="'+esc(foto)+'" alt="" loading="lazy" onerror="this.remove()"></span>';
+    return '<span class="avatar '+(cls||"")+'" aria-hidden="true">'+inicial+'</span>';
   }
   function fmt(n){return Number(n).toFixed(1).replace(".",",")}
 
@@ -630,7 +641,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     if(!me)return;
     var p=perfis[me.id];
     $("perfilNome").value=nomePerfil(meuRow());
-    if(fotoNova)$("perfilFoto").innerHTML='<img class="avatar lg" src="'+esc(fotoNova)+'" alt="">';
+    if(fotoNova)$("perfilFoto").innerHTML='<span class="avatar avatar-foto lg" aria-hidden="true"><span class="avatar-inicial">'+esc(nomePerfil(meuRow()).trim().charAt(0).toUpperCase()||"?")+'</span><img src="'+esc(fotoNova)+'" alt="" onerror="this.remove()"></span>';
     else if(fotoNova===null)$("perfilFoto").innerHTML=avatarHtml({user_id:"",nome:$("perfilNome").value||nomeDe(me)},"lg");
     else $("perfilFoto").innerHTML=avatarHtml(meuRow(),"lg");
     $("perfilRemoverFoto").hidden=!(fotoNova||(p&&p.foto));
@@ -1519,7 +1530,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     var resultados=await Promise.all([
       storyCarregarImagem("logo-cantaai.png",false),
       p.tipo==="video"?storyFrameVideo(url):storyCarregarImagem(url,true),
-      perfil.foto&&/^data:image\/(jpeg|png|webp);base64,/.test(perfil.foto)?storyCarregarImagem(perfil.foto,false):Promise.resolve(null)
+      fotoValida(perfil.foto)?storyCarregarImagem(fotoValida(perfil.foto),false):Promise.resolve(null)
     ]);
     var canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1920;
     var ctx=canvas.getContext("2d");
@@ -1577,7 +1588,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     var resultados=await Promise.all([
       storyCarregarImagem("logo-cantaai.png",false),
       storyCarregarVideo(url),
-      perfil.foto&&/^data:image\/(jpeg|png|webp);base64,/.test(perfil.foto)?storyCarregarImagem(perfil.foto,false):Promise.resolve(null)
+      fotoValida(perfil.foto)?storyCarregarImagem(fotoValida(perfil.foto),false):Promise.resolve(null)
     ]);
     var logo=resultados[0],video=resultados[1],avatar=resultados[2];
     var canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1920;
@@ -1847,7 +1858,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     membrosBusy=true;
     membrosPromise=(async function(){
       try{
-        await loadPerfis(!Object.keys(perfis).length);
+        await loadPerfis(false);
         var fontes=await Promise.all([
           sb.from("pedidos").select("user_id,nome").not("user_id","is",null).order("id",{ascending:false}).limit(500),
           sb.from("ranking").select("user_id,nome").limit(200),
@@ -2313,9 +2324,9 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       }else{
         corpo='<p class="muted" style="margin:0 0 4px">Deslize para o lado →</p><div class="sug-row">'+lista.map(function(c){
           var nome=nomePerfil(autorRow(c.user_id)),pf=perfis[c.user_id];
-          var foto=(pf&&pf.foto&&/^data:image\/(jpeg|png|webp);base64,/.test(pf.foto))
-            ?'<img class="membro-foto" src="'+esc(pf.foto)+'" alt="">'
-            :'<span class="membro-inicial" aria-hidden="true">'+esc(nome.trim().charAt(0).toUpperCase()||"?")+'</span>';
+          var fotoSrc=fotoValida(pf&&pf.foto);
+          var foto='<span class="membro-foto membro-foto-wrap" aria-hidden="true"><span class="membro-inicial">'+esc(nome.trim().charAt(0).toUpperCase()||"?")+'</span>'
+            +(fotoSrc?'<img src="'+esc(fotoSrc)+'" alt="" loading="lazy" onerror="this.remove()">':"")+'</span>';
           return '<div class="sug-card" data-sug-card="'+esc(c.user_id)+'">'
             +'<button type="button" class="sug-x" data-dispensar-sug="'+esc(c.user_id)+'" aria-label="Dispensar sugestão">✕</button>'
             +'<button type="button" class="membro-abrir" data-user="'+esc(c.user_id)+'" aria-label="Abrir perfil de '+esc(nome)+'">'+foto
