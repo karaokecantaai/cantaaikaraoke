@@ -71,7 +71,8 @@ li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 </form>
 
 <section id="painel" hidden>
-  <div class="bar"><strong id="cont"></strong><span><a href="tv.html" style="color:var(--accent)">Abrir telão</a> · <button class="o" id="sair" type="button">Sair</button></span></div>
+  <div class="bar"><strong id="cont"></strong><span><button class="o" id="teladoBtn" type="button" aria-pressed="false">📺 Telão</button> · <a href="tv.html" style="color:var(--accent)">Abrir telão</a> · <button class="o" id="sair" type="button">Sair</button></span></div>
+  <div id="telaoPanel" hidden style="margin:12px 0"><iframe id="telaoFrame" src="tv.html" title="Telão CantaAí" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:14px;background:#1c0007" allowfullscreen></iframe></div>
   <ul id="lista" aria-label="Fila"></ul>
   <h2 style="font-size:1.2rem;margin:20px 0 6px">Ranking da noite</h2>
   <ol id="rk" class="rk" aria-label="Ranking"></ol>
@@ -245,6 +246,14 @@ li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
     msg.textContent=r.error?"Não foi possível zerar o ranking.":"Ranking zerado.";
     loadRank();
   });
+  /* ---------- telão embutido (v67) ---------- */
+  var telaoBtn=$("teladoBtn"),telaoPanel=$("telaoPanel");
+  if(telaoBtn&&telaoPanel){
+    telaoBtn.addEventListener("click",function(){
+      telaoPanel.hidden=!telaoPanel.hidden;
+      telaoBtn.setAttribute("aria-pressed",telaoPanel.hidden?"false":"true");
+    });
+  }
   /* ---------- instalar como app ---------- */
   var deferred=null;
   window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;$("install").hidden=false});

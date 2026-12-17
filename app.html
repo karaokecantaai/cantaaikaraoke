@@ -144,7 +144,7 @@ label.btn{cursor:pointer;text-align:center}
 .post-legenda{margin:10px 0 0;overflow-wrap:anywhere}
 .post-acoes{display:flex;gap:18px;align-items:center;margin-top:10px}
 .post-acoes button{background:none;border:0;color:#fff;font-size:1rem;padding:4px 0}
-.post-acoes .post-story{margin-left:auto;color:var(--accent);font-weight:800;border:1px solid rgba(255,216,77,.5);border-radius:999px;padding:6px 12px;background:rgba(255,183,0,.1)}
+.post-acoes .post-story{margin-left:auto;color:#111;font-weight:800;border:3px solid transparent;border-radius:999px;padding:6px 14px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#ff2d92,#8a4dff,#00c2ff) border-box}
 .post-acoes .post-story:disabled{opacity:.6}
 #storyOverlay{position:fixed;inset:0;z-index:80;overflow-y:auto;background:rgba(18,2,8,.94);padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #storyOverlay .wrap{max-width:460px;margin:0 auto;text-align:center}
@@ -471,6 +471,8 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     </div>
     <div id="viewFeed" hidden>
       <section class="card" aria-label="Nova publicação">
+        <button type="button" id="pubAbrir" aria-label="Nova publicação" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 16px;font-size:1.35rem;line-height:1;cursor:pointer;color:#fff">📷</button>
+        <div id="pubForm" hidden>
         <h2 style="margin:0">Nova publicação</h2>
         <div class="pub-botoes">
           <label class="pub-nativo" for="pubFotoInput"><span class="ico">📷</span>Tirar foto</label>
@@ -485,6 +487,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
         <input id="pubLegenda" maxlength="300" placeholder="Conta como foi o show…">
         <button class="btn full" id="pubPublicar" type="button" disabled>Publicar</button>
         <p class="msg" id="pubMsg" role="status"></p>
+        </div>
       </section>
       <section class="card busca-card" aria-label="Buscar cantor">
         <input id="buscaCantor" type="search" placeholder="🔎 Buscar cantor pelo nome…" autocomplete="off" aria-label="Buscar cantor pelo nome">
@@ -734,8 +737,14 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       await sb.auth.signOut();
       $("err").textContent="Sua conta foi excluída. Obrigado por cantar com a gente! 🎤";
     }catch(e){
-      var m=(e&&e.message)||"";
-      $("excluirMsg").textContent=/organizador/i.test(m)?"A conta do organizador não pode ser excluída pelo app.":"Não consegui excluir agora. Verifique a internet e tente de novo.";
+      var m=(e&&e.message)||"",cod=(e&&e.code)||"";
+      if(/organizador/i.test(m)){
+        $("excluirMsg").textContent="A conta do organizador não pode ser excluída pelo app.";
+      }else if(cod==="PGRST202"||/excluir_minha_conta|Could not find/i.test(m)){
+        $("excluirMsg").textContent="Faltou rodar o SQL da função de excluir conta no banco de dados. Peça a correção e tente de novo.";
+      }else{
+        $("excluirMsg").textContent="Não consegui excluir agora. Detalhe: "+m.slice(0,140)+" Verifique a internet e tente de novo.";
+      }
       btn.disabled=false;
     }
   });
@@ -1213,7 +1222,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       +(p.legenda?'<p class="post-legenda"><strong>'+esc(nomePerfil(autorRow(p.user_id)))+'</strong> '+esc(p.legenda)+'</p>':"")
       +'<div class="post-acoes"><button type="button" data-curtir="'+p.id+'" aria-pressed="'+cur.eu+'">'+(cur.eu?"❤️":"🤍")+" "+cur.total+'</button>'
       +'<button type="button" data-vercomentarios="'+p.id+'">💬 '+ncom+'</button>'
-      +'<button type="button" class="post-story" data-story="'+p.id+'" aria-label="Criar card desta publicação para os Stories">📸 Stories</button>'
+      +'<button type="button" class="post-story" data-story="'+p.id+'" aria-label="Criar card desta publicação para os Stories">📤 Stories</button>'
       +'</div>'
       +'<div class="comentarios" id="comentarios-'+p.id+'" hidden><div id="lista-comentarios-'+p.id+'">'+comentariosHtml(p.id)+'</div>'
       +'<div class="comentar-row"><input id="input-comentario-'+p.id+'" maxlength="300" placeholder="Escreva um comentário…" aria-label="Escreva um comentário"><button class="sm" type="button" data-comentar="'+p.id+'">Enviar</button></div></div>'
@@ -3091,6 +3100,8 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   $("pubFotoInput").addEventListener("change",tratarArquivoPub);
   $("pubVideoInput").addEventListener("change",tratarArquivoPub);
   $("pubArquivo").addEventListener("change",tratarArquivoPub);
+  var pubAbrir=$("pubAbrir"),pubForm=$("pubForm");
+  if(pubAbrir&&pubForm){pubAbrir.addEventListener("click",function(){pubForm.hidden=false;pubAbrir.hidden=true})}
   $("pubPublicar").addEventListener("click",async function(){
     if(!me||!pubPendente)return;
     var btn=$("pubPublicar");btn.disabled=true;pubMsg("Publicando…");
@@ -3107,6 +3118,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       pubPendente=null;pubPronta();$("pubLegenda").value="";
       pubMsg("Publicado! 🎉 Já aparece no seu perfil e no feed de quem te segue.");
       feedCarregado=false;meuSocialEm=0;
+      if(pubForm){pubForm.hidden=true;pubAbrir.hidden=false}
       loadFeed(true);
     }catch(err){
       pubMsg(semTabelaSocial(err)||/bucket|storage/i.test((err&&err.message)||"")?MSG_SEM_SOCIAL:"Não consegui publicar agora. Verifique a internet e tente de novo.");
