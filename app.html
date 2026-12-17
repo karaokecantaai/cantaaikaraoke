@@ -170,6 +170,10 @@ label.btn{cursor:pointer;text-align:center}
 .comentario .txt{flex:1;min-width:0}
 .comentario .apagar{background:none;border:0;color:#ffb3a7;padding:0}
 .comentar-row{display:flex;gap:8px;margin-top:8px}
+.mencao-link{background:none;border:0;color:#ffd54d;font:inherit;font-weight:900;padding:0;cursor:pointer}
+.mencao-lista{position:fixed;z-index:120;background:#2a0514;border:1px solid rgba(255,213,79,.55);border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.55);overflow:hidden;max-height:280px;overflow-y:auto}
+.mencao-item{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:#fff;text-align:left;padding:10px 12px;font:inherit;cursor:pointer}
+.mencao-item:active,.mencao-item:hover{background:rgba(255,213,79,.14)}
 .comentar-row input{flex:1;min-width:0}
 #perfilOverlay{position:fixed;inset:0;z-index:50;overflow-y:auto;background:linear-gradient(180deg,#6d0a1b,#3d0512);padding:14px}
 #perfilOverlay .wrap{max-width:560px;margin:0 auto}
@@ -1206,11 +1210,106 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     return '<img class="post-midia" src="'+esc(u)+'" alt="Foto da publicação" loading="lazy">';
   }
   function autorRow(uid){return {user_id:uid,nome:(perfis[uid]&&perfis[uid].nome)||(membros[uid]&&membros[uid].nome)||"Cantor"}}
+  /* ---------- mencoes (@membro) ---------- */
+  function membrosMencao(){
+    var vistos={},out=[];
+    Object.keys(membros||{}).forEach(function(uid){
+      var nome=nomePerfil(autorRow(uid)),chave=norm(nome);
+      if(nome&&nome!=="Cantor"&&!vistos[chave]){vistos[chave]=uid;out.push({user_id:uid,nome:nome})}
+    });
+    return out.sort(function(a,b){return b.nome.length-a.nome.length||a.nome.localeCompare(b.nome)});
+  }
+  function mencoesNoTexto(texto){
+    var t=String(texto||""),baixo=norm(t),matches=[];
+    membrosMencao().forEach(function(m){
+      var alvo="@"+norm(m.nome),pos=0;
+      while(true){
+        var i=baixo.indexOf(alvo,pos);if(i<0)break;
+        var antes=i?t[i-1]:" ",depois=t[i+alvo.length]||" ";
+        if(!/[A-Za-z0-9_@]/.test(antes)&&!/[A-Za-z0-9_]/.test(depois))matches.push({ini:i,fim:i+alvo.length,m:m});
+        pos=i+alvo.length;
+      }
+    });
+    matches.sort(function(a,b){return a.ini-b.ini||(b.fim-b.ini)-(a.fim-a.ini)});
+    var achadas={},ocupado=-1;
+    matches.forEach(function(x){if(x.ini>=ocupado){achadas[x.m.user_id]=x.m;ocupado=x.fim}});
+    return Object.keys(achadas).map(function(uid){return achadas[uid]});
+  }
+  function textoComMencoes(texto){
+    var t=String(texto||""),lista=membrosMencao(),out="",i=0;
+    while(i<t.length){
+      var achou=null;
+      if(t[i]==="@"&&(!i||!/[A-Za-z0-9_@]/.test(t[i-1]))){
+        for(var k=0;k<lista.length;k++){
+          var m=lista[k],trecho=t.slice(i+1,i+1+m.nome.length),depois=t[i+1+m.nome.length]||" ";
+          if(norm(trecho)===norm(m.nome)&&!/[A-Za-z0-9_]/.test(depois)){achou=m;break}
+        }
+      }
+      if(achou){
+        out+='<button type="button" class="mencao-link" data-user="'+esc(achou.user_id)+'">@'+esc(t.slice(i+1,i+1+achou.nome.length))+'</button>';
+        i+=1+achou.nome.length;
+      }else{out+=esc(t[i]);i++}
+    }
+    return out;
+  }
+  async function notificarMencoes(texto,publicacaoId,ehComentario){
+    if(!me||!publicacaoId)return;
+    var ids=mencoesNoTexto(texto).map(function(m){return m.user_id}).filter(function(uid){return uid!==me.id});
+    ids=ids.filter(function(uid,i){return ids.indexOf(uid)===i});
+    if(!ids.length)return;
+    try{
+      await sb.rpc("notificar_mencoes",{p_publicacao_id:publicacaoId,p_tipo:ehComentario?"mencao_comentario":"mencao_publicacao",p_mencionados:ids});
+    }catch(e){} // sem o SQL, a marcacao continua visivel/clicavel; so nao chega o aviso
+  }
+  var mencaoInput=null,mencaoInicio=-1;
+  function fecharMencoes(){var el=document.getElementById("mencaoLista");if(el)el.remove();mencaoInput=null;mencaoInicio=-1}
+  function mostrarMencoes(input){
+    if(!input||!me)return;
+    var cursor=input.selectionStart==null?input.value.length:input.selectionStart;
+    var antes=input.value.slice(0,cursor),m=antes.match(/(^|[\s(])@([^@\n]{0,40})$/);
+    if(!m){fecharMencoes();return}
+    var consulta=norm(m[2].trim());
+    mencaoInput=input;mencaoInicio=cursor-m[2].length-1;
+    loadMembros(false).then(function(){
+      if(mencaoInput!==input||document.activeElement!==input)return;
+      var itens=membrosMencao().filter(function(x){return x.user_id!==me.id&&(!consulta||norm(x.nome).indexOf(consulta)>=0)}).slice(0,8);
+      fecharMencoes();mencaoInput=input;mencaoInicio=cursor-m[2].length-1;
+      if(!itens.length)return;
+      var box=document.createElement("div");box.id="mencaoLista";box.className="mencao-lista";box.setAttribute("role","listbox");
+      box.innerHTML=itens.map(function(x){return '<button type="button" class="mencao-item" data-mencao="'+esc(x.user_id)+'" data-mencao-nome="'+esc(x.nome)+'">'+avatarHtml(autorRow(x.user_id),"sm")+'<strong>'+esc(x.nome)+'</strong></button>'}).join("");
+      document.body.appendChild(box);
+      var r=input.getBoundingClientRect();
+      box.style.left=Math.max(8,r.left)+"px";box.style.width=Math.min(r.width,window.innerWidth-16)+"px";
+      var altura=Math.min(280,itens.length*52+8);
+      box.style.top=(r.bottom+6+altura>window.innerHeight?Math.max(8,r.top-altura-6):r.bottom+6)+"px";
+    });
+  }
+  document.addEventListener("input",function(e){
+    if(e.target&&(e.target.id==="pubLegenda"||/^input-comentario-/.test(e.target.id||"")))mostrarMencoes(e.target);
+  });
+  document.addEventListener("focusin",function(e){
+    if(e.target&&(e.target.id==="pubLegenda"||/^input-comentario-/.test(e.target.id||"")))mostrarMencoes(e.target);
+  });
+  document.addEventListener("pointerdown",function(e){
+    var b=e.target.closest&&e.target.closest("[data-mencao]");
+    if(b&&mencaoInput){
+      e.preventDefault();
+      var input=mencaoInput,nome=b.getAttribute("data-mencao-nome");
+      var cursor=input.selectionStart==null?input.value.length:input.selectionStart;
+      var novo=input.value.slice(0,mencaoInicio)+"@"+nome+" "+input.value.slice(cursor);
+      input.value=novo.slice(0,300);
+      var pos=Math.min(input.value.length,mencaoInicio+nome.length+2);
+      fecharMencoes();input.focus();
+      try{input.setSelectionRange(pos,pos)}catch(err){}
+      return;
+    }
+    if(mencaoInput&&e.target!==mencaoInput)fecharMencoes();
+  },true);
   function comentariosHtml(pid){
     var lista=comentariosPorPost[pid]||[];
     if(!lista.length)return '<p class="muted" style="margin:0">Nenhum comentário ainda. Seja o primeiro!</p>';
     return lista.map(function(c){
-      return '<div class="comentario"><button type="button" class="user-link" data-user="'+esc(c.user_id)+'">'+avatarHtml(autorRow(c.user_id),"sm")+'</button><span class="txt"><strong>'+esc(nomePerfil(autorRow(c.user_id)))+'</strong> '+esc(c.texto)+' <span class="muted">· '+tempoAtras(c.criado_em)+'</span></span>'+(me&&c.user_id===me.id?'<button type="button" class="apagar" data-delcomentario="'+c.id+'" data-post="'+pid+'" aria-label="Apagar comentário">✕</button>':"")+'</div>';
+      return '<div class="comentario"><button type="button" class="user-link" data-user="'+esc(c.user_id)+'">'+avatarHtml(autorRow(c.user_id),"sm")+'</button><span class="txt"><strong>'+esc(nomePerfil(autorRow(c.user_id)))+'</strong> '+textoComMencoes(c.texto)+' <span class="muted">· '+tempoAtras(c.criado_em)+'</span></span>'+(me&&c.user_id===me.id?'<button type="button" class="apagar" data-delcomentario="'+c.id+'" data-post="'+pid+'" aria-label="Apagar comentário">✕</button>':"")+'</div>';
     }).join("");
   }
   function postHtml(p){
@@ -1219,7 +1318,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     return '<article class="post" id="post-'+p.id+'">'
       +'<div class="post-head"><button type="button" class="user-link" data-user="'+esc(p.user_id)+'">'+avatarHtml(autorRow(p.user_id))+'<span><strong>'+esc(nomePerfil(autorRow(p.user_id)))+'</strong></span></button><span class="tempo">'+tempoAtras(p.criado_em)+'</span>'+(me&&p.user_id===me.id?'<button type="button" class="post-excluir" data-delpost="'+p.id+'" aria-label="Excluir publicação">🗑️ Excluir</button>':"")+'</div>'
       +midiaHtml(p)
-      +(p.legenda?'<p class="post-legenda"><strong>'+esc(nomePerfil(autorRow(p.user_id)))+'</strong> '+esc(p.legenda)+'</p>':"")
+      +(p.legenda?'<p class="post-legenda"><strong>'+esc(nomePerfil(autorRow(p.user_id)))+'</strong> '+textoComMencoes(p.legenda)+'</p>':"")
       +'<div class="post-acoes"><button type="button" data-curtir="'+p.id+'" aria-pressed="'+cur.eu+'">'+(cur.eu?"❤️":"🤍")+" "+cur.total+'</button>'
       +'<button type="button" data-vercomentarios="'+p.id+'">💬 '+ncom+'</button>'
       +'<button type="button" class="post-story" data-story="'+p.id+'" aria-label="Criar card desta publicação para os Stories">📤 Stories</button>'
@@ -2697,7 +2796,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       try{
         var rcm=await sb.from("comentarios").insert({publicacao_id:pid2,user_id:me.id,texto:texto}).select("id,publicacao_id,user_id,texto,criado_em").single();
         if(rcm.error)throw rcm.error;
-        (comentariosPorPost[pid2]=comentariosPorPost[pid2]||[]).push(rcm.data);
+        (comentariosPorPost[pid2]=comentariosPorPost[pid2]||[]).push(rcm.data);notificarMencoes(texto,pid2,true);fecharMencoes();
         atualizarPost(pid2);
         var cx2=document.getElementById("comentarios-"+pid2);if(cx2)cx2.hidden=false;
       }catch(err){bComentar.disabled=false;if(input)input.placeholder=semTabelaSocial(err)?"Comentários indisponíveis":"Não foi possível comentar"}
@@ -2755,6 +2854,8 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     if(n.tipo==="publicacao")return "<strong>"+nome+"</strong> postou no feed.";
     if(n.tipo==="curtida")return "<strong>"+nome+"</strong> curtiu sua publicação.";
     if(n.tipo==="comentario")return "<strong>"+nome+"</strong> comentou na sua publicação.";
+    if(n.tipo==="mencao_publicacao")return "<strong>"+nome+"</strong> marcou você numa publicação.";
+    if(n.tipo==="mencao_comentario")return "<strong>"+nome+"</strong> marcou você num comentário.";
     return "<strong>"+nome+"</strong> começou a seguir você.";
   }
   var notifArrastouEm=0;
@@ -3131,7 +3232,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
         try{await sb.storage.from("publicacoes").remove([caminho])}catch(e2){}
         throw ins.error;
       }
-      pubPendente=null;pubPronta();$("pubLegenda").value="";
+      notificarMencoes(legenda,ins.data.id,false);pubPendente=null;pubPronta();$("pubLegenda").value="";fecharMencoes();
       pubMsg("Publicado! 🎉 Já aparece no seu perfil e no feed de quem te segue.");
       feedCarregado=false;meuSocialEm=0;
       if(pubForm){pubForm.hidden=true;pubAbrir.hidden=false}
