@@ -144,7 +144,8 @@ label.btn{cursor:pointer;text-align:center}
 .post-legenda{margin:10px 0 0;overflow-wrap:anywhere}
 .post-acoes{display:flex;gap:18px;align-items:center;margin-top:10px}
 .post-acoes button{background:none;border:0;color:#fff;font-size:1rem;padding:4px 0}
-.post-acoes .post-story{margin-left:auto;color:#111;font-weight:800;border:3px solid transparent;border-radius:999px;padding:6px 14px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#ff2d92,#8a4dff,#00c2ff) border-box}
+.post-acoes .post-story{margin-left:auto;background:none;border:0;padding:0;color:#ffd54d;font-weight:800;cursor:pointer;line-height:0}
+.post-acoes .post-story img{height:38px;width:auto;display:block}
 .post-acoes .post-story:disabled{opacity:.6}
 #storyOverlay{position:fixed;inset:0;z-index:80;overflow-y:auto;background:rgba(18,2,8,.94);padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #storyOverlay .wrap{max-width:460px;margin:0 auto;text-align:center}
@@ -171,8 +172,8 @@ label.btn{cursor:pointer;text-align:center}
 .comentario .apagar{background:none;border:0;color:#ffb3a7;padding:0}
 .comentar-row{display:flex;gap:8px;margin-top:8px}
 .mencao-link{background:none;border:0;color:#ffd54d;font:inherit;font-weight:900;padding:0;cursor:pointer}
-.mencao-lista{position:fixed;z-index:120;background:#2a0514;border:1px solid rgba(255,213,79,.55);border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.55);overflow:hidden;max-height:280px;overflow-y:auto}
-.mencao-item{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:#fff;text-align:left;padding:10px 12px;font:inherit;cursor:pointer}
+.mencao-lista{position:fixed;z-index:120;background:#2a0514;border:1px solid rgba(255,213,79,.55);border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.55);max-height:min(280px,45dvh);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin}
+.mencao-item{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:#fff;text-align:left;padding:10px 12px;font:inherit;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .mencao-item:active,.mencao-item:hover{background:rgba(255,213,79,.14)}
 .comentar-row input{flex:1;min-width:0}
 #perfilOverlay{position:fixed;inset:0;z-index:50;overflow-y:auto;background:linear-gradient(180deg,#6d0a1b,#3d0512);padding:14px}
@@ -1272,16 +1273,19 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     mencaoInput=input;mencaoInicio=cursor-m[2].length-1;
     loadMembros(false).then(function(){
       if(mencaoInput!==input||document.activeElement!==input)return;
-      var itens=membrosMencao().filter(function(x){return x.user_id!==me.id&&(!consulta||norm(x.nome).indexOf(consulta)>=0)}).slice(0,8);
+      var itens=membrosMencao().filter(function(x){return x.user_id!==me.id&&(!consulta||norm(x.nome).indexOf(consulta)>=0)}).slice(0,50);
       fecharMencoes();mencaoInput=input;mencaoInicio=cursor-m[2].length-1;
       if(!itens.length)return;
       var box=document.createElement("div");box.id="mencaoLista";box.className="mencao-lista";box.setAttribute("role","listbox");
       box.innerHTML=itens.map(function(x){return '<button type="button" class="mencao-item" data-mencao="'+esc(x.user_id)+'" data-mencao-nome="'+esc(x.nome)+'">'+avatarHtml(autorRow(x.user_id),"sm")+'<strong>'+esc(x.nome)+'</strong></button>'}).join("");
       document.body.appendChild(box);
       var r=input.getBoundingClientRect();
-      box.style.left=Math.max(8,r.left)+"px";box.style.width=Math.min(r.width,window.innerWidth-16)+"px";
-      var altura=Math.min(280,itens.length*52+8);
-      box.style.top=(r.bottom+6+altura>window.innerHeight?Math.max(8,r.top-altura-6):r.bottom+6)+"px";
+      var vv=window.visualViewport, vw=vv?vv.width:window.innerWidth, vh=vv?vv.height:window.innerHeight, vtop=vv?vv.offsetTop:0;
+      box.style.left=Math.max(8,Math.min(r.left,vw-Math.min(r.width,vw-16)-8))+"px";box.style.width=Math.min(r.width,vw-16)+"px";
+      var altura=Math.min(280,vh*0.45,itens.length*52+8);
+      var abaixo=vtop+vh-r.bottom-6, acima=r.top-vtop-6;
+      if(abaixo>=Math.min(altura,160)||abaixo>=acima){box.style.maxHeight=Math.max(104,Math.min(altura,abaixo))+"px";box.style.top=(r.bottom+6)+"px"}
+      else{var h=Math.max(104,Math.min(altura,acima));box.style.maxHeight=h+"px";box.style.top=Math.max(vtop+8,r.top-h-6)+"px"}
     });
   }
   document.addEventListener("input",function(e){
@@ -1290,20 +1294,31 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   document.addEventListener("focusin",function(e){
     if(e.target&&(e.target.id==="pubLegenda"||/^input-comentario-/.test(e.target.id||"")))mostrarMencoes(e.target);
   });
+  // Rolagem da lista do @: tocar e arrastar ROLA a lista; so o toque parado escolhe.
+  // (antes a escolha era no pointerdown: qualquer toque escolhia na hora e nao dava para rolar)
+  var mencaoToque=null,mencaoRolouAte=0;
   document.addEventListener("pointerdown",function(e){
-    var b=e.target.closest&&e.target.closest("[data-mencao]");
-    if(b&&mencaoInput){
-      e.preventDefault();
-      var input=mencaoInput,nome=b.getAttribute("data-mencao-nome");
-      var cursor=input.selectionStart==null?input.value.length:input.selectionStart;
-      var novo=input.value.slice(0,mencaoInicio)+"@"+nome+" "+input.value.slice(cursor);
-      input.value=novo.slice(0,300);
-      var pos=Math.min(input.value.length,mencaoInicio+nome.length+2);
-      fecharMencoes();input.focus();
-      try{input.setSelectionRange(pos,pos)}catch(err){}
-      return;
-    }
+    var naLista=e.target.closest&&e.target.closest("#mencaoLista");
+    if(naLista){mencaoToque={x:e.clientX,y:e.clientY};return} // nao fecha nem escolhe: deixa rolar
     if(mencaoInput&&e.target!==mencaoInput)fecharMencoes();
+  },true);
+  document.addEventListener("pointermove",function(e){
+    if(mencaoToque&&Math.hypot(e.clientX-mencaoToque.x,e.clientY-mencaoToque.y)>10)mencaoRolouAte=Date.now()+600;
+  },true);
+  document.addEventListener("pointerup",function(){mencaoToque=null},true);
+  document.addEventListener("pointercancel",function(){mencaoToque=null},true);
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-mencao]");
+    if(!b||!mencaoInput)return;
+    if(Date.now()<mencaoRolouAte)return; // foi rolagem, nao escolha
+    e.preventDefault();e.stopPropagation();
+    var input=mencaoInput,nome=b.getAttribute("data-mencao-nome");
+    var cursor=input.selectionStart==null?input.value.length:input.selectionStart;
+    var novo=input.value.slice(0,mencaoInicio)+"@"+nome+" "+input.value.slice(cursor);
+    input.value=novo.slice(0,300);
+    var pos=Math.min(input.value.length,mencaoInicio+nome.length+2);
+    fecharMencoes();input.focus();
+    try{input.setSelectionRange(pos,pos)}catch(err){}
   },true);
   function comentariosHtml(pid){
     var lista=comentariosPorPost[pid]||[];
@@ -1321,7 +1336,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       +(p.legenda?'<p class="post-legenda"><strong>'+esc(nomePerfil(autorRow(p.user_id)))+'</strong> '+textoComMencoes(p.legenda)+'</p>':"")
       +'<div class="post-acoes"><button type="button" data-curtir="'+p.id+'" aria-pressed="'+cur.eu+'">'+(cur.eu?"❤️":"🤍")+" "+cur.total+'</button>'
       +'<button type="button" data-vercomentarios="'+p.id+'">💬 '+ncom+'</button>'
-      +'<button type="button" class="post-story" data-story="'+p.id+'" aria-label="Criar card desta publicação para os Stories">📤 Stories</button>'
+      +'<button type="button" class="post-story" data-story="'+p.id+'" aria-label="Criar card desta publicação para os Stories"><img src="stories-btn.png" alt="Stories"></button>'
       +'</div>'
       +'<div class="comentarios" id="comentarios-'+p.id+'" hidden><div id="lista-comentarios-'+p.id+'">'+comentariosHtml(p.id)+'</div>'
       +'<div class="comentar-row"><input id="input-comentario-'+p.id+'" maxlength="300" placeholder="Escreva um comentário…" aria-label="Escreva um comentário"><button class="sm" type="button" data-comentar="'+p.id+'">Enviar</button></div></div>'
@@ -1751,7 +1766,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   async function compartilharStory(p,botao){
     if(storyGerando||!p)return;
     storyGerando=true;
-    var textoOriginal=botao?botao.textContent:"",ehVideo=p.tipo==="video";
+    var textoOriginal=botao?botao.innerHTML:"",ehVideo=p.tipo==="video";
     if(botao){botao.disabled=true;botao.textContent=ehVideo?"⏳ Gerando vídeo…":"⏳ Gerando…"}
     try{
       var resultado=await gerarStory(p,function(pct){
@@ -1760,10 +1775,10 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       abrirPreviewStory(resultado); // nao compartilha nem baixa sozinho: espera o toque na previa
     }catch(e){
       if(botao)botao.textContent="Tente de novo";
-      setTimeout(function(){if(botao&&botao.isConnected)botao.textContent=textoOriginal},1800);
+      setTimeout(function(){if(botao&&botao.isConnected)botao.innerHTML=textoOriginal},1800);
     }finally{
       storyGerando=false;
-      if(botao){botao.disabled=false;if(/^⏳/.test(botao.textContent))botao.textContent=textoOriginal}
+      if(botao){botao.disabled=false;if(/^⏳/.test(botao.textContent))botao.innerHTML=textoOriginal}
     }
   }
   // STORY-FIM
@@ -1902,7 +1917,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     if(x<24||x>window.innerWidth-24)return true; // borda da tela: gesto de voltar do Android
     if(!alvo||!alvo.closest)return true;
     // gesto proprio: carrossel de sugestoes, arrastar-para-apagar notificacao, campos e video
-    if(alvo.closest("input,textarea,select,[contenteditable='true'],.sug-row,.notif-swipe,video"))return true;
+    if(alvo.closest("input,textarea,select,[contenteditable='true'],.sug-row,.notif-swipe,.mencao-lista,video"))return true;
     var el=alvo; // qualquer rolagem horizontal interna tambem manda no gesto
     while(el&&el!==$("appBox")){
       if(el.scrollWidth>el.clientWidth+4){
