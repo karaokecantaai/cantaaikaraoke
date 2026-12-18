@@ -37,8 +37,6 @@ button{font:700 1.1rem system-ui,sans-serif;border-radius:999px;padding:12px 26p
 button.o{background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.4);box-shadow:none}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 .lbl{color:var(--muted);font-size:.95rem}
-.yt-btn{display:inline-block;font:700 1.05rem system-ui,sans-serif;border-radius:999px;padding:11px 24px;border:2px solid rgba(255,255,255,.45);background:rgba(0,0,0,.35);color:#fff;text-decoration:none}
-.yt-note{color:var(--muted);font-size:.88rem;line-height:1.4;margin:0}
 #stage{height:100dvh;max-height:100dvh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,13vw,250px) clamp(64px,5vw,120px);grid-template-rows:minmax(0,1fr) clamp(160px,22vh,240px)}
 #stage .video{grid-column:1;grid-row:1}
 #bottom{grid-column:1;grid-row:2}
@@ -184,8 +182,6 @@ ol small{display:block;color:var(--muted)}
     <button type="submit">Entrar</button>
   </form>
   <p id="loginMsg" class="lbl" role="status"></p>
-  <a class="yt-btn" href="https://accounts.google.com/ServiceLogin?service=youtube&amp;continue=https%3A%2F%2Fwww.youtube.com%2F" target="_blank" rel="noopener">Entrar no YouTube</a>
-  <p class="yt-note">Abra e faça login na sua conta do YouTube neste navegador (conta Premium = menos anúncios). Depois volte a esta aba e inicie o karaokê.</p>
   <button class="o" id="sair" type="button" hidden>Sair</button>
 </main>
 
@@ -193,8 +189,6 @@ ol small{display:block;color:var(--muted)}
   <h1>Tudo pronto</h1>
   <p class="lbl">Clique uma vez para liberar o som e iniciar o karaokê neste telão.</p>
   <button id="go" type="button">Iniciar karaokê</button>
-  <a class="yt-btn" href="https://accounts.google.com/ServiceLogin?service=youtube&amp;continue=https%3A%2F%2Fwww.youtube.com%2F" target="_blank" rel="noopener">Entrar no YouTube</a>
-  <p class="yt-note">Abra e faça login na sua conta do YouTube neste navegador (conta Premium = menos anúncios). Depois volte a esta aba e inicie o karaokê.</p>
 </main>
 
 <div id="stage" hidden>
