@@ -366,17 +366,96 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
 #postOverlay .wrap{max-width:560px;margin:0 auto}
 #postOverlay .post-midia{max-height:calc(100dvh - 270px);object-fit:contain}
 .membro-foto-wrap{position:relative;overflow:hidden}.membro-foto-wrap .membro-inicial{position:absolute;inset:0;box-shadow:none}.membro-foto-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+
+/* v78: ações compactas, somente emoji */
+.btn{min-height:40px;padding:7px 13px;font-size:1.05rem;line-height:1}
+.btn.full{width:auto;min-width:52px}
+#go,#rgo,.editar-card .btn.full,#pubPublicar{display:block;margin-left:auto;margin-right:auto}
+.sm{min-width:40px;min-height:40px;padding:6px 10px;font-size:1.05rem;line-height:1}
+.link{min-width:40px;min-height:40px;padding:6px 8px;font-size:1.05rem}
+.voltar{min-width:40px;min-height:40px;padding:6px 10px;font-size:1.1rem}
+.post-acoes button{min-width:40px;min-height:40px;padding:5px 7px;font-size:1rem}
+.post-excluir,.btn-apagar-tudo,.btn-favoritar{min-width:40px;min-height:40px;padding:6px 9px;font-size:1.05rem}
+.fav-entrar{width:auto;min-width:48px;min-height:40px;padding:7px 13px;font-size:1.1rem}
+.fav-buscar{width:auto!important}
+.editar-foto-acoes .btn,.editar-foto-acoes .sm{flex:0 0 auto;min-width:48px;padding:8px 12px}
+.perfil-acoes button,.story-preview-acoes button{min-width:48px;min-height:42px;padding:7px 13px;font-size:1.1rem}
+.comentar-row .sm{flex:0 0 auto}
+.pub-launcher{display:flex;align-items:center;gap:8px;margin:2px 0 12px}
+#pubAbrir{position:relative;width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:1px solid rgba(255,213,79,.65);background:rgba(8,1,5,.55);color:#fff;font-size:1.25rem;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+#pubAbrir .pub-mais{position:absolute;right:-2px;bottom:-2px;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#ff4081,#ffb300);color:#fff;font-size:.9rem;font-weight:900;display:grid;place-items:center;border:2px solid #2a0514}
+.pub-menu{display:flex;gap:8px}
+.pub-menu[hidden]{display:none}
+.pub-nativo{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:1.25rem}
+.pub-nativo .ico{font-size:1.25rem}
+#pubForm{margin-bottom:14px}
+#pubLegenda{width:100%;min-height:76px;resize:vertical}
+.pub-remover{min-width:44px;min-height:40px;padding:6px 10px;font-size:1.05rem}
+
+/* v79: botoes profissionais - icones SVG, vidro escuro, padrao unico */
+.ico-svg{width:20px;height:20px;flex:0 0 auto;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn,.sm,.link,.voltar,.post-acoes button:not(.post-story),.post-excluir,.btn-apagar-tudo,.btn-favoritar,.fav-entrar,.fav-remover,.sug-x,.pub-nativo,#sininho,.editar-fechar,.pub-remover,#verSenha,.story-preview-acoes button,.comentar-row .sm{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:42px;min-height:42px;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,213,79,.38);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.14);cursor:pointer;transition:transform .12s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease;-webkit-tap-highlight-color:transparent}
+.btn{background:linear-gradient(135deg,#ffd54d,#ff9800);border-color:rgba(255,213,79,.75);color:#2a1500;box-shadow:0 8px 22px rgba(255,152,0,.34),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn .ico-svg{width:21px;height:21px;stroke-width:2}
+.btn.full{min-width:56px;min-height:46px;padding:10px 20px}
+.sm.r,.post-excluir,.btn-apagar-tudo,.pub-remover{border-color:rgba(255,138,128,.5);background:linear-gradient(180deg,rgba(255,59,48,.20),rgba(255,59,48,.07));color:#ffc4bc}
+.btn:active,.sm:active,.link:active,.voltar:active,.post-acoes button:active,.btn-favoritar:active,.fav-entrar:active,.fav-remover:active,.sug-x:active,.pub-nativo:active,#sininho:active,.editar-fechar:active,#pubAbrir:active{transform:scale(.94)}
+.btn:focus-visible,.sm:focus-visible,.link:focus-visible,.voltar:focus-visible,.post-acoes button:focus-visible,.btn-favoritar:focus-visible,.fav-entrar:focus-visible,.fav-remover:focus-visible,.sug-x:focus-visible,.pub-nativo:focus-visible,#sininho:focus-visible,.editar-fechar:focus-visible,#pubAbrir:focus-visible,.navtabs button:focus-visible{outline:2px solid #ffd54d;outline-offset:2px}
+.btn:disabled,.sm:disabled,.fav-entrar:disabled,.post-acoes button:disabled{opacity:.45;cursor:default;transform:none}
+.link{color:#ffd54d}
+.voltar{margin-bottom:14px;color:#ffe9a8}
+#sininho{position:relative;width:42px;height:42px;padding:0;margin-right:6px;vertical-align:middle}
+#sair{color:#ffc4bc;border-color:rgba(255,138,128,.45)}
+#verSenha{width:42px;height:42px;padding:0}
+.post-acoes{display:flex;gap:10px;align-items:center;margin-top:12px}
+.post-acoes button:not(.post-story){min-width:0;padding:8px 14px;font-size:.95rem;font-weight:800;font-variant-numeric:tabular-nums}
+.post-acoes .cnt{line-height:1}
+.post-acoes [data-curtir][aria-pressed="true"]{color:#ff5c7a;border-color:rgba(255,92,122,.65);background:linear-gradient(180deg,rgba(255,64,105,.24),rgba(255,64,105,.08));box-shadow:0 6px 18px rgba(255,64,105,.30),inset 0 1px 0 rgba(255,255,255,.14)}
+.post-acoes [data-curtir][aria-pressed="true"] .ico-svg{fill:currentColor}
+.post-acoes [data-vercomentarios]{color:#bfeaff;border-color:rgba(0,229,255,.38)}
+.post-excluir{width:42px;height:42px;padding:0;flex:0 0 auto}
+.btn-favoritar{width:42px;height:42px;padding:0;color:#ffb3cb;border-color:rgba(255,92,138,.5)}
+.btn-favoritar.favorito{background:linear-gradient(135deg,#ff4081,#ff7a59);color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(255,64,129,.45),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn-favoritar.favorito .ico-svg{fill:currentColor}
+.fav-entrar{min-width:52px;color:#2a1500;background:linear-gradient(135deg,#ffd54d,#ff9800);border-color:rgba(255,213,79,.75);box-shadow:0 8px 22px rgba(255,152,0,.32),inset 0 1px 0 rgba(255,255,255,.5)}
+.fav-remover,.sug-x{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;color:#ffc4bc}
+.fav-remover .ico-svg,.sug-x .ico-svg{width:16px;height:16px}
+.apagar{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-width:32px;min-height:32px;padding:0;border-radius:50%;border:1px solid rgba(255,138,128,.45);background:rgba(255,59,48,.12);color:#ffc4bc;cursor:pointer;flex:0 0 auto}
+.apagar .ico-svg{width:14px;height:14px}
+.apagar:active{transform:scale(.94)}
+.apagar:focus-visible{outline:2px solid #ffd54d;outline-offset:2px}
+.resultado-acoes .sm{color:#2a1500;background:linear-gradient(135deg,#ffd54d,#ff9800);border-color:rgba(255,213,79,.75);box-shadow:0 8px 22px rgba(255,152,0,.32),inset 0 1px 0 rgba(255,255,255,.5)}
+.comentar-row .sm{width:42px;height:42px;padding:0;color:#2a1500;background:linear-gradient(135deg,#ffd54d,#ff9800);border-color:rgba(255,213,79,.75)}
+.editar-fechar{width:42px;height:42px;padding:0}
+.editar-foto-acoes .btn,.editar-foto-acoes .sm{min-width:52px;min-height:44px;padding:9px 14px}
+.story-preview-acoes button{min-width:56px;min-height:48px;padding:10px 18px}
+#storyCompartilhar{color:#2a1500;background:linear-gradient(135deg,#ffd54d,#ff9800);border-color:rgba(255,213,79,.75)}
+.navtabs button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.navtabs .ico-svg{width:18px;height:18px}
+#pubAbrir{position:relative;width:48px;height:48px;flex:0 0 48px;border-radius:50%;border:1px solid rgba(255,213,79,.6);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));color:#ffe9a8;box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16);cursor:pointer;display:grid;place-items:center;padding:0;transition:transform .12s ease}
+#pubAbrir .ico-svg{width:23px;height:23px}
+#pubAbrir .pub-mais{position:absolute;right:-3px;bottom:-3px;width:19px;height:19px;border-radius:50%;background:linear-gradient(135deg,#ff4081,#ffb300);color:#fff;display:grid;place-items:center;border:2px solid #2a0514;box-shadow:0 4px 10px rgba(0,0,0,.45)}
+#pubAbrir .pub-mais .ico-svg{width:11px;height:11px;stroke-width:3}
+.pub-nativo{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;color:#ffe9a8}
+.pub-nativo .ico-svg{width:22px;height:22px}
+.pub-remover{width:44px;height:44px;padding:0}
+.lapis{display:grid;place-items:center}
+.lapis .ico-svg{width:14px;height:14px;stroke-width:2.2}
+.perfil-grade-selo{display:inline-flex;align-items:center;gap:4px}
+.perfil-grade-selo .ico-svg{width:13px;height:13px;fill:currentColor;stroke:none}
+@media(prefers-reduced-motion:reduce){.btn,.sm,.link,.voltar,.post-acoes button,#pubAbrir{transition:none}.btn:active,.sm:active,.link:active,.voltar:active,#pubAbrir:active{transform:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></symbol><symbol id="i-comment" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2M6.5 7l.8 12a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8L17.5 7M10 11v6M14 11v6"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.6"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17.5l5-5 3.5 3.5L16 12.5l4.5 4.5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8 21 3z"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11L12 15.5 16.5 11M5 19.5h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-1.8 3h15.6L18 16zM10 21a2.2 2.2 0 0 0 4 0"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16M9.9 6.2A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3 3.7M6.6 8A16.9 16.9 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.2 3.3-.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2L20 3.5M16.5 7l3 3M13.8 9.7l2.4 2.4"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/></symbol><symbol id="i-install" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 7v7M9 11.5L12 14.5l3-3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5V8h-4.5"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M16.8 4.2a2.1 2.1 0 0 1 3 3L8.5 18.5 4 20l1.5-4.5L16.8 4.2z"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10.5 16.5L15 12l-4.5-4.5M15 12H3.5"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol><symbol id="i-news" viewBox="0 0 24 24"><rect x="3.5" y="5" width="15" height="14" rx="2"/><path d="M18.5 9H20a.5.5 0 0 1 .5.5V17a2 2 0 0 1-2 2M7 9.5h8M7 13h8M7 16.5h5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol></defs></svg>
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <main class="app">
   <header class="top">
     <div class="brand"><img class="brand-logo" src="logo-cantaai.png" alt="" width="700" height="482"><span class="brand-txt"><span class="brand-nome">Canta<span class="brand-ai">Aí</span></span><span class="brand-sub">Karaokê</span></span></div>
-    <div id="userBox" hidden><button id="sininho" type="button" aria-label="Notificações">🔔<span class="badge" id="sininhoBadge" hidden>0</span></button><span id="who" class="muted"></span> <button class="link" id="sair" type="button">Sair</button></div>
+    <div id="userBox" hidden><button id="sininho" type="button" aria-label="Notificações"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg><span class="badge" id="sininhoBadge" hidden>0</span></button><span id="who" class="muted"></span> <button class="link" id="sair" type="button" aria-label="Sair" title="Sair"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-logout"></use></svg></button></div>
   </header>
 
-  <button class="btn" id="install" type="button" hidden style="margin-bottom:14px;width:100%">Instalar o app no celular</button>
+  <button class="btn" id="install" type="button" hidden style="margin-bottom:14px;width:100%" aria-label="Instalar o app no celular" title="Instalar o app"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-install"></use></svg></button>
   <p class="muted" id="iosHint" hidden style="margin-top:0">No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p>
   <p class="muted" id="instHint" hidden style="margin-top:0">Para instalar no Android: toque nos três pontinhos do Chrome e escolha “Instalar app” ou “Adicionar à tela inicial”. Se você abriu por um link do WhatsApp, abra no Chrome.</p>
 
@@ -397,10 +476,10 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       <div id="nmWrap" hidden><label for="nm">Seu nome (aparece no telão)</label><input id="nm" maxlength="20" autocomplete="nickname" placeholder="Como vão te chamar no telão"></div>
       <label for="em">E-mail</label><input id="em" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com">
       <label for="pw">Senha</label>
-      <div class="senha-wrap"><input id="pw" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"><button id="verSenha" type="button" aria-label="Mostrar senha" aria-pressed="false">👁️</button></div>
-      <button class="link" id="forgot" type="button">Esqueci minha senha</button>
+      <div class="senha-wrap"><input id="pw" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"><button id="verSenha" type="button" aria-label="Mostrar senha" aria-pressed="false"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-eye"></use></svg></button></div>
+      <button class="link" id="forgot" type="button" aria-label="Esqueci minha senha" title="Esqueci minha senha"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-key"></use></svg></button>
       <p class="err" id="err" role="alert"></p>
-      <button class="btn full" id="go" type="submit">Entrar e cantar 🎶</button>
+      <button class="btn full" id="go" type="submit" aria-label="Entrar e cantar" title="Entrar e cantar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-mic"></use></svg></button>
     </form>
     </div>
     <div class="auth-rede">
@@ -418,9 +497,9 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     <form id="recForm" novalidate>
       <label for="rem">E-mail</label><input id="rem" type="email" autocomplete="email" inputmode="email">
       <p class="msg" id="rmsg" role="status"></p>
-      <button class="btn full" id="rgo" type="submit">Enviar link</button>
+      <button class="btn full" id="rgo" type="submit" aria-label="Enviar link" title="Enviar link"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-mail"></use></svg></button>
     </form>
-    <button class="link" id="recBack" type="button">Voltar para o login</button>
+    <button class="link" id="recBack" type="button" aria-label="Voltar para o login" title="Voltar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-back"></use></svg></button>
   </section>
 
   <section class="card glow" id="newBox" hidden aria-labelledby="hNew">
@@ -429,17 +508,17 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       <label for="np1">Nova senha (mínimo 6 caracteres)</label><input id="np1" type="password" autocomplete="new-password">
       <label for="np2">Repita a nova senha</label><input id="np2" type="password" autocomplete="new-password">
       <p class="err" id="nerr" role="alert"></p>
-      <button class="btn full" type="submit">Salvar nova senha</button>
+      <button class="btn full" type="submit" aria-label="Salvar nova senha" title="Salvar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button>
     </form>
-    <button class="link" id="newCancel" type="button">Cancelar</button>
+    <button class="link" id="newCancel" type="button" aria-label="Cancelar" title="Cancelar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button>
   </section>
 
   <div id="appBox" hidden>
     <nav class="navtabs" aria-label="Áreas do app">
-      <button type="button" id="tabFavoritos" aria-pressed="false">❤️ Favoritos</button>
-      <button type="button" id="tabInicio" aria-pressed="true">🎤 Início</button>
-      <button type="button" id="tabFeed" aria-pressed="false">📰 Feed</button>
-      <button type="button" id="tabPerfil" aria-pressed="false">👤 Perfil</button>
+      <button type="button" id="tabFavoritos" aria-pressed="false"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-heart"></use></svg>Favoritos</button>
+      <button type="button" id="tabInicio" aria-pressed="true"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-mic"></use></svg>Início</button>
+      <button type="button" id="tabFeed" aria-pressed="false"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-news"></use></svg>Feed</button>
+      <button type="button" id="tabPerfil" aria-pressed="false"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-user"></use></svg>Perfil</button>
     </nav>
     <div id="viewPerfil" hidden>
     <div id="meuSocial"></div>
@@ -451,7 +530,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
         <p class="muted fav-sub">Monte seu repertório durante a semana. No evento, entre na fila num toque — sem buscar de novo.</p>
         <p class="msg" id="favMsg" role="status"></p>
         <div id="favLista"></div>
-        <button class="btn full fav-buscar" id="favBuscar" type="button">🔍 Buscar música para adicionar</button>
+        <button class="btn full fav-buscar" id="favBuscar" type="button" aria-label="Buscar música para adicionar" title="Buscar música"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></button>
       </section>
     </div>
     <div id="viewInicio">
@@ -465,11 +544,11 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       <h2 id="hSearch">Escolha sua música</h2>
       <div class="row">
         <input id="busca" type="search" placeholder="Música, artista ou link do YouTube" autocomplete="off" enterkeyhint="search" aria-label="Buscar música ou artista">
-        <button class="btn" id="buscar" type="button">Buscar</button>
+        <button class="btn" id="buscar" type="button" aria-label="Buscar" title="Buscar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></button>
       </div>
       <p class="msg" id="msg" role="status"></p>
       <ul class="list" id="results" aria-label="Resultados da busca"></ul>
-      <button class="link" id="fechar" type="button" hidden>Fechar resultados</button>
+      <button class="link" id="fechar" type="button" hidden aria-label="Fechar resultados" title="Fechar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button>
     </section>
 
     <section class="card" aria-labelledby="hQ">
@@ -486,24 +565,23 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     </section>
     </div>
     <div id="viewFeed" hidden>
-      <section class="card" aria-label="Nova publicação">
-        <button type="button" id="pubAbrir" aria-label="Nova publicação" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 16px;font-size:1.35rem;line-height:1;cursor:pointer;color:#fff">📷</button>
-        <div id="pubForm" hidden>
-        <h2 style="margin:0">Nova publicação</h2>
-        <div class="pub-botoes">
-          <label class="pub-nativo" for="pubFotoInput"><span class="ico">📷</span>Tirar foto</label>
-          <label class="pub-nativo" for="pubVideoInput"><span class="ico">📹</span>Gravar vídeo</label>
-          <label class="pub-nativo" for="pubArquivo"><span class="ico">🖼️</span>Galeria</label>
+      <div class="pub-launcher" aria-label="Nova publicação">
+        <button type="button" id="pubAbrir" aria-label="Nova publicação" aria-expanded="false" title="Nova publicação"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg><span class="pub-mais" aria-hidden="true"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></span></button>
+        <div class="pub-menu" id="pubMenu" hidden>
+          <label class="pub-nativo" for="pubFotoInput" aria-label="Tirar foto" title="Tirar foto"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg></label>
+          <label class="pub-nativo" for="pubVideoInput" aria-label="Gravar vídeo" title="Gravar vídeo"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-video"></use></svg></label>
+          <label class="pub-nativo" for="pubArquivo" aria-label="Escolher da galeria" title="Galeria"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-image"></use></svg></label>
         </div>
         <input id="pubFotoInput" type="file" accept="image/*" capture="environment" hidden>
         <input id="pubVideoInput" type="file" accept="video/mp4,video/webm" capture="environment" hidden>
         <input id="pubArquivo" type="file" accept="image/*,video/mp4,video/webm" hidden>
+      </div>
+      <section class="card" id="pubForm" hidden aria-label="Publicar">
         <div id="pubPreview"></div>
-        <label for="pubLegenda">Legenda</label>
-        <input id="pubLegenda" maxlength="300" placeholder="Conta como foi o show…">
-        <button class="btn full" id="pubPublicar" type="button" disabled>Publicar</button>
+        <label for="pubLegenda">Descrição</label>
+        <textarea id="pubLegenda" maxlength="300" rows="3" placeholder="Conta como foi o show… marque com @"></textarea>
+        <button class="btn full" id="pubPublicar" type="button" disabled aria-label="Publicar" title="Publicar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg></button>
         <p class="msg" id="pubMsg" role="status"></p>
-        </div>
       </section>
       <section class="card busca-card" aria-label="Buscar cantor">
         <input id="buscaCantor" type="search" placeholder="🔎 Buscar cantor pelo nome…" autocomplete="off" aria-label="Buscar cantor pelo nome">
@@ -514,26 +592,26 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   </div>
   <div id="perfilOverlay" hidden role="dialog" aria-label="Perfil do cantor">
     <div class="wrap">
-      <button class="voltar" id="perfilVoltar" type="button">← Voltar</button>
+      <button class="voltar" id="perfilVoltar" type="button" aria-label="Voltar" title="Voltar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-back"></use></svg></button>
       <div id="perfilSocial"></div>
     </div>
   </div>
   <div id="postOverlay" hidden role="dialog" aria-modal="true" aria-label="Publicação">
     <div class="wrap">
-      <button class="voltar" id="postVoltar" type="button">← Voltar</button>
+      <button class="voltar" id="postVoltar" type="button" aria-label="Voltar" title="Voltar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-back"></use></svg></button>
       <div id="postAberto"></div>
     </div>
   </div>
   <div id="notifOverlay" hidden role="dialog" aria-label="Notificações">
     <div class="wrap">
-      <button class="voltar" id="notifVoltar" type="button">← Voltar</button>
+      <button class="voltar" id="notifVoltar" type="button" aria-label="Voltar" title="Voltar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-back"></use></svg></button>
       <h2 style="margin:0 0 14px">Notificações 🔔</h2>
       <div id="notifLista"><p class="muted">Carregando…</p></div>
     </div>
   </div>
   <div id="listaOverlay" hidden role="dialog" aria-label="Lista">
     <div class="wrap">
-      <button class="voltar" id="listaVoltar" type="button">← Voltar</button>
+      <button class="voltar" id="listaVoltar" type="button" aria-label="Voltar" title="Voltar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-back"></use></svg></button>
       <h2 id="listaTitulo" style="margin:0 0 14px"></h2>
       <input id="buscaLista" type="search" placeholder="Buscar pelo nome…" autocomplete="off" aria-label="Buscar na lista pelo nome">
       <div id="listaAmizade"><p class="muted">Carregando…</p></div>
@@ -545,36 +623,36 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       <p id="storyPreviewMsg">Confira o card e toque em Compartilhar para abrir o Instagram ou o WhatsApp.</p>
       <div class="story-preview-media" id="storyPreviewMedia"></div>
       <div class="story-preview-acoes">
-        <button id="storyCompartilhar" type="button">📤 Compartilhar</button>
-        <button id="storyBaixar" type="button">⬇️ Baixar</button>
-        <button id="storyFechar" type="button">Fechar</button>
+        <button id="storyCompartilhar" type="button" aria-label="Compartilhar" title="Compartilhar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-share"></use></svg></button>
+        <button id="storyBaixar" type="button" aria-label="Baixar" title="Baixar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-download"></use></svg></button>
+        <button id="storyFechar" type="button" aria-label="Fechar" title="Fechar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button>
       </div>
       <p id="storyPreviewAviso" role="status"></p>
     </div>
   </div>
   <div id="editarPerfilOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="hPerfil">
     <div class="editar-card">
-      <button class="editar-fechar" id="editarPerfilFechar" type="button" aria-label="Fechar">✕</button>
+      <button class="editar-fechar" id="editarPerfilFechar" type="button" aria-label="Fechar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button>
       <h2 id="hPerfil">Editar perfil</h2>
       <div class="editar-avatar"><span id="perfilFoto"></span></div>
       <div class="editar-foto-acoes">
-        <label class="btn" for="perfilArquivo">📷 Escolher foto</label>
+        <label class="btn" for="perfilArquivo" aria-label="Escolher foto" title="Escolher foto"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg></label>
         <input id="perfilArquivo" type="file" accept="image/*" hidden>
-        <button class="sm r" id="perfilRemoverFoto" type="button">Remover foto</button>
+        <button class="sm r" id="perfilRemoverFoto" type="button" aria-label="Remover foto" title="Remover foto"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-trash"></use></svg></button>
       </div>
       <label for="perfilNome">Seu nome (aparece na fila, no ranking e no telão)</label>
       <input id="perfilNome" maxlength="20" autocomplete="nickname">
-      <button class="btn full" id="perfilSalvar" type="button">Salvar perfil</button>
+      <button class="btn full" id="perfilSalvar" type="button" aria-label="Salvar perfil" title="Salvar perfil"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button>
       <p class="msg" id="perfilMsg" role="status"></p>
       <div class="editar-excluir">
-        <button id="excluirContaBtn" type="button">Excluir minha conta</button>
+        <button id="excluirContaBtn" type="button" aria-label="Excluir minha conta" title="Excluir minha conta"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-trash"></use></svg></button>
         <div id="excluirContaBox" hidden>
           <p style="color:#ffb3a7;text-align:left">Isso apaga tudo para sempre: sua conta, seu nome, sua foto, suas músicas pedidas e seu lugar no ranking. Não tem como desfazer.</p>
           <label for="excluirSenha" style="text-align:left">Digite sua senha para confirmar</label>
           <input id="excluirSenha" type="password" autocomplete="current-password">
           <div class="perfil-acoes">
-            <button class="sm" id="excluirCancelar" type="button">Cancelar</button>
-            <button class="sm r" id="excluirConfirmar" type="button">Excluir para sempre</button>
+            <button class="sm" id="excluirCancelar" type="button" aria-label="Cancelar" title="Cancelar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button>
+            <button class="sm r" id="excluirConfirmar" type="button" aria-label="Excluir para sempre" title="Excluir para sempre"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-trash"></use></svg></button>
           </div>
           <p class="msg" id="excluirMsg" role="status"></p>
         </div>
@@ -606,6 +684,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   if(!dev){dev=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():("d"+Date.now()+Math.random().toString(36).slice(2));try{localStorage.setItem("cantaai_dev",dev)}catch(e){}}
   try{myVote=JSON.parse(localStorage.getItem("cantaai_votos")||"{}")}catch(e){}
   function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+  function ico(n){return '<svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-'+n+'"></use></svg>'}
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function trunc(s){s=String(s||"");return s.length>100?s.slice(0,99)+"…":s}
   function dec(s){var t=document.createElement("textarea");t.innerHTML=s;return t.value}
@@ -784,12 +863,12 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   /* ---------- login ---------- */
   function setMode(m){
     mode=m;$("tLogin").setAttribute("aria-pressed",m==="login");$("tSign").setAttribute("aria-pressed",m==="signup");
-    $("nmWrap").hidden=m!=="signup";$("forgot").hidden=m!=="login";$("go").textContent=m==="signup"?"Criar conta e cantar 🎶":"Entrar e cantar 🎶";
+    $("nmWrap").hidden=m!=="signup";$("forgot").hidden=m!=="login";$("go").innerHTML=ico(m==="signup"?"plus":"mic");$("go").setAttribute("aria-label",m==="signup"?"Criar conta e cantar":"Entrar e cantar");$("go").title=m==="signup"?"Criar conta":"Entrar";
     $("pw").autocomplete=m==="signup"?"new-password":"current-password";$("err").textContent="";
   }
   $("tLogin").addEventListener("click",function(){if(mode!=="login")navIr({tipo:"auth",modo:"login"})});
   $("tSign").addEventListener("click",function(){if(mode!=="signup")navIr({tipo:"auth",modo:"signup"})});
-  $("verSenha").addEventListener("click",function(){var pw=$("pw"),mostrar=pw.type==="password";pw.type=mostrar?"text":"password";this.textContent=mostrar?"🙈":"👁️";this.setAttribute("aria-pressed",mostrar);this.setAttribute("aria-label",mostrar?"Ocultar senha":"Mostrar senha");pw.focus()});
+  $("verSenha").addEventListener("click",function(){var pw=$("pw"),mostrar=pw.type==="password";pw.type=mostrar?"text":"password";this.innerHTML=ico(mostrar?"eye-off":"eye");this.setAttribute("aria-pressed",mostrar);this.setAttribute("aria-label",mostrar?"Ocultar senha":"Mostrar senha");pw.focus()});
   function traduz(m){
     m=m||"";
     if(/Invalid login/i.test(m))return"E-mail ou senha incorretos.";
@@ -918,9 +997,9 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     var top=wait.slice(0,10);
     var qh=top.map(function(i,k){
       var mine=me&&i.user_id===me.id;
-      return '<li class="'+(mine?"me":"")+'"><span class="lead"><span class="pos">'+(k+1)+'</span><button type="button" class="user-link" data-user="'+esc(i.user_id||"")+'">'+avatarHtml(i)+'<span>'+esc(i.musica)+(mine?'<span class="tag">Você</span>':'')+'<small>'+esc(nomePerfil(i))+'</small></span></button></span>'+(mine?'<button class="sm r" type="button" data-del="'+i.id+'">Remover</button>':'')+'</li>';
+      return '<li class="'+(mine?"me":"")+'"><span class="lead"><span class="pos">'+(k+1)+'</span><button type="button" class="user-link" data-user="'+esc(i.user_id||"")+'">'+avatarHtml(i)+'<span>'+esc(i.musica)+(mine?'<span class="tag">Você</span>':'')+'<small>'+esc(nomePerfil(i))+'</small></span></button></span>'+(mine?'<button class="sm r" type="button" data-del="'+i.id+'" aria-label="Remover da fila" title="Remover"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-trash"></use></svg></button>':'')+'</li>';
     }).join("")+(reserve.length?reserve.map(function(i){
-      return '<li class="me"><span class="lead"><span class="pos">R</span><span>'+esc(i.musica)+'<span class="tag">Reserva</span><small>Entra na fila quando você for chamado</small></span></span><button class="sm r" type="button" data-del="'+i.id+'">Remover</button></li>';
+      return '<li class="me"><span class="lead"><span class="pos">R</span><span>'+esc(i.musica)+'<span class="tag">Reserva</span><small>Entra na fila quando você for chamado</small></span></span><button class="sm r" type="button" data-del="'+i.id+'" aria-label="Remover da fila" title="Remover"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-trash"></use></svg></button></li>';
     }).join(""):"");
     $("queue").innerHTML=qh||'<li class="muted">A fila está vazia. Escolha uma música!</li>';
     var mineAll=wait.map(function(i,k){return {i:i,k:k}}).filter(function(x){return me&&x.i.user_id===me.id});
@@ -1051,9 +1130,9 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       var t=trunc(clean(i.t)),done=me&&(rows.some(function(r){return r.user_id===me.id&&r.youtube_id===i.id})||reserve.some(function(r){return r.youtube_id===i.id}));
       return '<li><span class="resultado-info">'+esc(t)+'<small>'+esc(i.c)+'</small></span><span class="resultado-acoes">'
         +botaoFavoritarHtml(i.id,t,trunc(i.c))
-        +'<button class="sm" type="button" data-id="'+esc(i.id)+'" data-t="'+esc(t)+'" data-a="'+esc(trunc(i.c))+'"'+(done?' disabled':'')+'>'+(done?'Na fila ✓':'🎤 Pedir agora')+'</button></span></li>';
+        +'<button class="sm" type="button" data-id="'+esc(i.id)+'" data-t="'+esc(t)+'" data-a="'+esc(trunc(i.c))+'"'+(done?' disabled':'')+' aria-label="'+(done?'Já está na fila':'Pedir agora')+'" title="'+(done?'Já está na fila':'Pedir agora')+'">'+ico(done?'check':'mic')+'</button></span></li>';
     }).join("");
-    if(yt.items.length&&!yt.more)h+='<li style="justify-content:center"><button class="sm" type="button" data-more="1">Não achou? Ver mais resultados</button></li>';
+    if(yt.items.length&&!yt.more)h+='<li style="justify-content:center"><button class="sm" type="button" data-more="1" aria-label="Ver mais resultados" title="Ver mais"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button></li>';
     $("results").innerHTML=h;
   }
   $("buscar").addEventListener("click",function(){doSearch(false)});
@@ -1103,12 +1182,12 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   function botaoFavoritarHtml(vid,musica,artista){
     if(!vid||!/^[A-Za-z0-9_-]{11}$/.test(vid))return "";
     var fav=ehFavorito(vid);
-    return '<button type="button" class="btn-favoritar'+(fav?" favorito":"")+'" data-favoritar="'+esc(vid)+'" data-fav-musica="'+esc(musica||"")+'" data-fav-artista="'+esc(artista||"")+'" aria-pressed="'+fav+'">'+(fav?"❤️ Favorito":"🤍 Favoritar")+'</button>';
+    return '<button type="button" class="btn-favoritar'+(fav?" favorito":"")+'" data-favoritar="'+esc(vid)+'" data-fav-musica="'+esc(musica||"")+'" data-fav-artista="'+esc(artista||"")+'" aria-pressed="'+fav+'" aria-label="'+(fav?"Remover dos favoritos":"Favoritar")+'" title="'+(fav?"Favorito":"Favoritar")+'">'+ico("heart")+'</button>';
   }
   function atualizarBotoesFavoritar(){
     document.querySelectorAll("[data-favoritar]").forEach(function(b){
       var fav=ehFavorito(b.getAttribute("data-favoritar"));
-      b.textContent=fav?"❤️ Favorito":"🤍 Favoritar";
+      b.innerHTML=ico("heart");b.setAttribute("aria-label",fav?"Remover dos favoritos":"Favoritar");b.title=fav?"Favorito":"Favoritar";
       b.classList.toggle("favorito",fav);
       b.setAttribute("aria-pressed",fav);
     });
@@ -1126,8 +1205,8 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     box.innerHTML=favoritos.map(function(f){
       var naFila=favNaFila(f.video_id);
       return '<div class="fav-item"><div class="fav-item-top"><span><strong>'+esc(f.musica)+'</strong>'+(f.artista?'<small>'+esc(f.artista)+'</small>':"")+'</span>'
-        +'<button type="button" class="fav-remover" data-fav-remover="'+esc(f.video_id)+'" aria-label="Remover dos favoritos">✕</button></div>'
-        +'<button type="button" class="fav-entrar" data-fav-fila="'+esc(f.video_id)+'"'+(naFila?" disabled":"")+'>'+(naFila?"Na fila ✓":"🎤 Entrar na fila")+'</button></div>';
+        +'<button type="button" class="fav-remover" data-fav-remover="'+esc(f.video_id)+'" aria-label="Remover dos favoritos" title="Remover"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button></div>'
+        +'<button type="button" class="fav-entrar" data-fav-fila="'+esc(f.video_id)+'"'+(naFila?" disabled":"")+' aria-label="'+(naFila?'Já está na fila':'Entrar na fila')+'" title="'+(naFila?'Já está na fila':'Entrar na fila')+'">'+ico(naFila?'check':'mic')+'</button></div>';
     }).join("");
   }
   async function loadFavoritos(force){
@@ -1351,7 +1430,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     var lista=comentariosPorPost[pid]||[];
     if(!lista.length)return '<p class="muted" style="margin:0">Nenhum comentário ainda. Seja o primeiro!</p>';
     return lista.map(function(c){
-      return '<div class="comentario"><button type="button" class="user-link" data-user="'+esc(c.user_id)+'">'+avatarHtml(autorRow(c.user_id),"sm")+'</button><span class="txt"><strong>'+esc(nomePerfil(autorRow(c.user_id)))+'</strong> '+textoComMencoes(c.texto)+' <span class="muted">· '+tempoAtras(c.criado_em)+'</span></span>'+(me&&c.user_id===me.id?'<button type="button" class="apagar" data-delcomentario="'+c.id+'" data-post="'+pid+'" aria-label="Apagar comentário">✕</button>':"")+'</div>';
+      return '<div class="comentario"><button type="button" class="user-link" data-user="'+esc(c.user_id)+'">'+avatarHtml(autorRow(c.user_id),"sm")+'</button><span class="txt"><strong>'+esc(nomePerfil(autorRow(c.user_id)))+'</strong> '+textoComMencoes(c.texto)+' <span class="muted">· '+tempoAtras(c.criado_em)+'</span></span>'+(me&&c.user_id===me.id?'<button type="button" class="apagar" data-delcomentario="'+c.id+'" data-post="'+pid+'" aria-label="Apagar comentário" title="Apagar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button>':"")+'</div>';
     }).join("");
   }
   // GRADE-PERFIL-INICIO
@@ -1360,7 +1439,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     var midia=!u?'<span class="perfil-grade-vazio" aria-hidden="true">'+(video?"🎬":"📷")+'</span>'
       :video?'<video src="'+esc(u)+'#t=0.1" muted playsinline preload="metadata" aria-hidden="true"></video>'
       :'<img src="'+esc(u)+'" alt="" loading="lazy">';
-    return '<button type="button" class="perfil-grade-item" data-abrir-post="'+p.id+'" aria-label="Abrir publicação de '+esc(nomePerfil(autorRow(p.user_id)))+(video?", vídeo":", foto")+'">'+midia+(video?'<span class="perfil-grade-selo" aria-hidden="true">▶ 🎬</span>':"")+'</button>';
+    return '<button type="button" class="perfil-grade-item" data-abrir-post="'+p.id+'" aria-label="Abrir publicação de '+esc(nomePerfil(autorRow(p.user_id)))+(video?", vídeo":", foto")+'">'+midia+(video?'<span class="perfil-grade-selo" aria-hidden="true">'+ico("play")+'</span>':"")+'</button>';
   }
   function gradePerfilHtml(posts){
     if(!posts||!posts.length)return "";
@@ -1372,15 +1451,15 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     var ncom=(comentariosPorPost[p.id]||[]).length;
     var px=prefixo||"";
     return '<article class="post" id="post-'+px+p.id+'" data-post-article="'+p.id+'" data-post-prefixo="'+px+'">'
-      +'<div class="post-head"><button type="button" class="user-link" data-user="'+esc(p.user_id)+'">'+avatarHtml(autorRow(p.user_id))+'<span><strong>'+esc(nomePerfil(autorRow(p.user_id)))+'</strong></span></button><span class="tempo">'+tempoAtras(p.criado_em)+'</span>'+(me&&p.user_id===me.id?'<button type="button" class="post-excluir" data-delpost="'+p.id+'" aria-label="Excluir publicação">🗑️ Excluir</button>':"")+'</div>'
+      +'<div class="post-head"><button type="button" class="user-link" data-user="'+esc(p.user_id)+'">'+avatarHtml(autorRow(p.user_id))+'<span><strong>'+esc(nomePerfil(autorRow(p.user_id)))+'</strong></span></button><span class="tempo">'+tempoAtras(p.criado_em)+'</span>'+(me&&p.user_id===me.id?'<button type="button" class="post-excluir" data-delpost="'+p.id+'" aria-label="Excluir publicação" title="Excluir"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-trash"></use></svg></button>':"")+'</div>'
       +midiaHtml(p)
       +(p.legenda?'<p class="post-legenda"><strong>'+esc(nomePerfil(autorRow(p.user_id)))+'</strong> '+textoComMencoes(p.legenda)+'</p>':"")
-      +'<div class="post-acoes"><button type="button" data-curtir="'+p.id+'" aria-pressed="'+cur.eu+'">'+(cur.eu?"❤️":"🤍")+" "+cur.total+'</button>'
-      +'<button type="button" data-vercomentarios="'+p.id+'">💬 '+ncom+'</button>'
+      +'<div class="post-acoes"><button type="button" data-curtir="'+p.id+'" aria-label="Curtir" title="Curtir" aria-pressed="'+cur.eu+'">'+ico("heart")+'<span class="cnt">'+cur.total+'</span></button>'
+      +'<button type="button" data-vercomentarios="'+p.id+'" aria-label="Comentários" title="Comentários">'+ico("comment")+'<span class="cnt">'+ncom+'</span></button>'
       +'<button type="button" class="post-story" data-story="'+p.id+'" aria-label="Criar card desta publicação para os Stories"><img src="stories-btn.png" alt="Stories"></button>'
       +'</div>'
       +'<div class="comentarios" id="comentarios-'+px+p.id+'" hidden><div id="lista-comentarios-'+px+p.id+'">'+comentariosHtml(p.id)+'</div>'
-      +'<div class="comentar-row"><input id="input-comentario-'+px+p.id+'" maxlength="300" placeholder="Escreva um comentário…" aria-label="Escreva um comentário"><button class="sm" type="button" data-comentar="'+p.id+'">Enviar</button></div></div>'
+      +'<div class="comentar-row"><input id="input-comentario-'+px+p.id+'" maxlength="300" placeholder="Escreva um comentário…" aria-label="Escreva um comentário"><button class="sm" type="button" data-comentar="'+p.id+'" aria-label="Enviar comentário" title="Enviar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg></button></div></div>'
       +'</article>';
   }
 
@@ -2419,7 +2498,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
           var foto='<span class="membro-foto membro-foto-wrap" aria-hidden="true"><span class="membro-inicial">'+esc(nome.trim().charAt(0).toUpperCase()||"?")+'</span>'
             +(fotoSrc?'<img src="'+esc(fotoSrc)+'" alt="" loading="lazy" onerror="this.remove()">':"")+'</span>';
           return '<div class="sug-card" data-sug-card="'+esc(c.user_id)+'">'
-            +'<button type="button" class="sug-x" data-dispensar-sug="'+esc(c.user_id)+'" aria-label="Dispensar sugestão">✕</button>'
+            +'<button type="button" class="sug-x" data-dispensar-sug="'+esc(c.user_id)+'" aria-label="Dispensar sugestão" title="Dispensar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button>'
             +'<button type="button" class="membro-abrir" data-user="'+esc(c.user_id)+'" aria-label="Abrir perfil de '+esc(nome)+'">'+foto
             +'<span class="sug-nome">'+esc(nome)+'</span></button>'
             +'<div class="sug-motivo">'+esc(c.motivo)+'</div>'+estiloMiniHtml(c.user_id)
@@ -2572,7 +2651,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     var h='<div class="top3-titulo">🏆 Top 3 maiores notas</div>';
     if(!top.length)return h+'<p class="muted" style="margin:0">Ainda não cantou com nota. A primeira apresentação entra aqui!</p>';
     return h+top.map(function(t,k){
-      return '<div class="top3-item"><span>'+medalhas[k]+" "+esc(t.musica)+(t.artista?'<small>'+esc(t.artista)+'</small>':"")+'</span><span class="top3-nota">'+fmt(t.nota_final)+'</span>'+(t.youtube_id?botaoFavoritarHtml(t.youtube_id,t.musica,t.artista):"")+'</div>';
+      return '<div class="top3-item"><span>'+medalhas[k]+" "+esc(t.musica)+(t.artista?'<small>'+esc(t.artista)+'</small>':"")+'</span><span class="top3-nota">'+fmt(t.nota_final)+'</span>'+'</div>';
     }).join("");
   }
   // MUSICAS-PURA-INICIO
@@ -2600,7 +2679,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   function socialHeadHtml(uid,d){
     var meu=me&&uid===me.id;
     var avatarTopo=meu
-      ?'<button type="button" class="avatar-editar" data-editar-perfil aria-label="Editar perfil">'+avatarHtml(autorRow(uid),"xl")+'<span class="lapis" aria-hidden="true">✏️</span></button>'
+      ?'<button type="button" class="avatar-editar" data-editar-perfil aria-label="Editar perfil">'+avatarHtml(autorRow(uid),"xl")+'<span class="lapis" aria-hidden="true"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-pencil"></use></svg></span></button>'
       :avatarHtml(autorRow(uid),"xl");
     var h='<div class="social-head"><div class="social-top">'
       +avatarTopo
@@ -2619,7 +2698,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     if(d.privado){
       h+='<div class="privado-aviso">🔒<br>As publicações são só para seguidores.<br>Toque em <strong>Seguir</strong> para ver na hora.</div>';
     }else if(d.postsErro){
-      h+='<p class="muted" style="margin:0">Não consegui carregar as publicações agora.</p><button type="button" class="sm" data-recarregar-perfil style="margin-top:10px">Tentar de novo</button>';
+      h+='<p class="muted" style="margin:0">Não consegui carregar as publicações agora.</p><button type="button" class="sm" data-recarregar-perfil style="margin-top:10px" aria-label="Tentar de novo" title="Tentar de novo"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-refresh"></use></svg></button>';
     }else if(!d.posts.length){
       h+='<p class="muted" style="margin:0">'+(meu?'Você ainda não publicou nada. Poste uma foto ou vídeo no Feed e ele aparece aqui.':'Nenhuma publicação ainda.')+'</p>';
     }
@@ -3066,7 +3145,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       var h="";
       if(notifs.length)
         h+='<div class="notif-toolbar"><span class="muted">Deslize uma notificação para o lado para apagar.</span>'
-          +'<button type="button" class="btn-apagar-tudo" data-apagar-tudo="1">Apagar tudo 🗑️</button></div>'
+          +'<button type="button" class="btn-apagar-tudo" data-apagar-tudo="1" aria-label="Apagar tudo" title="Apagar tudo"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-trash"></use></svg></button></div>'
           +'<h3 class="notif-novidades-titulo" style="margin:16px 0 10px">Novidades</h3>'
           +notifs.map(function(n){
             return '<div class="notif-swipe"><span class="notif-apagar-bg" aria-hidden="true">Apagar 🗑️</span>'
@@ -3099,10 +3178,10 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     $("pubPreview").innerHTML=(pubPendente.tipo==="video"
       ?'<video src="'+pubPendente.previewUrl+'" controls playsinline></video>'
       :'<img src="'+pubPendente.previewUrl+'" alt="Foto escolhida">')
-      +'<button class="pub-remover" id="pubRemover" type="button">🗑️ Remover e escolher outra</button>';
+      +'<button class="pub-remover" id="pubRemover" type="button" aria-label="Remover e escolher outra" title="Remover"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-trash"></use></svg></button>';
     $("pubRemover").addEventListener("click",function(){
       if(pubPendente&&pubPendente.previewUrl)URL.revokeObjectURL(pubPendente.previewUrl);
-      pubPendente=null;pubPronta();pubMsg("");
+      pubPendente=null;pubPronta();pubMsg("");$("pubForm").hidden=true;$("pubMenu").hidden=false;$("pubAbrir").setAttribute("aria-expanded","true");
     });
   }
   async function prepararFotoPub(f){
@@ -3332,6 +3411,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   async function tratarArquivoPub(e){
     var f=e.target.files&&e.target.files[0];e.target.value="";
     if(!f)return;
+    $("pubMenu").hidden=true;$("pubAbrir").setAttribute("aria-expanded","false");$("pubForm").hidden=false;
     pubPendente=null;pubPronta();
     pubMsg("Preparando…");
     try{
@@ -3340,20 +3420,21 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       else{pubMsg("Escolha uma foto ou um vídeo MP4 de até 10 segundos.");return}
       pubPronta();
       var avisoPub=pubPendente.cortado?" Cortamos nos primeiros 10 segundos.":pubPendente.comprimido?" Deixamos o vídeo mais leve para publicar.":"";
-      pubMsg((pubPendente.tipo==="video"?"Vídeo pronto!":"Foto pronta!")+avisoPub+" Escreva a legenda e toque em Publicar.");
+      pubMsg((pubPendente.tipo==="video"?"Vídeo pronto!":"Foto pronta!")+avisoPub+" Escreva a descrição, marque com @ e toque em 📤.");
       $("pubLegenda").focus();
     }catch(err){
       pubPendente=null;pubPronta();
       pubMsg(err&&err.message==="grande"?"Esse vídeo ficou pesado demais (passa de 4 MB). Grave um vídeo mais curto ou baixe a qualidade na câmera do celular e tente de novo."
         :err&&err.message==="longo"?"Esse vídeo passa de 10 segundos. Grave um vídeo mais curtinho, de até 10 segundos."
         :"Não consegui ler esse arquivo. Tente outra foto ou vídeo.");
+      $("pubMenu").hidden=false;$("pubAbrir").setAttribute("aria-expanded","true");
     }
   }
   $("pubFotoInput").addEventListener("change",tratarArquivoPub);
   $("pubVideoInput").addEventListener("change",tratarArquivoPub);
   $("pubArquivo").addEventListener("change",tratarArquivoPub);
-  var pubAbrir=$("pubAbrir"),pubForm=$("pubForm");
-  if(pubAbrir&&pubForm){pubAbrir.addEventListener("click",function(){pubForm.hidden=false;pubAbrir.hidden=true})}
+  var pubAbrir=$("pubAbrir"),pubForm=$("pubForm"),pubMenu=$("pubMenu");
+  if(pubAbrir&&pubMenu){pubAbrir.addEventListener("click",function(){pubMenu.hidden=!pubMenu.hidden;pubAbrir.setAttribute("aria-expanded",String(!pubMenu.hidden))})}
   $("pubPublicar").addEventListener("click",async function(){
     if(!me||!pubPendente)return;
     var btn=$("pubPublicar");btn.disabled=true;pubMsg("Publicando…");
@@ -3370,7 +3451,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       notificarMencoes(legenda,ins.data.id,false);pubPendente=null;pubPronta();$("pubLegenda").value="";fecharMencoes();
       pubMsg("Publicado! 🎉 Já aparece no seu perfil e no feed de quem te segue.");
       feedCarregado=false;meuSocialEm=0;
-      if(pubForm){pubForm.hidden=true;pubAbrir.hidden=false}
+      if(pubForm){pubForm.hidden=true;pubMenu.hidden=true;pubAbrir.setAttribute("aria-expanded","false")}
       loadFeed(true);loadMeuSocial(true);
     }catch(err){
       pubMsg(semTabelaSocial(err)||/bucket|storage/i.test((err&&err.message)||"")?MSG_SEM_SOCIAL:"Não consegui publicar agora. Verifique a internet e tente de novo.");
