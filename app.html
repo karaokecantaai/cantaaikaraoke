@@ -496,7 +496,15 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
 body::before{transform:translateZ(0)}
 .card{content-visibility:auto;contain-intrinsic-size:auto 220px}
 #viewInicio .card,#viewFavoritos .card{content-visibility:visible}
-img.post-midia{aspect-ratio:4/3;object-fit:cover;background:#1d0310}
+/* v88: mídia do feed inteira, sem corte nem distorção */
+.post-midia-wrap{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(90% 90% at 50% 20%,#3d0512,#16020a);border:1px solid rgba(255,213,79,.3);box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.post-midia-wrap::before{content:"";position:absolute;inset:-24px;background-image:var(--midia-fundo,none);background-size:cover;background-position:center;filter:blur(22px) brightness(.65) saturate(1.15);transform:scale(1.08)}
+.post-midia-wrap .post-midia{position:relative;width:100%;height:auto;max-height:min(75vh,720px);object-fit:contain;display:block;margin:0 auto;background:transparent;border:0;box-shadow:none;border-radius:0}
+#postOverlay .post-midia-wrap .post-midia{max-height:calc(100dvh - 270px)}
+/* abas fixas opacas: nada aparece atrás delas ao rolar */
+.navtabs{background:rgba(22,2,10,.97)}
+/* câmera+ em linha própria, abaixo das abas, sem sobrepor */
+.pub-launcher{position:relative;z-index:1;margin:14px 0 12px;min-height:48px}
 .avatar img{width:100%;height:100%}
 html{scroll-behavior:auto}
 </style>
@@ -1408,8 +1416,8 @@ html{scroll-behavior:auto}
   }
   function midiaHtml(p){
     var u=midiaUrl(p);if(!u)return "";
-    if(p.tipo==="video")return '<video class="post-midia" data-src="'+esc(u)+'" controls playsinline preload="none"></video>';
-    return '<img class="post-midia" src="'+esc(u)+'" alt="Foto da publicação" width="1080" height="810" loading="lazy" decoding="async" fetchpriority="low">';
+    if(p.tipo==="video")return '<div class="post-midia-wrap"><video class="post-midia" data-src="'+esc(u)+'" controls playsinline preload="none"></video></div>';
+    return '<div class="post-midia-wrap" style="--midia-fundo:url(\''+esc(u)+'\')"><img class="post-midia" src="'+esc(u)+'" alt="Foto da publicação" loading="lazy" decoding="async" fetchpriority="low"></div>';
   }
   function autorRow(uid){return {user_id:uid,nome:(perfis[uid]&&perfis[uid].nome)||(membros[uid]&&membros[uid].nome)||"Cantor"}}
   /* ---------- mencoes (@membro) ---------- */
