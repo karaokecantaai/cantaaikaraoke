@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Telão | CantaAí</title>
 <link rel="preconnect" href="https://kslruxyvunrqemydcypm.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://i.ytimg.com">
 <meta name="theme-color" content="#4a0613">
 <link rel="manifest" href="manifest-tv.json">
 <link rel="icon" type="image/png" href="tv-192.png">
@@ -165,6 +168,8 @@ ol small{display:block;color:var(--muted)}
 #rk .rn small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rank .hint{font-size:.72rem}
 @media(max-width:1100px){#rank{padding:10px 8px}#rk .avatar{width:26px;height:26px;font-size:.85rem}#rk .rp{min-width:1.1em}}
+#fsBtn{position:fixed;left:12px;top:12px;z-index:30;padding:8px 16px;font-size:.95rem;background:rgba(22,0,7,.72);border:1px solid rgba(255,216,77,.65);box-shadow:0 6px 22px rgba(0,0,0,.45);opacity:.92}
+#fsBtn:hover{opacity:1}
 .avatar{position:relative;overflow:hidden}.avatar-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.avatar-inicial{display:grid;place-items:center;width:100%;height:100%}
 </style>
 </head>
@@ -172,6 +177,7 @@ ol small{display:block;color:var(--muted)}
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
 <button class="o" id="install" type="button" hidden style="position:fixed;top:12px;right:12px;z-index:20">Instalar como app</button>
+<button class="o" id="fsBtn" type="button" hidden aria-label="Voltar ao telão em tela cheia">⛶ Voltar ao telão</button>
 
 <main class="center" id="loginBox" hidden>
   <h1>Telão CantaAí</h1>
@@ -378,7 +384,7 @@ ol small{display:block;color:var(--muted)}
   $("sair").addEventListener("click",async function(){await sb.auth.signOut();location.reload()});
 
   $("go").addEventListener("click",function(){
-    started=true;$("start").hidden=true;$("stage").hidden=false;$("install").hidden=true;$("qrBox").hidden=true;keepAwake();cursorIdle();
+    started=true;$("start").hidden=true;$("stage").hidden=false;pintaFsBtn();setTimeout(pintaFsBtn,600);$("install").hidden=true;$("qrBox").hidden=true;keepAwake();cursorIdle();
     try{var p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})}catch(e){}
     loadYt();
     sb.channel("telao").on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},function(){load()}).subscribe();
@@ -496,7 +502,18 @@ ol small{display:block;color:var(--muted)}
     live(true);
     try{
       if(player&&player.loadVideoById){player.loadVideoById(c.youtube_id)}
-      else{player=new YT.Player("player",{host:"https://www.youtube.com",width:"100%",height:"100%",videoId:c.youtube_id,playerVars:{autoplay:1,rel:0,playsinline:1},events:{onStateChange:onState,onError:function(){fail(curId)}}})}
+      else{
+        /* iframe montado à mão: host youtube.com, allow com
+           encrypted-media/autoplay e referrerpolicy normal, para o navegador
+           reconhecer a conta logada (Premium sem propaganda). */
+        var fr=document.createElement("iframe");
+        fr.id="player";fr.title="Vídeo da música";fr.allowFullscreen=true;
+        fr.setAttribute("allow","accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen");
+        fr.setAttribute("referrerpolicy","strict-origin-when-cross-origin");
+        fr.src="https://www.youtube.com/embed/"+c.youtube_id+"?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin="+encodeURIComponent(location.origin);
+        var old=$("player");if(old)old.replaceWith(fr);
+        player=new YT.Player(fr,{host:"https://www.youtube.com",events:{onStateChange:onState,onError:function(){fail(curId)}}});
+      }
     }catch(e){
       player=null;curId=null;
       say("O tocador de vídeo travou. Tentando de novo…");
@@ -655,6 +672,10 @@ ol small{display:block;color:var(--muted)}
       if(p&&p.catch)p.catch(function(){});
     }catch(e){}
   }
+  /* botão flutuante discreto: aparece ao sair da tela cheia, some dentro dela */
+  function pintaFsBtn(){var b=$("fsBtn");if(b)b.hidden=!(started&&!document.fullscreenElement)}
+  document.addEventListener("fullscreenchange",pintaFsBtn);
+  $("fsBtn").addEventListener("click",function(){toggleFs();keepAwake()});
   /* ---------- app do telão: tela sempre ligada, cursor escondido e instalação ---------- */
   var wl=null;
   async function keepAwake(){
