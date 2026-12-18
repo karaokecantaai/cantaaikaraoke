@@ -12,6 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CantaAí">
+<link rel="preconnect" href="https://kslruxyvunrqemydcypm.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
@@ -137,7 +139,7 @@ label.btn{cursor:pointer;text-align:center}
 .musica-item>span:first-child{min-width:0;overflow-wrap:anywhere}
 .musica-item small{display:block;color:var(--muted)}
 .musicas-nota{color:var(--muted);font-size:.85rem;margin:8px 0 0}
-.post{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
+.post{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px;content-visibility:auto;contain-intrinsic-size:auto 520px}
 .post-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .post-head .tempo{margin-left:auto;color:var(--muted);font-size:.85rem;flex:0 0 auto}
 .post-midia{width:100%;border-radius:14px;display:block;max-height:70vh;object-fit:contain;background:#000}
@@ -451,7 +453,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <main class="app">
   <header class="top">
-    <div class="brand"><img class="brand-logo" src="logo-cantaai.png" alt="" width="700" height="482"><span class="brand-txt"><span class="brand-nome">Canta<span class="brand-ai">Aí</span></span><span class="brand-sub">Karaokê</span></span></div>
+    <div class="brand"><img class="brand-logo" src="logo-cantaai.png" alt="" width="560" height="386"><span class="brand-txt"><span class="brand-nome">Canta<span class="brand-ai">Aí</span></span><span class="brand-sub">Karaokê</span></span></div>
     <div id="userBox" hidden><button id="sininho" type="button" aria-label="Notificações"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg><span class="badge" id="sininhoBadge" hidden>0</span></button><span id="who" class="muted"></span> <button class="link" id="sair" type="button" aria-label="Sair" title="Sair"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-logout"></use></svg></button></div>
   </header>
 
@@ -461,7 +463,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
 
   <section id="authBox" aria-labelledby="hAuth">
     <div class="auth-hero">
-      <img class="auth-logo" src="logo-cantaai.png" alt="CantaAí Karaokê" width="700" height="482" fetchpriority="high">
+      <img class="auth-logo" src="logo-cantaai.png" alt="CantaAí Karaokê" width="560" height="386" fetchpriority="high">
       <p class="auth-bemvindo">Bem-vindo ao palco</p>
       <p class="auth-frase">Escolha sua música, entre na fila e brilhe no telão</p>
       <div class="auth-linha" aria-hidden="true"></div>
@@ -662,7 +664,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   <p class="muted" style="text-align:center">Busca de músicas via YouTube · <a href="privacidade.html" style="color:var(--accent)">Privacidade</a> · <a href="termos.html" style="color:var(--accent)">Termos de Uso</a></p>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" fetchpriority="high"></script>
 <script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')}</script>
 <script>
 (function(){
@@ -690,19 +692,36 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   function dec(s){var t=document.createElement("textarea");t.innerHTML=s;return t.value}
   function clean(t){return String(t||"").replace(/#\S+/g,"").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,"").replace(/\s+/g," ").trim()}
   function nomeDe(u){return (u.user_metadata&&u.user_metadata.nome)||(u.email||"").split("@")[0]||"Cantor"}
+  /* ---------- desempenho: nao redesenhar igual, adiar secundario, debounce ---------- */
+  var htmlCache={};
+  function definirHtml(id,html){if(htmlCache[id]===html)return false;htmlCache[id]=html;var el=$(id);if(el)el.innerHTML=html;return true}
+  function adiar(fn,ms){if(window.requestIdleCallback)requestIdleCallback(fn,{timeout:ms||1200});else setTimeout(fn,ms||300)}
+  function debounce(fn,ms){var t=null;return function(){var a=arguments,c=this;clearTimeout(t);t=setTimeout(function(){fn.apply(c,a)},ms||140)}}
+  var midiaObs=null;
+  function observarMidias(raiz){
+    var vids=(raiz||document).querySelectorAll("video[data-src]");
+    if(!vids.length)return;
+    if(!("IntersectionObserver" in window)){vids.forEach(function(v){v.src=v.getAttribute("data-src");v.removeAttribute("data-src");v.preload="metadata"});return}
+    if(!midiaObs)midiaObs=new IntersectionObserver(function(ents){
+      ents.forEach(function(en){if(en.isIntersecting){var v=en.target;midiaObs.unobserve(v);if(v.getAttribute("data-src")){v.src=v.getAttribute("data-src");v.removeAttribute("data-src");v.preload="metadata"}}});
+    },{rootMargin:"600px 0px"});
+    vids.forEach(function(v){midiaObs.observe(v)});
+  }
 
   /* ---------- perfis (nome e foto) ---------- */
   var perfis={},perfisEm=0,perfisBusy=false,perfisPromise=null;
   function loadPerfis(force){
     if(perfisBusy&&perfisPromise)return perfisPromise;
-    if(!force&&perfisEm&&Date.now()-perfisEm<60000)return Promise.resolve();
+    if(!force&&perfisEm&&Date.now()-perfisEm<60000)return Promise.resolve(false);
     perfisBusy=true;
     perfisPromise=(async function(){
+      var atualizou=false;
       try{
         var r=await sb.from("perfis").select("user_id,nome,foto");
-        if(!r.error){perfis={};(r.data||[]).forEach(function(p){perfis[p.user_id]=p});perfisEm=Date.now()}
+        if(!r.error){perfis={};(r.data||[]).forEach(function(p){perfis[p.user_id]=p});perfisEm=Date.now();atualizou=true}
       }catch(e){}
       perfisBusy=false;perfisPromise=null;
+      return atualizou;
     })();
     return perfisPromise;
   }
@@ -719,7 +738,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     var inicial=esc(nome.trim().charAt(0).toUpperCase()||"?");
     var foto=fotoValida(p&&p.foto)||fotoValida(i&&i.foto);
     if(foto)
-      return '<span class="avatar avatar-foto '+(cls||"")+'" aria-hidden="true"><span class="avatar-inicial">'+inicial+'</span><img src="'+esc(foto)+'" alt="" loading="lazy" onerror="this.remove()"></span>';
+      return '<span class="avatar avatar-foto '+(cls||"")+'" aria-hidden="true"><span class="avatar-inicial">'+inicial+'</span><img src="'+esc(foto)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>';
     return '<span class="avatar '+(cls||"")+'" aria-hidden="true">'+inicial+'</span>';
   }
   function fmt(n){return Number(n).toFixed(1).replace(".",",")}
@@ -742,14 +761,14 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   }
   async function garantirPerfil(){
     if(!me)return;
-    await loadPerfis(true);
+    await loadPerfis(false);
     if(me&&!perfis[me.id]){
       try{
         var r=await sb.from("perfis").upsert({user_id:me.id,nome:nomeDe(me)},{onConflict:"user_id",ignoreDuplicates:true});
         if(!r.error)perfis[me.id]={user_id:me.id,nome:nomeDe(me),foto:null};
       }catch(e){}
     }
-    renderWho();renderPerfilForm();renderNow();renderQueue();loadRank();
+    renderWho();renderPerfilForm();
   }
   $("perfilArquivo").addEventListener("change",async function(e){
     var f=e.target.files&&e.target.files[0];e.target.value="";
@@ -795,7 +814,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       var antes=perfis[me.id]||{};
       perfis[me.id]={user_id:me.id,nome:nome,foto:fotoNova!==undefined?fotoNova:(antes.foto||null)};
       fotoNova=undefined;
-      renderWho();renderPerfilForm();renderNow();renderQueue();loadRank();
+      renderWho();renderPerfilForm();renderNow();renderQueue();loadRank(true);
       meuSocialEm=0;loadMeuSocial(true);
       $("perfilMsg").textContent="Perfil salvo! Seu nome e sua foto já aparecem para todo mundo.";
     }catch(e){$("perfilMsg").textContent="Não consegui salvar agora. Verifique a internet e tente de novo."}
@@ -900,7 +919,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     var id=u?u.id:null,anterior=lastUid,changed=id!==lastUid;lastUid=id;me=u||null;
     if(me)viewRec=false;
     render();
-    if(me&&!recovering&&changed){fotoNova=undefined;socialReset(true);renderWho();renderPerfilForm();load();garantirPerfil();loadBadge();loadFavoritos(true)}
+    if(me&&!recovering&&changed){fotoNova=undefined;socialReset(true);renderWho();renderPerfilForm();load();garantirPerfil();adiar(function(){if(me)loadBadge()},900);adiar(function(){if(me)loadFavoritos(true)},500)}
     else if(!me&&changed&&anterior)navSair(); // saiu: voltar nao entra no app de novo
   }
   if(/error_code=|error=access_denied/.test(hashAtStart)){
@@ -944,15 +963,25 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   $("newCancel").addEventListener("click",async function(){recovering=false;await sb.auth.signOut();viewRec=false;render()});
 
   /* ---------- fila ---------- */
-  async function load(){
-    if(!me)return;
-    var r=await sb.from("fila").select("*").order("ordem");
-    if(r.error)return;
-    rows=r.data;
-    var rv=await sb.from("pedidos").select("id,musica,youtube_id").eq("user_id",me.id).eq("status","aguardando").is("fila_seq",null).order("id");
-    reserve=rv.error?[]:(rv.data||[]);
-    renderNow();renderQueue();renderResults();renderFavoritos();loadLast();loadRank();
-    loadPerfis(false).then(function(){renderWho();renderNow();renderQueue();loadRank()});
+  var loadPromise=null,loadDeNovo=false;
+  function load(){
+    if(!me)return Promise.resolve();
+    if(loadPromise){ // ja carregando: nao sobrepoe consultas; roda 1 vez mais ao terminar
+      loadDeNovo=true;
+      return loadPromise.then(function(){if(loadDeNovo){loadDeNovo=false;return load()}});
+    }
+    loadPromise=(async function(){
+      var res=await Promise.all([
+        sb.from("fila").select("*").order("ordem"),
+        sb.from("pedidos").select("id,musica,youtube_id").eq("user_id",me.id).eq("status","aguardando").is("fila_seq",null).order("id")
+      ]);
+      if(res[0].error)return;
+      rows=res[0].data;
+      reserve=res[1].error?[]:(res[1].data||[]);
+      renderNow();renderQueue();renderResults();renderFavoritos();loadLast();loadRank();
+      loadPerfis(false).then(function(atualizou){if(atualizou){renderWho();renderNow();renderQueue();loadRank()}});
+    })().then(function(){loadPromise=null},function(){loadPromise=null});
+    return loadPromise;
   }
   var ELOGIOS=["🔥","👏","😍","🤩","🎉","🙌","💃","🎤","❤️","👑","😂","🥳","💯","⭐","🎶","🕺","😎","🍻","✨","🎸"];
   var FRASES=["Arrasou! 🔥","Estou amando! 😍","Lindo! ❤️","Maravilhoso! ✨","Que voz! 🎤","Bis! 🙌","Emocionante! 😍","Show! ⭐"];
@@ -971,7 +1000,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   });
   function renderNow(){
     var cur=rows.find(function(i){return i.status==="cantando"}),h;
-    if(!cur){$("now").innerHTML='<p class="muted">Ninguém no palco no momento.</p>';return}
+    if(!cur){definirHtml("now",'<p class="muted">Ninguém no palco no momento.</p>');return}
     h='<div class="now-head"><button type="button" class="user-link" data-user="'+esc(cur.user_id||"")+'">'+avatarHtml(cur,"lg")+'<span><span class="now-name">'+esc(nomePerfil(cur))+'</span><small>'+esc(cur.musica)+'</small></span></button></div>';
     if(me&&cur.user_id===me.id){h+='<p class="msg">É a sua vez. Bom show!</p>'}
     else{
@@ -982,7 +1011,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       h+='<p class="muted" style="margin:14px 0 0">Mande uma reação ao vivo para o telão:</p><div class="praise">'+ELOGIOS.map(function(t){return '<button type="button" data-e="'+t+'" aria-label="Reação '+t+'">'+t+'</button>'}).join("")+'</div>';
       h+='<div class="frases">'+FRASES.map(function(t){return '<button type="button" data-f="'+t+'" aria-label="Frase '+t+'">'+t+'</button>'}).join("")+'</div>';
     }
-    $("now").innerHTML=h;
+    definirHtml("now",h);
   }
   $("now").addEventListener("click",async function(e){
     var b=e.target.closest("button[data-vote]");if(!b)return;
@@ -1001,7 +1030,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     }).join("")+(reserve.length?reserve.map(function(i){
       return '<li class="me"><span class="lead"><span class="pos">R</span><span>'+esc(i.musica)+'<span class="tag">Reserva</span><small>Entra na fila quando você for chamado</small></span></span><button class="sm r" type="button" data-del="'+i.id+'" aria-label="Remover da fila" title="Remover"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-trash"></use></svg></button></li>';
     }).join(""):"");
-    $("queue").innerHTML=qh||'<li class="muted">A fila está vazia. Escolha uma música!</li>';
+    definirHtml("queue",qh||'<li class="muted">A fila está vazia. Escolha uma música!</li>');
     var mineAll=wait.map(function(i,k){return {i:i,k:k}}).filter(function(x){return me&&x.i.user_id===me.id});
     var extra=wait.length>10?("+"+(wait.length-10)+" na fila. "):"";
     var mp=mineAll.filter(function(x){return x.k>=10});
@@ -1011,14 +1040,19 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     var b=e.target.closest("button[data-del]");if(!b)return;
     b.disabled=true;await sb.from("pedidos").delete().eq("id",Number(b.getAttribute("data-del")));load();
   });
-  async function loadRank(){
+  var rankEm=0,rankBusy=false;
+  async function loadRank(force){
+    if(rankBusy||(!force&&rankEm&&Date.now()-rankEm<10000))return; // nao repete a mesma consulta em rajada
+    rankBusy=true;
     var r=await sb.from("ranking").select("*").order("posicao").limit(100);
+    rankBusy=false;
     if(r.error)return;
+    rankEm=Date.now();
     var all=r.data,top=all.slice(0,10);
-    $("rank").innerHTML=top.length?top.map(function(x){
+    definirHtml("rank",top.length?top.map(function(x){
       var mine=me&&x.user_id===me.id;
       return '<li class="'+(mine?"me":"")+'"><span class="lead"><span class="pos">'+x.posicao+'</span><button type="button" class="user-link" data-user="'+esc(x.user_id||"")+'">'+avatarHtml(x)+'<span>'+esc(nomePerfil(x))+(mine?'<span class="tag">Você</span>':'')+'<small>'+x.apresentacoes+(x.apresentacoes===1?" música":" músicas")+'</small></span></button></span><strong style="color:var(--accent);font-size:1.2rem">'+(Number(x.media)>0?fmt(x.media):'—')+'</strong></li>';
-    }).join(""):'<li class="muted">Ainda não há notas. Cante e apareça no ranking!</li>';
+    }).join(""):'<li class="muted">Ainda não há notas. Cante e apareça no ranking!</li>');
     var mi=me&&all.find(function(x){return x.user_id===me.id});
     $("myrank").textContent=(mi&&mi.posicao>10)?("Você está em "+mi.posicao+"º lugar"+(Number(mi.media)>0?", com média "+fmt(mi.media):"")+"."):"";
   }
@@ -1032,14 +1066,13 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   async function loadCatalogo(){
     if(catalogoCache&&Date.now()-catalogoEm<600000)return catalogoCache;
     var out=[],seen={};
-    try{
-      var rp=await sb.from("pedidos").select("musica,artista,youtube_id").order("id",{ascending:false}).limit(500);
-      (rp.data||[]).forEach(function(r){if(r.youtube_id&&ID.test(r.youtube_id)&&!seen[r.youtube_id]){seen[r.youtube_id]=1;out.push({id:r.youtube_id,t:r.musica||"",c:r.artista||""})}});
-    }catch(e){}
-    try{
-      var rb=await sb.from("buscas").select("resultados").limit(200);
-      (rb.data||[]).forEach(function(b){(b.resultados||[]).forEach(function(i){if(i&&i.id&&ID.test(i.id)&&!seen[i.id]){seen[i.id]=1;out.push({id:i.id,t:i.t||"",c:i.c||""})}})});
-    }catch(e){}
+    var fontes=await Promise.all([
+      sb.from("pedidos").select("musica,artista,youtube_id").order("id",{ascending:false}).limit(500).then(function(r){return r},function(){return {data:[]}}),
+      sb.from("buscas").select("resultados").limit(200).then(function(r){return r},function(){return {data:[]}})
+    ]);
+    (fontes[0].data||[]).forEach(function(r){if(r.youtube_id&&ID.test(r.youtube_id)&&!seen[r.youtube_id]){seen[r.youtube_id]=1;out.push({id:r.youtube_id,t:r.musica||"",c:r.artista||""})}});
+    (fontes[1].data||[]).forEach(function(b){(b.resultados||[]).forEach(function(i){if(i&&i.id&&ID.test(i.id)&&!seen[i.id]){seen[i.id]=1;out.push({id:i.id,t:i.t||"",c:i.c||""})}})});
+    out.forEach(function(i){i.h=norm((i.t||"")+" "+(i.c||""))}); // normaliza 1 vez, nao a cada busca
     if(out.length){catalogoCache=out;catalogoEm=Date.now()}
     return out;
   }
@@ -1049,13 +1082,13 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     var cat=await loadCatalogo();
     var hits=[];
     cat.forEach(function(i){
-      var hay=norm((i.t||"")+" "+(i.c||""));
+      var hay=i.h||norm((i.t||"")+" "+(i.c||""));
       var m=0;toks.forEach(function(t){if(hay.indexOf(t)>=0)m++});
       if(m===toks.length)hits.push({i:i,m:m});
     });
     if(!hits.length&&toks.length>1){
       cat.forEach(function(i){
-        var hay=norm((i.t||"")+" "+(i.c||""));
+        var hay=i.h||norm((i.t||"")+" "+(i.c||""));
         var m=0;toks.forEach(function(t){if(hay.indexOf(t)>=0)m++});
         if(m>=2)hits.push({i:i,m:m});
       });
@@ -1126,6 +1159,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   }
   function renderResults(){
     $("fechar").hidden=!yt.items.length;
+    if(!yt.items.length){if(htmlCache.results){htmlCache.results="";$("results").innerHTML=""}return}
     var h=yt.items.map(function(i){
       var t=trunc(clean(i.t)),done=me&&(rows.some(function(r){return r.user_id===me.id&&r.youtube_id===i.id})||reserve.some(function(r){return r.youtube_id===i.id}));
       return '<li><span class="resultado-info">'+esc(t)+'<small>'+esc(i.c)+'</small></span><span class="resultado-acoes">'
@@ -1133,7 +1167,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
         +'<button class="sm" type="button" data-id="'+esc(i.id)+'" data-t="'+esc(t)+'" data-a="'+esc(trunc(i.c))+'"'+(done?' disabled':'')+' aria-label="'+(done?'Já está na fila':'Pedir agora')+'" title="'+(done?'Já está na fila':'Pedir agora')+'">'+ico(done?'check':'mic')+'</button></span></li>';
     }).join("");
     if(yt.items.length&&!yt.more)h+='<li style="justify-content:center"><button class="sm" type="button" data-more="1" aria-label="Ver mais resultados" title="Ver mais"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button></li>';
-    $("results").innerHTML=h;
+    definirHtml("results",h);
   }
   $("buscar").addEventListener("click",function(){doSearch(false)});
   $("results").addEventListener("click",function(e){if(e.target.closest("button[data-more]"))doSearch(true)});
@@ -1147,7 +1181,8 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     $("msg").textContent=res.msg;
   });
 
-  sb.channel("fila").on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},function(){load()}).subscribe();
+  sb.channel("fila").on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},function(){if(!document.hidden)load()}).subscribe();
+  document.addEventListener("visibilitychange",function(){if(!document.hidden&&me)load()});
   /* ---------- favoritos: repertorio salvo (banco + aparelho) ---------- */
   // FAVORITOS-PURA-INICIO
   function favNormalizar(f){
@@ -1198,6 +1233,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   function renderFavoritos(){
     var box=$("favLista");if(!box)return;
     $("favContador").textContent=String(favoritos.length);
+    if($("viewFavoritos").hidden)return; // lista so monta quando a aba abre
     if(!favoritos.length){
       box.innerHTML='<div class="fav-vazio"><span class="fav-vazio-ico">🤍</span>Nenhum favorito ainda.<br>Busque uma música e toque em <strong>Favoritar</strong> para montar seu repertório.</div>';
       return;
@@ -1209,8 +1245,10 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
         +'<button type="button" class="fav-entrar" data-fav-fila="'+esc(f.video_id)+'"'+(naFila?" disabled":"")+' aria-label="'+(naFila?'Já está na fila':'Entrar na fila')+'" title="'+(naFila?'Já está na fila':'Entrar na fila')+'">'+ico(naFila?'check':'mic')+'</button></div>';
     }).join("");
   }
+  var favoritosEm=0;
   async function loadFavoritos(force){
     if(!me)return;
+    if(!force&&favoritosUid===me.id&&favoritosEm&&Date.now()-favoritosEm<30000){renderFavoritos();return}
     if(favoritosUid!==me.id){favoritosUid=me.id;favoritosBanco=null;favoritos=favLocalLer();renderFavoritos();atualizarBotoesFavoritar()}
     if(favoritosBusy)return;
     favoritosBusy=true;
@@ -1228,7 +1266,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
         favLocalSalvar();
       }
     }catch(e){favoritosBanco=false}
-    favoritosBusy=false;
+    favoritosBusy=false;favoritosEm=Date.now();
     renderFavoritos();atualizarBotoesFavoritar();renderResults();
   }
   async function alternarFavorito(vid,musica,artista){
@@ -1282,7 +1320,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     setTimeout(function(){$("busca").focus()},60);
   });
 
-  setInterval(load,15000);
+  setInterval(function(){if(me&&!document.hidden)load()},15000);
 
 
   /* ---------- perfil social (seguir, publicacoes, curtidas, comentarios) ---------- */
@@ -1291,7 +1329,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   var postsPorId={},curtidasPorPost={},comentariosPorPost={},pubPendente=null,postAbertoId=null;
   var VIDEO_MAX_BYTES=4*1024*1024,VIDEO_MAX_SEG=10.5;
   function socialReset(restaurar){
-    seguindo={};meSeguem={};membros={};membrosEm=0;atualizarBadge(0);sugestoesLista=[];sugestoesEm=0;sugestoesCarregado=false;estilosCache={};estilosPendentes={};feedEm=0;feedCarregado=false;meuSocialEm=0;postsPorId={};curtidasPorPost={};comentariosPorPost={};pubPendente=null;postAbertoId=null;favoritos=[];favoritosBanco=null;favoritosUid=null;renderFavoritos();
+    seguindo={};meSeguem={};seguindoEm=0;membros={};membrosEm=0;atualizarBadge(0);sugestoesLista=[];sugestoesEm=0;sugestoesCarregado=false;estilosCache={};estilosPendentes={};feedEm=0;feedCarregado=false;meuSocialEm=0;postsPorId={};curtidasPorPost={};comentariosPorPost={};pubPendente=null;postAbertoId=null;favoritos=[];favoritosBanco=null;favoritosUid=null;renderFavoritos();
     // Recarregou (puxar para atualizar/F5): volta para a mesma tela salva.
     // Login novo apos sair nao restaura: sair limpa o estado salvo.
     var salvo=restaurar&&me&&navFoiRecarregamento()?lerEstadoNav(me.id):null;
@@ -1313,8 +1351,8 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   }
   function midiaHtml(p){
     var u=midiaUrl(p);if(!u)return "";
-    if(p.tipo==="video")return '<video class="post-midia" src="'+esc(u)+'" controls playsinline preload="metadata"></video>';
-    return '<img class="post-midia" src="'+esc(u)+'" alt="Foto da publicação" loading="lazy">';
+    if(p.tipo==="video")return '<video class="post-midia" data-src="'+esc(u)+'" controls playsinline preload="none"></video>';
+    return '<img class="post-midia" src="'+esc(u)+'" alt="Foto da publicação" loading="lazy" decoding="async">';
   }
   function autorRow(uid){return {user_id:uid,nome:(perfis[uid]&&perfis[uid].nome)||(membros[uid]&&membros[uid].nome)||"Cantor"}}
   /* ---------- mencoes (@membro) ---------- */
@@ -1437,8 +1475,8 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   function gradePostHtml(p){
     var u=midiaUrl(p),video=p.tipo==="video";
     var midia=!u?'<span class="perfil-grade-vazio" aria-hidden="true">'+(video?"🎬":"📷")+'</span>'
-      :video?'<video src="'+esc(u)+'#t=0.1" muted playsinline preload="metadata" aria-hidden="true"></video>'
-      :'<img src="'+esc(u)+'" alt="" loading="lazy">';
+      :video?'<video data-src="'+esc(u)+'#t=0.1" muted playsinline preload="none" aria-hidden="true"></video>'
+      :'<img src="'+esc(u)+'" alt="" loading="lazy" decoding="async">';
     return '<button type="button" class="perfil-grade-item" data-abrir-post="'+p.id+'" aria-label="Abrir publicação de '+esc(nomePerfil(autorRow(p.user_id)))+(video?", vídeo":", foto")+'">'+midia+(video?'<span class="perfil-grade-selo" aria-hidden="true">'+ico("play")+'</span>':"")+'</button>';
   }
   function gradePerfilHtml(posts){
@@ -1456,7 +1494,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       +(p.legenda?'<p class="post-legenda"><strong>'+esc(nomePerfil(autorRow(p.user_id)))+'</strong> '+textoComMencoes(p.legenda)+'</p>':"")
       +'<div class="post-acoes"><button type="button" data-curtir="'+p.id+'" aria-label="Curtir" title="Curtir" aria-pressed="'+cur.eu+'">'+ico("heart")+'<span class="cnt">'+cur.total+'</span></button>'
       +'<button type="button" data-vercomentarios="'+p.id+'" aria-label="Comentários" title="Comentários">'+ico("comment")+'<span class="cnt">'+ncom+'</span></button>'
-      +'<button type="button" class="post-story" data-story="'+p.id+'" aria-label="Criar card desta publicação para os Stories"><img src="stories-btn.png" alt="Stories"></button>'
+      +'<button type="button" class="post-story" data-story="'+p.id+'" aria-label="Criar card desta publicação para os Stories"><img src="stories-btn.png" alt="Stories" loading="lazy" decoding="async"></button>'
       +'</div>'
       +'<div class="comentarios" id="comentarios-'+px+p.id+'" hidden><div id="lista-comentarios-'+px+p.id+'">'+comentariosHtml(p.id)+'</div>'
       +'<div class="comentar-row"><input id="input-comentario-'+px+p.id+'" maxlength="300" placeholder="Escreva um comentário…" aria-label="Escreva um comentário"><button class="sm" type="button" data-comentar="'+p.id+'" aria-label="Enviar comentário" title="Enviar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg></button></div></div>'
@@ -1964,14 +2002,20 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     var ids=posts.map(function(p){return p.id});
     posts.forEach(function(p){postsPorId[p.id]=p;curtidasPorPost[p.id]={total:0,eu:false};comentariosPorPost[p.id]=[]});
     try{
-      var rc=await sb.from("curtidas").select("publicacao_id,user_id").in("publicacao_id",ids);
-      (rc.data||[]).forEach(function(c){var x=curtidasPorPost[c.publicacao_id];if(x){x.total++;if(me&&c.user_id===me.id)x.eu=true}});
-      var rm=await sb.from("comentarios").select("id,publicacao_id,user_id,texto,criado_em").in("publicacao_id",ids).order("criado_em",{ascending:true}).limit(500);
-      (rm.data||[]).forEach(function(c){if(comentariosPorPost[c.publicacao_id])comentariosPorPost[c.publicacao_id].push(c)});
+      var res=await Promise.all([
+        sb.from("curtidas").select("publicacao_id,user_id").in("publicacao_id",ids),
+        sb.from("comentarios").select("id,publicacao_id,user_id,texto,criado_em").in("publicacao_id",ids).order("criado_em",{ascending:true}).limit(500)
+      ]);
+      (res[0].data||[]).forEach(function(c){var x=curtidasPorPost[c.publicacao_id];if(x){x.total++;if(me&&c.user_id===me.id)x.eu=true}});
+      (res[1].data||[]).forEach(function(c){if(comentariosPorPost[c.publicacao_id])comentariosPorPost[c.publicacao_id].push(c)});
     }catch(e){}
   }
-  async function carregarSeguindo(){
-    if(!me)return;
+  var seguindoEm=0,seguindoPromise=null;
+  function carregarSeguindo(force){
+    if(!me)return Promise.resolve();
+    if(seguindoPromise)return seguindoPromise;
+    if(!force&&seguindoEm&&Date.now()-seguindoEm<30000)return Promise.resolve();
+    seguindoPromise=(async function(){
     try{
       var res=await Promise.all([
         sb.from("seguidores").select("seguido_id").eq("seguidor_id",me.id),
@@ -1979,7 +2023,11 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       ]);
       if(!res[0].error){seguindo={};(res[0].data||[]).forEach(function(x){seguindo[x.seguido_id]=true})}
       if(!res[1].error){meSeguem={};(res[1].data||[]).forEach(function(x){meSeguem[x.seguidor_id]=true})}
+      seguindoEm=Date.now();
     }catch(e){}
+    seguindoPromise=null;
+    })();
+    return seguindoPromise;
   }
   // MEMBROS-PURA-INICIO
   function mesclarMembros(perfisMap){ // fontes extras: pedidos, ranking, fila (arrays de {user_id,nome})
@@ -2019,13 +2067,13 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   function loadMembros(force){
     if(!me)return Promise.resolve();
     if(membrosBusy&&membrosPromise)return membrosPromise;
-    if(!force&&membrosEm&&Date.now()-membrosEm<60000&&Object.keys(membros).length>1)return Promise.resolve();
+    if(!force&&membrosEm&&Date.now()-membrosEm<120000&&Object.keys(membros).length>1)return Promise.resolve();
     membrosBusy=true;
     membrosPromise=(async function(){
       try{
         await loadPerfis(false);
         var fontes=await Promise.all([
-          sb.from("pedidos").select("user_id,nome").not("user_id","is",null).order("id",{ascending:false}).limit(500),
+          sb.from("pedidos").select("user_id,nome").not("user_id","is",null).order("id",{ascending:false}).limit(300),
           sb.from("ranking").select("user_id,nome").limit(200),
           sb.from("fila").select("user_id,nome").limit(200)
         ]);
@@ -2059,7 +2107,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     $("tabPerfil").setAttribute("aria-pressed",nome==="perfil");
     if(nome==="favoritos")loadFavoritos(false);
     if(nome==="feed"){loadFeed(false);loadSugestoes(false)}
-    if(nome==="perfil"){loadMeuSocial(true);loadSugestoes(false)}
+    if(nome==="perfil"){loadMeuSocial(false);loadSugestoes(false)}
     if(!manterRolagem)window.scrollTo(0,0);
   }
   $("tabFavoritos").addEventListener("click",function(){showView("favoritos")});
@@ -2479,6 +2527,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     var qFeed=($("buscaCantor")&&$("buscaCantor").value||"").trim();
     var visiveis={};
     document.querySelectorAll("[data-sugestoes]").forEach(function(box){
+      if(box.closest&&box.closest("[hidden]"))return; // aba escondida: monta quando abrir
       var q=box.closest&&box.closest("#viewFeed")?qFeed:""; // busca filtra so a lista do Feed
       var lista=filtrarSugestoes(sugestoesLista,{q:q,seguindo:seguindo,dispensadas:disp,nomes:nomes});
       lista.forEach(function(c){visiveis[c.user_id]=true});
@@ -2496,7 +2545,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
           var nome=nomePerfil(autorRow(c.user_id)),pf=perfis[c.user_id];
           var fotoSrc=fotoValida(pf&&pf.foto);
           var foto='<span class="membro-foto membro-foto-wrap" aria-hidden="true"><span class="membro-inicial">'+esc(nome.trim().charAt(0).toUpperCase()||"?")+'</span>'
-            +(fotoSrc?'<img src="'+esc(fotoSrc)+'" alt="" loading="lazy" onerror="this.remove()">':"")+'</span>';
+            +(fotoSrc?'<img src="'+esc(fotoSrc)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':"")+'</span>';
           return '<div class="sug-card" data-sug-card="'+esc(c.user_id)+'">'
             +'<button type="button" class="sug-x" data-dispensar-sug="'+esc(c.user_id)+'" aria-label="Dispensar sugestão" title="Dispensar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button>'
             +'<button type="button" class="membro-abrir" data-user="'+esc(c.user_id)+'" aria-label="Abrir perfil de '+esc(nome)+'">'+foto
@@ -2516,8 +2565,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     if(!force&&sugestoesLista.length&&Date.now()-sugestoesEm<60000){renderSugestoes();return}
     sugestoesBusy=true;
     try{
-      await loadMembros(false);
-      await carregarSeguindo();
+      await Promise.all([loadMembros(false),carregarSeguindo()]);
       var seguindoIds=Object.keys(seguindo);
       var consultas=[
         sb.from("seguidores").select("seguidor_id").eq("seguido_id",me.id).limit(200),
@@ -2549,18 +2597,18 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     if(!me)return;
     if(feedCarregado&&!force&&Date.now()-feedEm<15000)return;
     if(!feedCarregado)$("feedLista").innerHTML='<p class="muted">Carregando o feed…</p>';
-    await carregarSeguindo();
+    await Promise.all([carregarSeguindo(),loadPerfis(false)]);
     var ids=[me.id].concat(Object.keys(seguindo));
     var r=await sb.from("publicacoes").select("id,user_id,tipo,midia,legenda,criado_em").in("user_id",ids).order("criado_em",{ascending:false}).limit(20);
     if(r.error){
       $("feedLista").innerHTML='<section class="card"><p class="muted" style="margin:0">'+(semTabelaSocial(r.error)?MSG_SEM_SOCIAL:"Não consegui carregar o feed agora. Tente de novo.")+'</p></section>';
       return;
     }
-    await loadPerfis(false);
     await carregarInteracoes(r.data||[]);
     feedCarregado=true;feedEm=Date.now();
     $("feedLista").innerHTML=(r.data&&r.data.length)?r.data.map(postHtml).join("")
       :'<section class="card"><p class="muted" style="margin:0">Ainda não há publicações por aqui. Siga outros cantores tocando no nome deles na fila ou no ranking, ou poste a primeira foto ou vídeo acima! 📸</p></section>';
+    observarMidias($("feedLista"));
     aplicarRolagemRestaurada("janela");
   }
 
@@ -2710,6 +2758,25 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     return sb.from("seguidores").select(campo,{count:"exact",head:true}).eq(campo==="seguidor_id"?"seguido_id":"seguidor_id",uid);
   }
   async function dadosSociais(uid){
+    var meuPerfil=!!me&&uid===me.id;
+    var podeVer=meuPerfil||!!seguindo[uid];
+    var postsPromise=(async function(){
+      var posts=[],postsErro=false;
+      if(podeVer){
+        if(meuPerfil){ // perfil proprio: TODAS as postagens, sem depender de seguidores
+          for(var ini=0;;ini+=1000){
+            var rp=await sb.from("publicacoes").select("id,user_id,tipo,midia,legenda,criado_em").eq("user_id",me.id).order("criado_em",{ascending:false}).order("id",{ascending:false}).range(ini,ini+999);
+            if(rp.error){if(semTabelaSocial(rp.error))throw rp.error;postsErro=true;break}
+            posts=posts.concat(rp.data||[]);
+            if(!rp.data||rp.data.length<1000)break;
+          }
+        }else{
+          var rm=await sb.from("publicacoes").select("id,user_id,tipo,midia,legenda,criado_em").eq("user_id",uid).order("criado_em",{ascending:false}).limit(20);
+          if(rm.error){if(semTabelaSocial(rm.error))throw rm.error;postsErro=true}else posts=rm.data||[];
+        }
+      }
+      return {posts:posts,postsErro:postsErro};
+    })();
     var res=await Promise.all([
       sb.from("pedidos").select("id",{count:"exact",head:true}).eq("user_id",uid).eq("status","concluido"),
       contarAmizade("seguidor_id",uid),
@@ -2717,25 +2784,11 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       sb.from("pedidos").select("musica,artista,nota_final,youtube_id").eq("user_id",uid).eq("status","concluido").not("nota_final","is",null).order("nota_final",{ascending:false}).order("id",{ascending:false}).limit(3),
       Promise.resolve({data:[],error:null}),
       sb.from("ranking").select("media").eq("user_id",uid).maybeSingle(),
-      sb.from("pedidos").select("musica,artista").eq("user_id",uid).eq("status","concluido").order("id",{ascending:false}).limit(50)
+      sb.from("pedidos").select("musica,artista").eq("user_id",uid).eq("status","concluido").order("id",{ascending:false}).limit(50),
+      postsPromise
     ]);
-    for(var i=0;i<res.length;i++)if(res[i].error&&semTabelaSocial(res[i].error))throw res[i].error;
-    var meuPerfil=!!me&&uid===me.id;
-    var podeVer=meuPerfil||!!seguindo[uid];
-    var posts=[],postsErro=false;
-    if(podeVer){
-      if(meuPerfil){ // perfil proprio: TODAS as postagens, sem depender de seguidores
-        for(var ini=0;;ini+=1000){
-          var rp=await sb.from("publicacoes").select("id,user_id,tipo,midia,legenda,criado_em").eq("user_id",me.id).order("criado_em",{ascending:false}).order("id",{ascending:false}).range(ini,ini+999);
-          if(rp.error){if(semTabelaSocial(rp.error))throw rp.error;postsErro=true;break}
-          posts=posts.concat(rp.data||[]);
-          if(!rp.data||rp.data.length<1000)break;
-        }
-      }else{
-        var rm=await sb.from("publicacoes").select("id,user_id,tipo,midia,legenda,criado_em").eq("user_id",uid).order("criado_em",{ascending:false}).limit(20);
-        if(rm.error){if(semTabelaSocial(rm.error))throw rm.error;postsErro=true}else posts=rm.data||[];
-      }
-    }
+    for(var i=0;i<res.length-1;i++)if(res[i].error&&semTabelaSocial(res[i].error))throw res[i].error;
+    var posts=res[7].posts,postsErro=res[7].postsErro;
     await carregarInteracoes(posts);
     return {
       musicas:res[0].count||0,seguidores:res[1].count||0,seguindo:res[2].count||0,
@@ -2747,10 +2800,11 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     if(!force&&Date.now()-meuSocialEm<15000&&$("meuSocial").innerHTML)return;
     if(!$("meuSocial").innerHTML)$("meuSocial").innerHTML='<section class="card"><p class="muted" style="margin:0">Carregando seu perfil…</p></section>';
     try{
-      await loadPerfis(false);await carregarSeguindo();
+      await Promise.all([loadPerfis(false),carregarSeguindo()]);
       var d=await dadosSociais(me.id);
       meuSocialEm=Date.now();
       $("meuSocial").innerHTML=socialHeadHtml(me.id,d);
+      observarMidias($("meuSocial"));
       aplicarRolagemRestaurada("janela");
     }catch(e){
       $("meuSocial").innerHTML='<section class="card"><p class="muted" style="margin:0">'+(semTabelaSocial(e)?MSG_SEM_SOCIAL:"Não consegui carregar seu perfil agora.")+'</p></section>';
@@ -2762,6 +2816,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     if(postAbertoId===pid&&!$("postOverlay").hidden)return; // nao reinicia video/comentario a cada reaplicacao
     postAbertoId=pid;
     $("postAberto").innerHTML=postHtml(p,"aberto-");
+    observarMidias($("postAberto"));
     $("postOverlay").hidden=false;
     $("postOverlay").scrollTop=0;
   }
@@ -2784,10 +2839,11 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     $("perfilSocial").innerHTML='<section class="card"><p class="muted" style="margin:0">Carregando perfil…</p></section>';
     if(!navRestaurando)$("perfilOverlay").scrollTop=0;
     try{
-      await loadPerfis(false);await carregarSeguindo();
+      await Promise.all([loadPerfis(false),carregarSeguindo()]);
       var d=await dadosSociais(uid);
       if(perfilAbertoId!==uid)return;
       $("perfilSocial").innerHTML=socialHeadHtml(uid,d);
+      observarMidias($("perfilSocial"));
       aplicarRolagemRestaurada("perfil");
     }catch(e){
       $("perfilSocial").innerHTML='<section class="card"><p class="muted" style="margin:0">'+(semTabelaSocial(e)?MSG_SEM_SOCIAL:"Não consegui carregar esse perfil agora.")+'</p></section>';
@@ -2849,7 +2905,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
         aplicarRolagemRestaurada("lista");
         return;
       }
-      await loadMembros(false);await carregarSeguindo();
+      await Promise.all([loadMembros(false),carregarSeguindo()]);
       var campo=tipo==="seguidores"?"seguidor_id":"seguido_id";
       var filtro=tipo==="seguidores"?"seguido_id":"seguidor_id";
       var r=await sb.from("seguidores").select(campo).eq(filtro,uid).limit(200);
@@ -2867,7 +2923,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     }
   }
   $("listaVoltar").addEventListener("click",navVoltar);
-  $("buscaLista").addEventListener("input",renderListaAmizade);
+  $("buscaLista").addEventListener("input",debounce(renderListaAmizade,120));
   function baixarContador(id){
     var el=document.getElementById(id);
     if(el)el.textContent=String(Math.max(0,Number(el.textContent||0)-1));
@@ -2941,7 +2997,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
         }else{ // seguir direto, sem aprovacao: entra aceito na hora
           var ri=await sb.from("seguidores").insert({seguidor_id:me.id,seguido_id:uid,status:"aceito"});
           if(ri.error&&/duplicate|23505/i.test(((ri.error.message)||"")+" "+((ri.error.code)||""))){
-            await carregarSeguindo(); // ja existia: sincroniza o estado real
+            await carregarSeguindo(true); // ja existia: sincroniza o estado real
           }else if(ri.error){
             // SQL novo ainda nao rodado (sem a coluna ou com a regra antiga):
             // tenta sem status e, por ultimo, do jeito antigo; o app ja trata como seguindo
@@ -3167,8 +3223,8 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   $("storyCompartilhar").addEventListener("click",compartilharPreviewStory);
   $("storyBaixar").addEventListener("click",baixarPreviewStory);
   $("storyFechar").addEventListener("click",navVoltar);
-  $("buscaCantor").addEventListener("input",renderSugestoes);
-  setInterval(function(){if(me)loadBadge()},60000);
+  $("buscaCantor").addEventListener("input",debounce(renderSugestoes,140));
+  setInterval(function(){if(me&&!document.hidden)loadBadge()},60000);
 
   /* ---------- nova publicacao ---------- */
   function pubMsg(t){$("pubMsg").textContent=t}
@@ -3468,7 +3524,11 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
   if(ios&&!standalone)$("iosHint").hidden=false;
   setTimeout(function(){if(!deferred&&!standalone&&/android/i.test(navigator.userAgent))$("instHint").hidden=false},5000);
-  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+  if("serviceWorker" in navigator){
+    var registrarSW=function(){navigator.serviceWorker.register("sw.js").then(function(reg){setTimeout(function(){reg.update().catch(function(){})},4000)}).catch(function(){})};
+    if(document.readyState==="complete")adiar(registrarSW,800);
+    else window.addEventListener("load",function(){adiar(registrarSW,800)});
+  }
 })();
 </script>
 </body>

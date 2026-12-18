@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Telão | CantaAí</title>
+<link rel="preconnect" href="https://kslruxyvunrqemydcypm.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <meta name="theme-color" content="#4a0613">
 <link rel="manifest" href="manifest-tv.json">
 <link rel="icon" type="image/png" href="tv-192.png">
@@ -254,7 +256,7 @@ ol small{display:block;color:var(--muted)}
     var inicial=esc(nome.trim().charAt(0).toUpperCase()||"?");
     var foto=fotoValida(p&&p.foto)||fotoValida(i&&i.foto);
     if(foto)
-      return '<span class="avatar avatar-foto '+(cls||"")+'" aria-hidden="true"><span class="avatar-inicial">'+inicial+'</span><img src="'+esc(foto)+'" alt="" loading="lazy" onerror="this.remove()"></span>';
+      return '<span class="avatar avatar-foto '+(cls||"")+'" aria-hidden="true"><span class="avatar-inicial">'+inicial+'</span><img src="'+esc(foto)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>';
     return '<span class="avatar '+(cls||"")+'" aria-hidden="true">'+inicial+'</span>';
   }
 
@@ -662,7 +664,7 @@ ol small{display:block;color:var(--muted)}
   window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;if(!started)$("install").hidden=false});
   $("install").addEventListener("click",async function(){if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(x){}deferred=null;$("install").hidden=true});
   window.addEventListener("appinstalled",function(){$("install").hidden=true});
-  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+  if("serviceWorker" in navigator){var registrarSW=function(){navigator.serviceWorker.register("sw.js").then(function(reg){setTimeout(function(){reg.update().catch(function(){})},4000)}).catch(function(){})};if(document.readyState==="complete")setTimeout(registrarSW,800);else window.addEventListener("load",function(){setTimeout(registrarSW,800)})}
   boot();
 })();
 </script>
