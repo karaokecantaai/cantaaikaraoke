@@ -16,7 +16,9 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js">
+<link rel="preload" as="image" href="logo-cantaai.png">
 <style>
 :root{--panel:rgba(22,0,7,.84);--line:rgba(255,255,255,.22);--text:#fff6f3;--muted:#f3d3d8;--accent:#ffd84d;--ink:#1c0007;
 --rainbow:linear-gradient(90deg,#ffb300,#39ff14,#00e5ff,#4d6bff,#c13bff,#ff3bd0);color-scheme:dark}
@@ -477,6 +479,26 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
 #sair{flex:0 0 auto;width:38px;height:38px;min-width:38px;min-height:38px;padding:0}
 @media(max-width:374px){.brand{height:48px;gap:6px;padding:3px 14px 3px 10px}.brand-logo{height:38px;max-width:56px}.brand-nome{font-size:.95rem}.brand-sub{font-size:.46rem;letter-spacing:.26em}#lupaMembros,#sininho,#sair{width:36px;height:36px;min-width:36px;min-height:36px}#who .avatar{width:32px;height:32px}.who-nome{display:block;max-width:110px}}
 @media(prefers-reduced-motion:reduce){.btn,.sm,.link,.voltar,.post-acoes button,#pubAbrir{transition:none}.btn:active,.sm:active,.link:active,.voltar:active,#pubAbrir:active{transform:none}}
+
+/* v87: perfil na foto + rolagem lisa */
+#who{background:rgba(22,0,7,.55);border:1px solid rgba(255,213,79,.28);border-radius:999px;padding:3px 10px 3px 3px;color:var(--text);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,border-color .15s ease}
+#who:active{transform:scale(.96)}
+#who[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 6px 18px rgba(255,152,0,.35)}
+#who:focus-visible{outline:2px solid #ffd54d;outline-offset:2px}
+.skel{display:block;border-radius:10px;background:linear-gradient(100deg,rgba(255,255,255,.07) 40%,rgba(255,255,255,.18) 50%,rgba(255,255,255,.07) 60%);background-size:220% 100%;animation:skelAnda 1.15s linear infinite}
+.skel-linha{height:18px;width:100%;margin:6px 0}.skel-curta{height:18px;width:55%;margin:6px 0}
+.skel-avatar{width:46px;height:46px;border-radius:50%;margin-bottom:12px}.skel-midia{height:280px;border-radius:14px;margin-bottom:12px}
+@keyframes skelAnda{to{background-position:-220% 0}}
+@media(prefers-reduced-motion:reduce){.skel{animation:none}}
+/* menos blur caro na rolagem: vidro vira fundo solido translucido (visual quase igual) */
+.card,.post,.social-head,.sug-card,.notif-item,.navtabs,.brand,.auth-card{backdrop-filter:none;-webkit-backdrop-filter:none}
+.lights i{filter:none;opacity:.30;will-change:transform}
+body::before{transform:translateZ(0)}
+.card{content-visibility:auto;contain-intrinsic-size:auto 220px}
+#viewInicio .card,#viewFavoritos .card{content-visibility:visible}
+img.post-midia{aspect-ratio:4/3;object-fit:cover;background:#1d0310}
+.avatar img{width:100%;height:100%}
+html{scroll-behavior:auto}
 </style>
 </head>
 <body>
@@ -485,7 +507,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
 <main class="app">
   <header class="top">
     <div class="brand"><img class="brand-logo" src="logo-cantaai.png" alt="" aria-hidden="true" width="560" height="386"><span class="brand-txt"><span class="brand-nome">Canta<span class="brand-ai">Aí</span></span><span class="brand-sub">Karaokê</span></span></div>
-    <div id="userBox" hidden><button id="lupaMembros" type="button" aria-label="Buscar cantores" title="Buscar cantores"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></button><button id="sininho" type="button" aria-label="Notificações"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg><span class="badge" id="sininhoBadge" hidden>0</span></button><span id="who" class="muted"></span> <button class="link" id="sair" type="button" aria-label="Sair" title="Sair"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-logout"></use></svg></button></div>
+    <div id="userBox" hidden><button id="lupaMembros" type="button" aria-label="Buscar cantores" title="Buscar cantores"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></button><button id="sininho" type="button" aria-label="Notificações"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg><span class="badge" id="sininhoBadge" hidden>0</span></button><button id="who" class="muted" type="button" aria-label="Abrir meu perfil" aria-pressed="false" title="Meu perfil"></button> <button class="link" id="sair" type="button" aria-label="Sair" title="Sair"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-logout"></use></svg></button></div>
   </header>
 
   <button class="btn" id="install" type="button" hidden style="margin-bottom:14px;width:100%" aria-label="Instalar o app no celular" title="Instalar o app"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-install"></use></svg></button>
@@ -551,7 +573,6 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       <button type="button" id="tabFavoritos" aria-pressed="false"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-heart"></use></svg>Favoritos</button>
       <button type="button" id="tabInicio" aria-pressed="true"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-mic"></use></svg>Início</button>
       <button type="button" id="tabFeed" aria-pressed="false"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-news"></use></svg>Feed</button>
-      <button type="button" id="tabPerfil" aria-pressed="false"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-user"></use></svg>Perfil</button>
     </nav>
     <div id="viewPerfil" hidden>
     <div id="meuSocial"></div>
@@ -568,7 +589,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     <div id="viewInicio">
     <section class="card glow" aria-labelledby="hNow">
       <h2 id="hNow">Cantando agora</h2>
-      <div id="now"><p class="muted">Ninguém no palco no momento.</p></div>
+      <div id="now" aria-busy="true"><div class="skel skel-linha" aria-hidden="true"></div><div class="skel skel-curta" aria-hidden="true"></div></div>
       <p class="msg" id="pmsg" role="status"></p>
     </section>
 
@@ -585,14 +606,14 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
 
     <section class="card" aria-labelledby="hQ">
       <h2 id="hQ">Fila de espera</h2>
-      <ol class="list" id="queue" aria-label="Fila de espera"></ol>
+      <ol class="list" id="queue" aria-label="Fila de espera" aria-busy="true"><li aria-hidden="true"><span class="skel skel-linha"></span></li><li aria-hidden="true"><span class="skel skel-linha"></span></li><li aria-hidden="true"><span class="skel skel-curta"></span></li></ol>
       <p class="muted" id="more"></p>
       <p class="muted" id="last"></p>
     </section>
 
     <section class="card" aria-labelledby="hRank">
       <h2 id="hRank">Ranking da noite</h2>
-      <ol class="list" id="rank" aria-label="Ranking dos cantores"></ol>
+      <ol class="list" id="rank" aria-label="Ranking dos cantores" aria-busy="true"><li aria-hidden="true"><span class="skel skel-linha"></span></li><li aria-hidden="true"><span class="skel skel-curta"></span></li></ol>
       <p class="muted" id="myrank"></p>
     </section>
     </div>
@@ -615,7 +636,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
         <button class="btn full" id="pubPublicar" type="button" disabled aria-label="Publicar" title="Publicar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg></button>
         <p class="msg" id="pubMsg" role="status"></p>
       </section>
-      <div id="feedLista"><p class="muted">Carregando o feed…</p></div>
+      <div id="feedLista" aria-busy="true"><div class="post skel-post" aria-hidden="true"><div class="skel skel-avatar"></div><div class="skel skel-midia"></div><div class="skel skel-linha"></div></div></div>
     </div>
   </div>
   <div id="perfilOverlay" hidden role="dialog" aria-label="Perfil do cantor">
@@ -772,7 +793,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     var inicial=esc(nome.trim().charAt(0).toUpperCase()||"?");
     var foto=fotoValida(p&&p.foto)||fotoValida(i&&i.foto);
     if(foto)
-      return '<span class="avatar avatar-foto '+(cls||"")+'" aria-hidden="true"><span class="avatar-inicial">'+inicial+'</span><img src="'+esc(foto)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>';
+      return '<span class="avatar avatar-foto '+(cls||"")+'" aria-hidden="true"><span class="avatar-inicial">'+inicial+'</span><img src="'+esc(foto)+'" alt="" width="168" height="168" loading="lazy" decoding="async" fetchpriority="low" onerror="this.remove()"></span>';
     return '<span class="avatar '+(cls||"")+'" aria-hidden="true">'+inicial+'</span>';
   }
   function fmt(n){return Number(n).toFixed(1).replace(".",",")}
@@ -953,7 +974,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     var id=u?u.id:null,anterior=lastUid,changed=id!==lastUid;lastUid=id;me=u||null;
     if(me)viewRec=false;
     render();
-    if(me&&!recovering&&changed){fotoNova=undefined;socialReset(true);renderWho();renderPerfilForm();load();garantirPerfil();adiar(function(){if(me)loadBadge()},900);adiar(function(){if(me)loadFavoritos(true)},500)}
+    if(me&&!recovering&&changed){fotoNova=undefined;socialReset(true);renderWho();renderPerfilForm();load();garantirPerfil();adiar(function(){if(me)loadBadge()},1600);adiar(function(){if(me)loadFavoritos(true)},1200)}
     else if(!me&&changed&&anterior)navSair(); // saiu: voltar nao entra no app de novo
   }
   if(/error_code=|error=access_denied/.test(hashAtStart)){
@@ -1012,8 +1033,10 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
       if(res[0].error)return;
       rows=res[0].data;
       reserve=res[1].error?[]:(res[1].data||[]);
-      renderNow();renderQueue();renderResults();renderFavoritos();loadLast();loadRank();
-      loadPerfis(false).then(function(atualizou){if(atualizou){renderWho();renderNow();renderQueue();loadRank()}});
+      renderNow();renderQueue();renderResults();renderFavoritos();
+      $("now").removeAttribute("aria-busy");$("queue").removeAttribute("aria-busy");
+      adiar(function(){if(me){loadLast();loadRank()}},700);
+      loadPerfis(false).then(function(atualizou){if(atualizou){renderWho();renderNow();renderQueue()}});
     })().then(function(){loadPromise=null},function(){loadPromise=null});
     return loadPromise;
   }
@@ -1081,7 +1104,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     var r=await sb.from("ranking").select("*").order("posicao").limit(100);
     rankBusy=false;
     if(r.error)return;
-    rankEm=Date.now();
+    rankEm=Date.now();$("rank").removeAttribute("aria-busy");
     var all=r.data,top=all.slice(0,10);
     definirHtml("rank",top.length?top.map(function(x){
       var mine=me&&x.user_id===me.id;
@@ -1386,7 +1409,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   function midiaHtml(p){
     var u=midiaUrl(p);if(!u)return "";
     if(p.tipo==="video")return '<video class="post-midia" data-src="'+esc(u)+'" controls playsinline preload="none"></video>';
-    return '<img class="post-midia" src="'+esc(u)+'" alt="Foto da publicação" loading="lazy" decoding="async">';
+    return '<img class="post-midia" src="'+esc(u)+'" alt="Foto da publicação" width="1080" height="810" loading="lazy" decoding="async" fetchpriority="low">';
   }
   function autorRow(uid){return {user_id:uid,nome:(perfis[uid]&&perfis[uid].nome)||(membros[uid]&&membros[uid].nome)||"Cantor"}}
   /* ---------- mencoes (@membro) ---------- */
@@ -1510,7 +1533,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     var u=midiaUrl(p),video=p.tipo==="video";
     var midia=!u?'<span class="perfil-grade-vazio" aria-hidden="true">'+(video?"🎬":"📷")+'</span>'
       :video?'<video data-src="'+esc(u)+'#t=0.1" muted playsinline preload="none" aria-hidden="true"></video>'
-      :'<img src="'+esc(u)+'" alt="" loading="lazy" decoding="async">';
+      :'<img src="'+esc(u)+'" alt="" width="360" height="360" loading="lazy" decoding="async" fetchpriority="low">';
     return '<button type="button" class="perfil-grade-item" data-abrir-post="'+p.id+'" aria-label="Abrir publicação de '+esc(nomePerfil(autorRow(p.user_id)))+(video?", vídeo":", foto")+'">'+midia+(video?'<span class="perfil-grade-selo" aria-hidden="true">'+ico("play")+'</span>':"")+'</button>';
   }
   function gradePerfilHtml(posts){
@@ -2138,7 +2161,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
     $("tabFavoritos").setAttribute("aria-pressed",nome==="favoritos");
     $("tabInicio").setAttribute("aria-pressed",nome==="inicio");
     $("tabFeed").setAttribute("aria-pressed",nome==="feed");
-    $("tabPerfil").setAttribute("aria-pressed",nome==="perfil");
+    $("who").setAttribute("aria-pressed",nome==="perfil");
     if(nome==="favoritos")loadFavoritos(false);
     if(nome==="feed")loadFeed(false)
     if(nome==="perfil")loadMeuSocial(false)
@@ -2147,11 +2170,11 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   $("tabFavoritos").addEventListener("click",function(){showView("favoritos")});
   $("tabInicio").addEventListener("click",function(){showView("inicio")});
   $("tabFeed").addEventListener("click",function(){showView("feed")});
-  $("tabPerfil").addEventListener("click",function(){showView("perfil")});
+  $("who").addEventListener("click",function(){if(abaAtual!=="perfil")showView("perfil")});
 
-  /* ---------- arrastar para o lado troca de aba (Favoritos <-> Inicio <-> Feed <-> Perfil) ---------- */
+  /* ---------- arrastar para o lado troca de aba (Favoritos <-> Inicio <-> Feed) ---------- */
   // SWIPE-ABAS-PURA-INICIO
-  var ABAS_ORDEM=["favoritos","inicio","feed","perfil"];
+  var ABAS_ORDEM=["favoritos","inicio","feed"]; // perfil abre pela foto/nome no topo
   function abaVizinha(atual,dx){ // esquerda (dx<0) = proxima; direita = anterior; pontas nao saem
     var i=ABAS_ORDEM.indexOf(atual);
     if(i<0||!dx)return null;
@@ -2635,16 +2658,17 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   async function loadFeed(force){
     if(!me)return;
     if(feedCarregado&&!force&&Date.now()-feedEm<15000)return;
-    if(!feedCarregado)$("feedLista").innerHTML='<p class="muted">Carregando o feed…</p>';
+    if(!feedCarregado&&!$("feedLista").querySelector(".skel-post"))$("feedLista").innerHTML='<div class="post skel-post" aria-hidden="true"><div class="skel skel-avatar"></div><div class="skel skel-midia"></div><div class="skel skel-linha"></div></div>';
     await Promise.all([carregarSeguindo(),loadPerfis(false)]);
     var ids=[me.id].concat(Object.keys(seguindo));
     var r=await sb.from("publicacoes").select("id,user_id,tipo,midia,legenda,criado_em").in("user_id",ids).order("criado_em",{ascending:false}).limit(20);
     if(r.error){
+      $("feedLista").removeAttribute("aria-busy");
       $("feedLista").innerHTML='<section class="card"><p class="muted" style="margin:0">'+(semTabelaSocial(r.error)?MSG_SEM_SOCIAL:"Não consegui carregar o feed agora. Tente de novo.")+'</p></section>';
       return;
     }
     await carregarInteracoes(r.data||[]);
-    feedCarregado=true;feedEm=Date.now();
+    feedCarregado=true;feedEm=Date.now();$("feedLista").removeAttribute("aria-busy");
     $("feedLista").innerHTML=(r.data&&r.data.length)?r.data.map(postHtml).join("")
       :'<section class="card"><p class="muted" style="margin:0">Ainda não há publicações por aqui. Siga outros cantores tocando no nome deles na fila ou no ranking, ou poste a primeira foto ou vídeo acima! 📸</p></section>';
     observarMidias($("feedLista"));
@@ -2837,7 +2861,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
   async function loadMeuSocial(force){
     if(!me)return;
     if(!force&&Date.now()-meuSocialEm<15000&&$("meuSocial").innerHTML)return;
-    if(!$("meuSocial").innerHTML)$("meuSocial").innerHTML='<section class="card"><p class="muted" style="margin:0">Carregando seu perfil…</p></section>';
+    if(!$("meuSocial").innerHTML)$("meuSocial").innerHTML='<section class="card" aria-hidden="true"><div class="skel skel-avatar"></div><div class="skel skel-linha"></div><div class="skel skel-curta"></div><div class="skel skel-midia"></div></section>';
     try{
       await Promise.all([loadPerfis(false),carregarSeguindo()]);
       var d=await dadosSociais(me.id);
