@@ -37,21 +37,23 @@ button{font:700 1.1rem system-ui,sans-serif;border-radius:999px;padding:12px 26p
 button.o{background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.4);box-shadow:none}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 .lbl{color:var(--muted);font-size:.95rem}
-#stage{height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,13vw,250px) clamp(64px,5vw,120px);grid-template-rows:minmax(0,1fr) clamp(160px,22vh,240px)}
+.yt-btn{display:inline-block;font:700 1.05rem system-ui,sans-serif;border-radius:999px;padding:11px 24px;border:2px solid rgba(255,255,255,.45);background:rgba(0,0,0,.35);color:#fff;text-decoration:none}
+.yt-note{color:var(--muted);font-size:.88rem;line-height:1.4;margin:0}
+#stage{height:100dvh;max-height:100dvh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,13vw,250px) clamp(64px,5vw,120px);grid-template-rows:minmax(0,1fr) clamp(160px,22vh,240px)}
 #stage .video{grid-column:1;grid-row:1}
 #bottom{grid-column:1;grid-row:2}
 #stage.idle-mode{grid-template-columns:minmax(0,1fr) 0 clamp(64px,5vw,120px);grid-template-rows:minmax(0,1fr) 0}
 #stage.idle-mode #rank{display:none}
 #stage.idle-mode #bottom{display:none}
 #bottom{display:grid;grid-template-columns:1fr 1.15fr;min-height:0;background:var(--panel);border-top:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-@media(max-width:1100px){#stage{grid-template-columns:minmax(0,1fr) clamp(118px,18vw,160px) clamp(56px,7vw,84px);grid-template-rows:56vw auto;height:auto;min-height:100%}#stage.idle-mode{grid-template-columns:minmax(0,1fr) 0 clamp(56px,7vw,84px)}#bottom{grid-template-columns:1fr}}
+@media(max-width:1100px){#stage{grid-template-columns:minmax(0,1fr) clamp(118px,18vw,160px) clamp(56px,7vw,84px);grid-template-rows:minmax(0,1fr) clamp(130px,24dvh,190px);height:100dvh;min-height:0}#stage.idle-mode{grid-template-columns:minmax(0,1fr) 0 clamp(56px,7vw,84px)}#bottom{grid-template-columns:1fr}}
 .video{position:relative;min-height:0;overflow:hidden;container-type:size;background:radial-gradient(120% 120% at 50% 40%,#4a0e1c 0,#1c0007 75%)}
 #videoBg{position:absolute;inset:-48px;background-size:cover;background-position:center;filter:blur(30px) brightness(.5) saturate(1.25);opacity:0;transition:opacity .6s}
 .video.live #videoBg{opacity:1}
 #player{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden;z-index:1}
 @supports (width:1cqw){#player{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100cqw,177.78cqh);height:min(100cqh,56.25cqw)}}
 .video.live #player{visibility:visible}
-#gap{position:absolute;inset:0;z-index:5;display:grid;place-content:center;text-align:center;padding:24px;background:rgba(40,0,10,.94)}
+#gap{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 16px;background:rgba(40,0,10,.94);overflow:hidden;min-height:0}
 #gap .nome{font-size:clamp(1.6rem,4vw,3rem);font-weight:800}
 #gap .musica{color:var(--muted);font-size:clamp(1.1rem,2.4vw,1.8rem);margin-bottom:10px}
 #gap .nota{font-size:clamp(4.5rem,15vw,10rem);font-weight:800;line-height:1;color:var(--accent);text-shadow:0 0 30px rgba(255,216,77,.55)}
@@ -59,9 +61,9 @@ button.o{background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.4);box-sha
 #gap .prox{margin-top:28px;font-size:clamp(1.2rem,2.8vw,2.2rem)}
 #gap .cont{font-size:clamp(3rem,10vw,7rem);font-weight:800;line-height:1;color:#7dff3a;margin-top:6px}
 #gap .j-fim{font-size:clamp(.85rem,1.6vw,1.25rem);letter-spacing:.35em;color:var(--muted);font-weight:700}
-#gap .j-nome{font-size:clamp(1.8rem,4.5vw,3.4rem);font-weight:800;color:var(--accent);line-height:1.05;text-shadow:0 0 24px rgba(255,216,77,.35)}
-#gap .j-musica{font-size:clamp(1.05rem,2.2vw,1.7rem);color:#fff;margin-bottom:12px}
-.jurado-box{width:min(94vw,44vh);margin:0 auto}
+#gap .j-nome{font-size:clamp(1.5rem,5.2cqh,3rem);font-weight:800;color:var(--accent);line-height:1.05;text-shadow:0 0 24px rgba(255,216,77,.35)}
+#gap .j-musica{font-size:clamp(.95rem,3.2cqh,1.5rem);color:#fff;margin-bottom:8px;line-height:1.2;max-width:96%}
+.jurado-box{width:min(88cqw,40dvh,calc(100cqh - 235px));min-width:150px;margin:0 auto;flex:0 1 auto}
 .placa-stage{position:relative;width:100%;aspect-ratio:1/1;background:#4a0e1c;border-radius:14px;overflow:hidden;container-type:inline-size;box-shadow:0 24px 70px rgba(0,0,0,.65);animation:placaSobe .7s cubic-bezier(.2,.9,.25,1.2) both}
 .placa-stage::after{content:"";position:absolute;inset:0;border-radius:14px;padding:5px;background:var(--rainbow);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;pointer-events:none}
 .placa-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -70,8 +72,8 @@ button.o{background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.4);box-sha
 .jurado-box .nota-fallback{display:none}
 .jurado-box.falhou .placa-stage{display:none}
 .jurado-box.falhou .nota-fallback{display:block}
-#gap.modo-jurado .prox{margin-top:14px;font-size:clamp(1rem,2vw,1.5rem)}
-#gap.modo-jurado .cont{font-size:clamp(1.8rem,4vw,3rem);margin-top:2px}
+#gap.modo-jurado .prox{margin-top:8px;font-size:clamp(.95rem,3cqh,1.4rem);line-height:1.2;max-width:96%}
+#gap.modo-jurado .cont{font-size:clamp(1.6rem,5.5cqh,2.8rem);margin-top:0;line-height:1.05}
 @media(prefers-reduced-motion:reduce){.placa-stage{animation:none}}
 aside.col{padding:8px 14px;display:flex;flex-direction:column;gap:5px;overflow:hidden;min-height:0;min-width:0}
 aside.col+aside.col{border-left:1px solid var(--line)}
@@ -110,8 +112,8 @@ ol small{display:block;color:var(--muted)}
 #next .avatar{width:clamp(28px,4vh,40px);height:clamp(28px,4vh,40px);font-size:1.1rem}
 #rk .avatar{width:clamp(22px,3.2vh,34px);height:clamp(22px,3.2vh,34px);font-size:1rem}
 #gap .j-nome{display:flex;align-items:center;justify-content:center;gap:14px}
-#gap .j-nome .avatar{width:64px;height:64px;font-size:1.7rem}
-#gap .prox .avatar{width:40px;height:40px;font-size:1.05rem}
+#gap .j-nome .avatar{width:clamp(40px,7cqh,60px);height:clamp(40px,7cqh,60px);font-size:1.5rem}
+#gap .prox .avatar{width:clamp(28px,4.5cqh,38px);height:clamp(28px,4.5cqh,38px);font-size:1rem}
 
 /* ---------- novidades do telão: QR, próximo cantor, energia e ranking no intervalo ---------- */
 #qrBox{position:fixed;left:14px;bottom:14px;z-index:8;width:118px;text-align:center;background:rgba(255,255,255,.96);border-radius:12px;padding:8px 8px 6px;box-shadow:0 10px 30px rgba(0,0,0,.5);border:3px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--rainbow) border-box}
@@ -143,11 +145,11 @@ ol small{display:block;color:var(--muted)}
 .estilo-pill small{color:var(--muted);font-weight:600}
 #skip{align-self:flex-start;padding:5px 18px;font-size:.95rem}
 .msgrow{display:flex;align-items:center;gap:12px;margin-top:auto}
-#idle{position:absolute;inset:0;z-index:3;display:grid;place-content:center;text-align:center;padding:24px;background:rgba(40,0,10,.88)}
+#idle{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px 20px;background:rgba(40,0,10,.88);overflow:hidden;min-height:0}
 #idle h2{font-size:clamp(1.8rem,4vw,3.2rem);margin:0 0 6px;color:var(--accent)}
 #idle .idle-sub{color:var(--muted);font-size:clamp(1rem,2vw,1.4rem);margin-bottom:18px}
 #idle ol{list-style:none;margin:0 auto;padding:0;text-align:left;min-width:min(520px,86vw)}
-#idle li{display:flex;align-items:center;gap:14px;margin-bottom:12px;font-size:clamp(1.1rem,2.2vw,1.6rem)}
+#idle li{display:flex;align-items:center;gap:14px;margin-bottom:min(12px,1.4cqh);font-size:clamp(1rem,3.4cqh,1.6rem);line-height:1.2}
 #idle .rp{font-weight:800;min-width:1.4em;color:var(--muted)}
 #idle li.p1 .rp{color:#ffd84d}#idle li.p2 .rp{color:#e6e6e6}#idle li.p3 .rp{color:#e0a070}
 #idle .rn{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
@@ -182,6 +184,8 @@ ol small{display:block;color:var(--muted)}
     <button type="submit">Entrar</button>
   </form>
   <p id="loginMsg" class="lbl" role="status"></p>
+  <a class="yt-btn" href="https://accounts.google.com/ServiceLogin?service=youtube&amp;continue=https%3A%2F%2Fwww.youtube.com%2F" target="_blank" rel="noopener">Entrar no YouTube</a>
+  <p class="yt-note">Abra e faça login na sua conta do YouTube neste navegador (conta Premium = menos anúncios). Depois volte a esta aba e inicie o karaokê.</p>
   <button class="o" id="sair" type="button" hidden>Sair</button>
 </main>
 
@@ -189,6 +193,8 @@ ol small{display:block;color:var(--muted)}
   <h1>Tudo pronto</h1>
   <p class="lbl">Clique uma vez para liberar o som e iniciar o karaokê neste telão.</p>
   <button id="go" type="button">Iniciar karaokê</button>
+  <a class="yt-btn" href="https://accounts.google.com/ServiceLogin?service=youtube&amp;continue=https%3A%2F%2Fwww.youtube.com%2F" target="_blank" rel="noopener">Entrar no YouTube</a>
+  <p class="yt-note">Abra e faça login na sua conta do YouTube neste navegador (conta Premium = menos anúncios). Depois volte a esta aba e inicie o karaokê.</p>
 </main>
 
 <div id="stage" hidden>
@@ -496,7 +502,7 @@ ol small{display:block;color:var(--muted)}
     live(true);
     try{
       if(player&&player.loadVideoById){player.loadVideoById(c.youtube_id)}
-      else{player=new YT.Player("player",{width:"100%",height:"100%",videoId:c.youtube_id,playerVars:{autoplay:1,rel:0,playsinline:1},events:{onStateChange:onState,onError:function(){fail(curId)}}})}
+      else{player=new YT.Player("player",{host:"https://www.youtube.com",width:"100%",height:"100%",videoId:c.youtube_id,playerVars:{autoplay:1,rel:0,playsinline:1},events:{onStateChange:onState,onError:function(){fail(curId)}}})}
     }catch(e){
       player=null;curId=null;
       say("O tocador de vídeo travou. Tentando de novo…");
