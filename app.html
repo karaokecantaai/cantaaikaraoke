@@ -951,9 +951,21 @@ button{max-width:100%;min-width:0}
 window.cantaaiAbrirAcessos=function(e){if(e){e.preventDefault();e.stopPropagation()}
  var ov=document.getElementById("acessosOverlay");if(ov){ov.hidden=false;ov.scrollTop=0}
  var l=document.getElementById("acessosLista");if(l)l.innerHTML='<p class="muted">Carregando pedidos…</p>';
- window.__acessosPedido=true;return false};
+ window.__acessosPedido=true;
+ clearTimeout(window.__acessosWatchdog);
+ window.__acessosWatchdog=setTimeout(function(){
+  var o=document.getElementById("acessosOverlay"),l=document.getElementById("acessosLista");
+  if(o&&!o.hidden&&l&&l.textContent.indexOf("Carregando pedidos")>=0&&window.__acessosReal!==true){
+   l.innerHTML='<p class="muted">Não consegui carregar os pedidos. Feche e reabra o app 2 vezes para pegar a versão nova e toque na engrenagem de novo.</p>';
+  }
+ },12000);
+ return false};
 document.addEventListener("click",function(e){
  if(e.target.closest&&e.target.closest("#gearOrg")&&window.__acessosReal!==true){window.cantaaiAbrirAcessos(e)}
+ if(e.target.closest&&e.target.closest("#acessosVoltar")&&window.__acessosReal!==true){
+  e.preventDefault();e.stopPropagation();
+  var o=document.getElementById("acessosOverlay");if(o)o.hidden=true;
+ }
 },true);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" fetchpriority="high"></script>
@@ -4210,8 +4222,10 @@ document.addEventListener("click",function(e){
   var souOrganizadorApp=false,acessosPendentes=0,acessosRealtimeCanal=null;
   /* v136: nenhuma chamada da engrenagem pode travar a tela para sempre */
   function acessosTimeout(p,ms,rotulo){
+    var t=null;
     return Promise.race([Promise.resolve(p),new Promise(function(_,rej){
-      setTimeout(function(){rej(new Error(rotulo||"tempo esgotado"))},ms)})]);
+      t=setTimeout(function(){rej(new Error(rotulo||"tempo esgotado"))},ms)})])
+      .then(function(v){clearTimeout(t);return v},function(e){clearTimeout(t);throw e});
   }
   async function acessosRpc(nome,args,ms){
     try{return await acessosTimeout(sb.rpc(nome,args),ms||8000,"tempo esgotado")}
@@ -4272,24 +4286,35 @@ document.addEventListener("click",function(e){
     try{var topo=navPilha[navPilha.length-1];
     if(!topo||topo.tipo!=="acessos")navIr({tipo:"acessos"});
     ov.hidden=false}catch(e){ov.hidden=false}
-    if(!me){$("acessosLista").innerHTML='<p class="muted">Entre com a conta do organizador para aprovar ou revogar bares/eventos.</p>';return}
-    if(!souOrganizadorApp){try{await acessosTimeout(verificarOrganizador(),6000,"tempo esgotado")}catch(e){}}
-    if(!souOrganizadorApp){$("acessosLista").innerHTML='<p class="muted">Só o organizador vê esta tela. Se você é o organizador, confira a internet e toque na engrenagem de novo.</p>';return}
-    renderAcessosOverlay();
+    try{
+      if(!me){$("acessosLista").innerHTML='<p class="muted">Entre com a conta do organizador para aprovar ou revogar bares/eventos.</p>';return}
+      if(!souOrganizadorApp){try{await acessosTimeout(verificarOrganizador(),4000,"tempo esgotado")}catch(e){}}
+      if(!souOrganizadorApp){$("acessosLista").innerHTML='<p class="muted">Não consegui confirmar o organizador agora. Confira a internet e toque em Tentar de novo.</p><button type="button" class="gear-acessos" data-acessos-retry>Tentar de novo</button>';return}
+      await renderAcessosOverlay();
+    }catch(e){
+      $("acessosLista").innerHTML='<p class="muted">Não consegui carregar os pedidos agora. Confira a internet e toque em Tentar de novo.<br><small>Detalhe: '+esc((e&&e.message)||"erro")+'</small></p><button type="button" class="gear-acessos" data-acessos-retry>Tentar de novo</button>';
+    }
   }
+  var acessosRenderSeq=0;
   async function renderAcessosOverlay(){
     $("acessosOverlay").hidden=false;
     var box=$("acessosLista");
     if(!souOrganizadorApp){box.innerHTML='<p class="muted">Só o organizador vê esta tela.</p>';return}
     box.innerHTML='<p class="muted">Carregando pedidos…</p>';
-    try{await acessosTimeout(sb.rpc("reparar_locais_aprovados"),2500,"tempo esgotado")}catch(e){}
-    var r=await acessosRpc("listar_acessos_admin",undefined,8000);
+    var seq=++acessosRenderSeq;
+    setTimeout(function(){
+      if(seq===acessosRenderSeq&&!$("acessosOverlay").hidden&&box.textContent.indexOf("Carregando pedidos")>=0){
+        box.innerHTML='<p class="muted">Demorou demais para carregar os pedidos. Confira a internet e toque em Tentar de novo. Se continuar, rode as 3 partes do SQL acessos-v136 no Supabase.</p><button type="button" class="gear-acessos" data-acessos-retry>Tentar de novo</button>';
+      }
+    },14000);
+    try{await acessosTimeout(sb.rpc("reparar_locais_aprovados"),1200,"tempo esgotado")}catch(e){}
+    var r=await acessosRpc("listar_acessos_admin",undefined,6000);
     if(r.error){
       /* caminho reserva: leitura direta da tabela (organizador tem permissao) */
       try{
         r=await acessosTimeout(sb.from("acessos_evento")
           .select("user_id,nome_local,email,status,expira_em,codigo,criado_em")
-          .order("criado_em",{ascending:false}),8000,"tempo esgotado");
+          .order("criado_em",{ascending:false}),6000,"tempo esgotado");
       }catch(e){r={data:null,error:{message:(e&&e.message)||"tempo esgotado"}}}
       if(!r.error&&r.data)r.data.sort(function(a,b){
         return (a.status==="pendente"?0:1)-(b.status==="pendente"?0:1)});
@@ -4323,13 +4348,24 @@ document.addEventListener("click",function(e){
   document.addEventListener("click",function(e){
     if(e.target.closest&&e.target.closest("#gearOrg")){e.preventDefault();abrirAcessos()}
   },true);
-  $("acessosVoltar").addEventListener("click",function(){$("acessosOverlay").hidden=true;navVoltar()});
+  function fecharAcessos(){
+    acessosRenderSeq++; // cancela watchdog/render pendente
+    $("acessosOverlay").hidden=true;
+    try{
+      navPilha=navPilha.filter(function(c){return c.tipo!=="acessos"});
+      if(!navPilha.length)navPilha=[{tipo:"aba",nome:abaAtual||"inicio"}];
+      navMarcarHistorico(true); // historico nao reabre a tela ao voltar
+      salvarEstadoNav();
+    }catch(e){}
+  }
+  $("acessosVoltar").addEventListener("click",function(e){e.preventDefault();e.stopPropagation();fecharAcessos()});
+  $("acessosVoltar").addEventListener("pointerup",function(e){e.preventDefault();e.stopPropagation();fecharAcessos()});
   document.addEventListener("click",async function(e){
     var rb=e.target.closest("[data-renomear-id]");
     if(rb){abrirRenomear(rb.getAttribute("data-renomear-id"),rb.getAttribute("data-renomear-nome"));return}
     var qb=e.target.closest("[data-qr-evento]");
     if(qb){abrirQrEvento(qb.getAttribute("data-qr-nome"),qb.getAttribute("data-qr-codigo"));return}
-    if(e.target.closest("[data-acessos-retry]")){renderAcessosOverlay();return}
+    if(e.target.closest("[data-acessos-retry]")){acessosAbrindoEm=0;abrirAcessos();return}
     if(e.target.closest("[data-abrir-acessos]")){abrirAcessos();return}
     var b=e.target.closest("[data-acesso-acao]");
     if(!b||b.disabled)return;
