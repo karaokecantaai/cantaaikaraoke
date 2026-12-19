@@ -606,6 +606,7 @@ html{scroll-behavior:auto}
 .acesso-acoes button:disabled{opacity:.55}
 @media(max-width:374px){#gearOrg{width:36px;height:36px;min-width:36px;min-height:36px}}
 /* v124: QR de cada bar/evento */
+.rename-modal{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:16px;background:rgba(10,0,6,.78)}.rename-modal[hidden]{display:none}.rename-card{width:min(380px,100%);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04)),#2b0414;border:1px solid rgba(255,213,79,.5);border-radius:22px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.55);color:#fff}.rename-card h3{margin:0 0 4px;font-size:1.15rem}.rename-card p{color:#ffe9a8;font-weight:600;margin:0 0 14px;font-size:.88rem}.rename-card input{width:100%;box-sizing:border-box;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,213,79,.45);border-radius:14px;padding:12px 14px;font:inherit;margin:0 0 12px}.rename-acoes{display:flex;gap:8px}.rename-acoes button{flex:1;min-height:42px;border-radius:999px;border:1px solid rgba(255,213,79,.45);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:800;cursor:pointer}.rename-acoes button.prim{border:0;background:linear-gradient(135deg,#ffd54d,#ff9800);color:#3d0512}.rename-msg{min-height:1.2em;color:#ffb3a7!important}
 .qr-modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px;background:rgba(10,0,6,.78)}
 .qr-modal[hidden]{display:none}
 .qr-card{width:min(360px,100%);text-align:center;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04)),#2b0414;border:1px solid rgba(255,213,79,.5);border-radius:22px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.55);color:#fff}
@@ -911,7 +912,7 @@ button{max-width:100%;min-width:0}
       <label for="perfilNome">Seu nome (aparece na fila, no ranking e no telão)</label>
       <input id="perfilNome" maxlength="20" autocomplete="nickname">
       <button class="btn full" id="perfilSalvar" type="button" aria-label="Salvar perfil" title="Salvar perfil"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button>
-      <p class="msg" id="perfilMsg" role="status"></p>
+      <p class="msg" id="perfilMsg" role="status"></p><div id="meuEventoBox" hidden><label>Nome do meu bar / evento</label><button class="btn full" id="meuEventoEditar" type="button">Editar nome do evento</button><p class="msg" id="meuEventoNome" role="status"></p></div>
       <div class="editar-excluir">
         <button id="excluirContaBtn" type="button" aria-label="Excluir minha conta" title="Excluir minha conta"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-trash"></use></svg></button>
         <div id="excluirContaBox" hidden>
@@ -4091,6 +4092,40 @@ button{max-width:100%;min-width:0}
     document.getElementById("qrEventoFechar").onclick=function(){m.hidden=true};
     m.onclick=function(e){if(e.target===m)m.hidden=true};
   }
+
+  /* ---------- v129: editar nome do bar/evento (QR/link nao mudam) ---------- */
+  var renameUserId=null,meuEventoAcesso=null;
+  function abrirRenomear(userId,nome){renameUserId=userId;$("renameNome").value=nome||"";$("renameMsg").textContent="";$("renameModal").hidden=false;setTimeout(function(){$("renameNome").focus();$("renameNome").select()},50)}
+  $("renameCancelar").addEventListener("click",function(){$("renameModal").hidden=true});
+  $("renameModal").addEventListener("click",function(e){if(e.target===this)this.hidden=true});
+  $("renameForm").addEventListener("submit",async function(e){
+    e.preventDefault();
+    var nome=$("renameNome").value.trim();
+    if(nome.length<2){$("renameMsg").textContent="Escreva o nome do bar ou evento.";return}
+    var btn=$("renameSalvar");btn.disabled=true;$("renameMsg").textContent="Salvando…";
+    var r=await sb.rpc("renomear_evento",{p_user:renameUserId,p_nome:nome});
+    btn.disabled=false;
+    if(r.error){$("renameMsg").textContent="Não consegui salvar. Rode o SQL editar-nome-evento.sql no Supabase e tente de novo.";return}
+    var novo=(r.data&&r.data[0]&&r.data[0].nome)||nome;
+    $("renameModal").hidden=true;
+    locaisCache=null;
+    if(localAtual.id===renameUserId){localAtual.nome=novo;salvaLocal()}
+    eventosDesbloqueados.forEach(function(l){if(l.venue_id===renameUserId)l.nome=novo});salvaDesbloqueados();
+    if(meuEventoAcesso&&meuEventoAcesso.user_id===renameUserId){meuEventoAcesso.nome_local=novo;$("meuEventoNome").textContent="Evento: "+novo}
+    $("acessosMsg").textContent="Nome atualizado para "+novo+". O QR e o link continuam os mesmos.";
+    if(!$("acessosOverlay").hidden)renderAcessosOverlay();
+    pintaLocais();
+  });
+  async function verificarMeuEvento(){
+    if(!me){meuEventoAcesso=null;$("meuEventoBox").hidden=true;return}
+    try{
+      var r=await sb.rpc("meu_acesso_evento");
+      meuEventoAcesso=(!r.error&&r.data&&r.data[0])?r.data[0]:null;
+    }catch(e){meuEventoAcesso=null}
+    $("meuEventoBox").hidden=!meuEventoAcesso;
+    if(meuEventoAcesso)$("meuEventoNome").textContent="Evento: "+(meuEventoAcesso.nome_local||"");
+  }
+  $("meuEventoEditar").addEventListener("click",function(){if(meuEventoAcesso)abrirRenomear(meuEventoAcesso.user_id,meuEventoAcesso.nome_local)});
   /* ---------- v114: engrenagem do organizador (acessos de bares/eventos) ---------- */
   var souOrganizadorApp=false,acessosPendentes=0,acessosRealtimeCanal=null;
   function atualizarGearBadge(){
@@ -4107,6 +4142,7 @@ button{max-width:100%;min-width:0}
       souOrganizadorApp=(r.data===true);locaisCache=null;
     }catch(e){souOrganizadorApp=false}
     $("gearOrg").hidden=!souOrganizadorApp;
+    verificarMeuEvento();
     if(souOrganizadorApp){loadAcessosBadge();ligarAcessosRealtime()}
     else{acessosPendentes=0;atualizarGearBadge()}
   }
@@ -4156,6 +4192,7 @@ button{max-width:100%;min-width:0}
           +'<button type="button" class="aprovar" data-acesso-acao="aprovar" data-acesso-id="'+x.user_id+'">'+(vencido?"Renovar":"Aprovar")+'</button>';
       if(x.status==="pendente")
         h+='<button type="button" class="recusar" data-acesso-acao="recusar" data-acesso-id="'+x.user_id+'">Recusar</button>';
+      h+='<button type="button" data-renomear-id="'+x.user_id+'" data-renomear-nome="'+esc(x.nome_local||"")+'">Editar nome</button>';
       if(x.status==="aprovado"&&!vencido){
         h+='<button type="button" data-qr-evento data-qr-nome="'+esc(x.nome_local||"Bar / evento")+'" data-qr-codigo="'+esc(x.codigo||slugEvento(x.nome_local))+'">QR do evento</button>';
         h+='<button type="button" class="recusar" data-acesso-acao="revogar" data-acesso-id="'+x.user_id+'">Revogar</button>';
@@ -4166,6 +4203,8 @@ button{max-width:100%;min-width:0}
   $("gearOrg").addEventListener("click",abrirAcessos);
   $("acessosVoltar").addEventListener("click",function(){navVoltar()});
   document.addEventListener("click",async function(e){
+    var rb=e.target.closest("[data-renomear-id]");
+    if(rb){abrirRenomear(rb.getAttribute("data-renomear-id"),rb.getAttribute("data-renomear-nome"));return}
     var qb=e.target.closest("[data-qr-evento]");
     if(qb){abrirQrEvento(qb.getAttribute("data-qr-nome"),qb.getAttribute("data-qr-codigo"));return}
     if(e.target.closest("[data-abrir-acessos]")){abrirAcessos();return}
@@ -4490,6 +4529,7 @@ button{max-width:100%;min-width:0}
   }
 })();
 </script>
+<div class="rename-modal" id="renameModal" hidden role="dialog" aria-modal="true" aria-labelledby="renameTitulo"><form class="rename-card" id="renameForm"><h3 id="renameTitulo">Editar nome do bar / evento</h3><p>O QR code e o link continuam os mesmos — muda só o nome que aparece.</p><input id="renameNome" maxlength="80" autocomplete="off" aria-label="Novo nome do bar ou evento"><div class="rename-acoes"><button type="button" id="renameCancelar">Cancelar</button><button type="submit" class="prim" id="renameSalvar">Salvar nome</button></div><p class="rename-msg" id="renameMsg" role="status"></p></form></div>
 <div class="qr-modal" id="qrEventoModal" hidden role="dialog" aria-label="QR code do evento"><div class="qr-card"><h3 id="qrEventoNome">Evento</h3><p class="qr-sub">Aponte a câmera para entrar neste evento</p><div class="qr-img"><img id="qrEventoImg" alt="QR code deste evento"></div><p class="qr-link" id="qrEventoLink"></p><div class="qr-acoes"><a class="prim" id="qrEventoBaixar" download="qr-evento.png">Baixar</a><button type="button" id="qrEventoImprimir">Imprimir</button><button type="button" id="qrEventoCopiar">Copiar link</button><button type="button" id="qrEventoFechar">Fechar</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 </body>
