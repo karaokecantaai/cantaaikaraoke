@@ -329,7 +329,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
 .local-btn .local-btn-seta{width:18px;height:18px;color:var(--accent);flex:0 0 auto}
 .local-btn:hover{border-color:rgba(255,213,79,.55);background:rgba(255,255,255,.07)}
 #localTrocar,#localSair{border:1px solid rgba(255,213,79,.35);background:rgba(255,255,255,.04);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:6px 14px;font-weight:700}
-.local-btn.trancado{opacity:.72}.local-btn.trancado .ico-svg{color:var(--muted)}
+.local-btn.trancado{opacity:.72}.local-btn.fechado{opacity:.55;filter:blur(1.2px) grayscale(.5);cursor:not-allowed}.local-btn.fechado .ico-svg{color:var(--muted)}.local-btn.trancado .ico-svg{color:var(--muted)}
 .local-btn.atual{background:linear-gradient(90deg,rgba(255,196,0,.20),rgba(255,64,129,.14));border-color:rgba(255,213,79,.65);cursor:default}
 .local-btn:not(.atual):active{transform:translateY(1px)}
 /* aba Favoritos */
@@ -956,7 +956,7 @@ button{max-width:100%;min-width:0}
     document.querySelector(".app").appendChild(aviso);return;
   }
   var hashAtStart=location.hash||"";
-  var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
   var me=null,rows=[],reserve=[],mode="login",yt={q:"",items:[]},ID=/^[A-Za-z0-9_-]{11}$/,busy=false,lastUid=undefined,myVote={};
   var dev="";try{dev=localStorage.getItem("cantaai_dev")||""}catch(e){}
   if(!dev){dev=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():("d"+Date.now()+Math.random().toString(36).slice(2));try{localStorage.setItem("cantaai_dev",dev)}catch(e){}}
@@ -1091,9 +1091,9 @@ button{max-width:100%;min-width:0}
     var org=(typeof souOrganizadorApp!=="undefined"&&souOrganizadorApp);
     locaisCache=todos.map(function(l){
       var desb=l.venue_id==="principal"||org||l.desbloqueado===true||eventosDesbloqueados.some(function(x){return x.venue_id===l.venue_id});
-      return {venue_id:l.venue_id,nome:l.nome,codigo:l.codigo,desbloqueado:desb};
+      return {venue_id:l.venue_id,nome:l.nome,codigo:l.codigo,desbloqueado:desb,aberto:l.venue_id==="principal"||l.aberto!==false};
     });
-    eventosDesbloqueados.forEach(function(l){if(!locaisCache.some(function(x){return x.venue_id===l.venue_id}))locaisCache.push({venue_id:l.venue_id,nome:l.nome,codigo:l.codigo,desbloqueado:true})});
+    eventosDesbloqueados.forEach(function(l){if(!locaisCache.some(function(x){return x.venue_id===l.venue_id}))locaisCache.push({venue_id:l.venue_id,nome:l.nome,codigo:l.codigo,desbloqueado:true,aberto:l.aberto!==false})});
     if(!locaisCache.some(function(l){return l.venue_id===localAtual.id}))locaisCache.push({venue_id:localAtual.id,nome:localAtual.nome,codigo:localAtual.codigo,desbloqueado:true});
     return locaisCache;
   }
@@ -1101,20 +1101,21 @@ button{max-width:100%;min-width:0}
     var locais=await listaLocais();
     var vis=locais;
     $("localLista").innerHTML=vis.length?vis.map(function(l){
-      var atual=l.venue_id===localAtual.id,trancado=!atual&&l.desbloqueado!==true;
-      return '<button class="local-btn'+(atual?" atual":trancado?" trancado":"")+'" type="button" data-local="'+esc(l.codigo)+'" data-trancado="'+(trancado?"1":"0")+'"'+(atual?' aria-current="true" disabled':"")+'>'+ico(trancado?"lock":"pin")+'<span class="local-btn-txt">'+esc(l.nome)+ '<small>'+(l.venue_id==="principal"?"Sem evento":atual?"Conectado":trancado?"Entrar pelo QR":"Toque para entrar")+'</small></span>'+(atual?ico("check"):trancado?ico("lock"):ico("chevron"))+'</button>';
+      var atual=l.venue_id===localAtual.id,fechado=l.venue_id!=="principal"&&l.aberto===false,trancado=!atual&&!fechado&&l.desbloqueado!==true;
+      return '<button class="local-btn'+(atual&&!fechado?" atual":fechado?" fechado":trancado?" trancado":"")+'" type="button" data-local="'+esc(l.codigo)+'" data-trancado="'+(trancado?"1":"0")+'" data-fechado="'+(fechado?"1":"0")+'"'+(fechado?' aria-disabled="true"':"")+(atual&&!fechado?' aria-current="true" disabled':"")+'>'+ico(fechado||trancado?"lock":"pin")+'<span class="local-btn-txt">'+esc(l.nome)+ '<small>'+(l.venue_id==="principal"?"Sem evento":fechado?"Evento fechado":atual?"Conectado":trancado?"Entrar pelo QR":"Toque para entrar")+'</small></span>'+(atual&&!fechado?ico("check"):fechado||trancado?ico("lock"):ico("chevron"))+'</button>';
     }).join(""):'<p class="muted">Nenhum evento desbloqueado ainda. Aponte a câmera para o QR code do telão do evento onde você está.</p>';
   }
   document.addEventListener("DOMContentLoaded",function(){pintaLocal()});
   setTimeout(function(){
     pintaLocal();
     var bt=$("localTrocar");if(bt)bt.addEventListener("click",function(){showView("local")});
-    var bs=$("localSair");if(bs)bs.addEventListener("click",function(){localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"};localOk=true;salvaLocal();reageCanal();rows=[];reserve=[];rankEm=0;load();loadRank(true);$("pmsg").textContent="Você saiu do evento. Busque suas músicas e favoritos normalmente; para entrar num evento, aponte a câmera para o QR code do telão."});
+    var bs=$("localSair");if(bs)bs.addEventListener("click",function(){var nomeSaiu=localAtual.nome;localParam="";try{localStorage.removeItem("cantaai_qr_pendente")}catch(e){}localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"};localOk=true;salvaLocal();salvaDesbloqueados();locaisCache=null;reageCanal();rows=[];reserve=[];rankEm=0;load();loadRank(true);pintaLocais();$("pmsg").textContent="Você saiu de "+nomeSaiu+". Para voltar, toque no botão do evento na aba Evento — não precisa escanear o QR de novo."});
     
     var ll=$("localLista");if(ll)ll.addEventListener("click",async function(e){
       var b=e.target.closest("button[data-local]");if(!b)return;
       var locais=await listaLocais(),l=locais.find(function(x){return x.codigo===b.getAttribute("data-local")});
       if(!l)return;
+      if(b.getAttribute("data-fechado")==="1"||l.aberto===false){var mf=$("localMsg");if(mf)mf.textContent=l.nome+" está fechado agora. Quando o telão abrir, o evento libera aqui.";return}
       if(b.getAttribute("data-trancado")==="1"||l.desbloqueado!==true){var m=$("localMsg");if(m)m.textContent="Para entrar em "+l.nome+", aponte a câmera do celular para o QR code do telão de lá. Assim sua música toca só naquele evento.";return}
       localAtual={id:l.venue_id,nome:l.nome,codigo:l.codigo};localOk=true;salvaLocal();reageCanal();
       rows=[];reserve=[];rankEm=0;load();loadRank(true);showView("inicio");
@@ -1122,6 +1123,7 @@ button{max-width:100%;min-width:0}
     });
   },0);
   resolveLocal();
+  setInterval(function(){var v=$("viewLocal");if(me&&v&&!v.hidden){locaisCache=null;pintaLocais()}},30000);
   function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
   function ico(n){return '<svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-'+n+'"></use></svg>'}
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -1351,7 +1353,9 @@ button{max-width:100%;min-width:0}
   $("sair").addEventListener("click",function(){sb.auth.signOut()});
   var recovering=/type=recovery/.test(hashAtStart),viewRec=false;
   function view(v){$("authBox").hidden=v!=="auth";$("recBox").hidden=v!=="rec";$("newBox").hidden=v!=="new";$("appBox").hidden=v!=="app";$("userBox").hidden=v!=="app";document.querySelector(".top").style.display=v==="app"?"":"none"}
-  function render(){if(recovering){view("new");return}if(me){view("app");return}view(viewRec?"rec":"auth")}
+  var sessaoRestaurando=true;
+  function temSessaoSalva(){try{return Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k)})}catch(e){return false}}
+  function render(){if(recovering){view("new");return}if(me){view("app");return}if(sessaoRestaurando&&temSessaoSalva()){$("authBox").hidden=true;$("appBox").hidden=true;$("userBox").hidden=true;return}view(viewRec?"rec":"auth")}
   function setUser(u){
     var id=u?u.id:null,anterior=lastUid,changed=id!==lastUid;lastUid=id;me=u||null;
     if(me)viewRec=false;
@@ -1363,9 +1367,20 @@ button{max-width:100%;min-width:0}
     $("err").textContent="O link expirou ou já foi usado. Toque em “Esqueci minha senha” para pedir outro.";
     try{history.replaceState(null,"",location.pathname)}catch(e){}
   }
-  sb.auth.getSession().then(function(s){setUser(s.data&&s.data.session?s.data.session.user:null)});
+  async function restaurarSessao(tentativa){
+    try{var s=await sb.auth.getSession();
+      if(s.data&&s.data.session){sessaoRestaurando=false;setUser(s.data.session.user);return}
+    }catch(e){}
+    if(temSessaoSalva()&&(tentativa||0)<4){setTimeout(function(){restaurarSessao((tentativa||0)+1)},900);return}
+    sessaoRestaurando=false;setUser(null);
+  }
+  restaurarSessao(0);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden&&!me&&temSessaoSalva()){sessaoRestaurando=true;restaurarSessao(0)}});
   sb.auth.onAuthStateChange(function(ev,sess){
     if(ev==="PASSWORD_RECOVERY")recovering=true;
+    if(ev==="INITIAL_SESSION"&&!sess&&temSessaoSalva())return; // restauração em andamento, não é logout
+    if(sess)sessaoRestaurando=false;
+    if(ev==="SIGNED_OUT")sessaoRestaurando=false;
     setUser(sess?sess.user:null);
   });
 
@@ -2571,7 +2586,7 @@ button{max-width:100%;min-width:0}
     $("who").setAttribute("aria-pressed",nome==="perfil");
     if(nome==="favoritos")loadFavoritos(false);
     if(nome==="feed")loadFeed(false)
-    if(nome==="local")pintaLocais();
+    if(nome==="local"){locaisCache=null;pintaLocais()}
     if(nome==="perfil")loadMeuSocial(false)
     if(!manterRolagem)window.scrollTo(0,0);
   }

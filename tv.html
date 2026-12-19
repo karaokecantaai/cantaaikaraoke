@@ -308,7 +308,7 @@ ol small{display:block;color:var(--muted)}
   // ==========================
   var $=function(id){return document.getElementById(id)};
   var sb=null;
-  try{ if(SUPABASE_URL&&SUPABASE_KEY) sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){}
+  try{ if(SUPABASE_URL&&SUPABASE_KEY) sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}}); }catch(e){}
   var rows=[],player=null,ytReady=false,started=false,curId=null,busy=false,gap=null,tick=null,errTimer=null,safeTimer=null;
   function say(t){$("msg").textContent=t||""}
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -486,6 +486,28 @@ ol small{display:block;color:var(--muted)}
     var sn=$("startEventoNome");if(sn)sn.textContent="Evento: "+localAtual.nome;
     pintaQR();renderSide();renderIdle();loadRank(true);
   });
+  /* v131: presença do telão — aberto enquanto a janela do telão está aberta */
+  var presencaTimer=null;
+  async function marcarPresenca(aberto){
+    if(!sb||!localAtual.id||localAtual.id==="principal")return;
+    try{await sb.rpc("marcar_presenca_evento",{p_venue:localAtual.id,p_aberto:!!aberto})}catch(e){}
+  }
+  function iniciarPresenca(){
+    marcarPresenca(true);
+    if(presencaTimer)clearInterval(presencaTimer);
+    presencaTimer=setInterval(function(){marcarPresenca(true)},20000);
+  }
+  function fecharPresencaSync(){
+    if(!localAtual.id||localAtual.id==="principal")return;
+    try{
+      var tok=null;Object.keys(localStorage).forEach(function(k){if(/^sb-.*-auth-token$/.test(k)){try{tok=JSON.parse(localStorage.getItem(k)).access_token}catch(e){}}});
+      fetch(SUPABASE_URL+"/rest/v1/rpc/marcar_presenca_evento",{method:"POST",keepalive:true,
+        headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+(tok||SUPABASE_KEY)},
+        body:JSON.stringify({p_venue:localAtual.id,p_aberto:false})}).catch(function(){});
+    }catch(e){}
+  }
+  window.addEventListener("pagehide",fecharPresencaSync);
+  window.addEventListener("beforeunload",fecharPresencaSync);
   async function filaQueryTv(){return await sb.from("fila").select("*").order("ordem").eq("venue_id",localAtual.id)}
   async function boot(){
     if(recuperando){$("loginBox").hidden=false;abrirTrocar(true);return}
@@ -508,7 +530,7 @@ ol small{display:block;color:var(--muted)}
         return;
       }
     }
-    await resolveLocalTv(typeof meu!=="undefined"?meu:null);
+    await resolveLocalTv(typeof meu!=="undefined"?meu:null);iniciarPresenca();
     $("start").hidden=false;$("logoutBtn").hidden=false;$("go").focus();
   }
   var login=$("login");
@@ -563,7 +585,7 @@ ol small{display:block;color:var(--muted)}
   $("logoutCancelar").addEventListener("click",function(){$("logoutModal").hidden=true;$("logoutBtn").focus()});
   $("logoutModal").addEventListener("click",function(e){if(e.target===this)this.hidden=true});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("logoutModal").hidden)$("logoutModal").hidden=true});
-  $("logoutConfirmar").addEventListener("click",async function(){this.disabled=true;this.textContent="Saindo...";try{await sb.auth.signOut()}catch(e){}try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}location.reload()});
+  $("logoutConfirmar").addEventListener("click",async function(){this.disabled=true;this.textContent="Saindo...";try{await marcarPresenca(false)}catch(e){}try{await sb.auth.signOut()}catch(e){}try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}location.reload()});
   $("solicitar").addEventListener("submit",async function(e){
     e.preventDefault();
     var nome=$("nomeLocal").value.trim();
@@ -573,7 +595,7 @@ ol small{display:block;color:var(--muted)}
   });
 
   $("go").addEventListener("click",function(){
-    started=true;$("start").hidden=true;$("stage").hidden=false;$("logoutBtn").hidden=false;pintaFsBtn();setTimeout(pintaFsBtn,600);$("install").hidden=true;$("qrRank").hidden=false;keepAwake();cursorIdle();
+    started=true;iniciarPresenca();$("start").hidden=true;$("stage").hidden=false;$("logoutBtn").hidden=false;pintaFsBtn();setTimeout(pintaFsBtn,600);$("install").hidden=true;$("qrRank").hidden=false;keepAwake();cursorIdle();
     try{var p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})}catch(e){}
     loadYt();
     sb.channel("telao").on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},function(){scheduleLoad()}).subscribe();
