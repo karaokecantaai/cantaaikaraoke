@@ -516,7 +516,7 @@ html{scroll-behavior:auto}
 
 /* v101: Direct (conversas 1 a 1 estilo Instagram) */
 #directBtn{position:relative;flex:0 0 auto;width:38px;height:38px;min-width:38px;min-height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid rgba(255,213,79,.45);background:rgba(16,2,9,.75);color:#ffe9a8;box-shadow:0 0 16px rgba(255,64,129,.25);cursor:pointer}
-#directBtn .badge{position:absolute;top:-7px;right:-7px;background:#ff3b30;color:#fff;border-radius:999px;min-width:21px;height:21px;display:grid;place-items:center;font-size:.75rem;font-weight:800;padding:0 5px}
+#directBtn .badge{position:absolute;top:-7px;right:-7px;z-index:3;background:#ff3b30;color:#fff;border:2px solid #2b0414;border-radius:999px;min-width:21px;height:21px;display:grid;place-items:center;font-size:.75rem;font-weight:800;padding:0 5px;box-shadow:0 4px 12px rgba(0,0,0,.45)}
 #directOverlay,#conversaOverlay{position:fixed;inset:0;z-index:62;overflow-y:auto;padding:14px;background:radial-gradient(90% 50% at 15% 0%,rgba(255,64,129,.28),transparent 60%),radial-gradient(80% 45% at 90% 5%,rgba(0,229,255,.18),transparent 60%),linear-gradient(180deg,#4a0a22,#240512)}
 #directOverlay .wrap,#conversaOverlay .wrap{max-width:560px;margin:0 auto}
 #conversaOverlay{display:flex;flex-direction:column}
@@ -1057,7 +1057,7 @@ html{scroll-behavior:auto}
     var id=u?u.id:null,anterior=lastUid,changed=id!==lastUid;lastUid=id;me=u||null;
     if(me)viewRec=false;
     render();
-    if(me&&!recovering&&changed){fotoNova=undefined;socialReset(true);renderWho();renderPerfilForm();load();garantirPerfil();adiar(function(){if(me)loadBadge()},1600);adiar(function(){if(me)loadFavoritos(true)},1200)}
+    if(me&&!recovering&&changed){fotoNova=undefined;socialReset(true);renderWho();renderPerfilForm();load();garantirPerfil();adiar(function(){if(me){loadBadge();if(typeof loadDirectBadge==="function")loadDirectBadge()}},1600);adiar(function(){if(me)loadFavoritos(true)},1200)}
     else if(!me&&changed&&anterior)navSair(); // saiu: voltar nao entra no app de novo
   }
   if(/error_code=|error=access_denied/.test(hashAtStart)){
@@ -3678,7 +3678,21 @@ html{scroll-behavior:auto}
       if(!r.error)carregarMensagens(conversaAbertaId,true).catch(function(){});
     }
   });
-  setInterval(function(){if(me&&!document.hidden)loadDirectBadge()},45000);
+  setInterval(function(){if(me&&!document.hidden)loadDirectBadge()},8000);
+  document.addEventListener("visibilitychange",function(){if(me&&!document.hidden)loadDirectBadge()});
+  window.addEventListener("focus",function(){if(me)loadDirectBadge()});
+  /* v111: tempo real (se a tabela estiver na publicacao realtime; senao vale o polling de 8s) */
+  var directRealtimeCanal=null;
+  function ligarDirectRealtime(){
+    if(!me||directRealtimeCanal||!sb.channel)return;
+    try{
+      directRealtimeCanal=sb.channel("direct-badge-"+me.id)
+        .on("postgres_changes",{event:"INSERT",schema:"public",table:"mensagens_diretas",filter:"destinatario_id=eq."+me.id},function(){loadDirectBadge()})
+        .on("postgres_changes",{event:"UPDATE",schema:"public",table:"mensagens_diretas",filter:"destinatario_id=eq."+me.id},function(){loadDirectBadge()})
+        .subscribe();
+    }catch(e){directRealtimeCanal=null}
+  }
+  setInterval(function(){if(me)ligarDirectRealtime()},5000);
 
   /* ---------- nova publicacao ---------- */
   function pubMsg(t){$("pubMsg").textContent=t}
