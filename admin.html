@@ -1,765 +1,329 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Painel do organizador | CantaAí</title>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Painel do organizador | CantaAí</title>
 <link rel="preconnect" href="https://kslruxyvunrqemydcypm.supabase.co" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js">
 <meta name="theme-color" content="#120309">
-<link rel="manifest" href="manifest-admin.json">
-<link rel="icon" type="image/png" href="adm-192.png">
-<link rel="apple-touch-icon" href="adm-192.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Painel CantaAí">
 <style>
-:root{--bg:#120309;--panel:rgba(255,255,255,.04);--panel2:rgba(255,255,255,.065);--line:rgba(255,255,255,.09);--text:#fff8f5;--muted:rgba(255,235,238,.62);--accent:#ffc233;--accent2:#ff4d7e;--danger:#ff8a7a;--ink:#1c0007;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;position:relative;isolation:isolate;background:var(--bg);color:var(--text);font:400 1.02rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:22px 18px 36px;max-width:720px;margin-inline:auto;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(90% 42% at 50% -8%,rgba(163,15,44,.48),transparent 65%),radial-gradient(55% 38% at 90% 108%,rgba(255,77,126,.12),transparent 70%),linear-gradient(180deg,#1a0410,#120309 55%,#0d0207)}
-.lights{display:none}
-.ic{width:1.08em;height:1.08em;flex:0 0 auto;vertical-align:-.18em}
-.topo{display:flex;align-items:center;gap:14px;margin-bottom:6px}
-.topo .logo{width:64px;height:64px;object-fit:contain;flex:0 0 auto}
-h1{font-size:1.45rem;font-weight:780;letter-spacing:-.02em;margin:0;line-height:1.15}
-.topo p{margin:2px 0 0}
-.muted{color:var(--muted)}
-input{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:13px 15px;font:inherit;margin:5px 0 14px;outline:none}
-input:focus{border-color:rgba(255,194,51,.65)}
-label{font-size:.82rem;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-#login{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:18px}
-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:650 .98rem system-ui,sans-serif;border-radius:999px;padding:10px 20px;border:1px solid transparent;background:linear-gradient(135deg,#ffd84d,#ffb300);color:var(--ink);cursor:pointer;transition:transform .15s,filter .15s,background .15s}
-button:hover{filter:brightness(1.06)}button:active{transform:scale(.97)}
-button:disabled{opacity:.55;cursor:wait}
-button.o{background:var(--panel);border-color:var(--line);color:var(--text)}
-button.o:hover{background:var(--panel2)}
-button.o[aria-pressed="true"]{background:rgba(255,194,51,.16);border-color:rgba(255,194,51,.55);color:var(--accent)}
+:root{--bg:#120309;--panel:rgba(255,255,255,.05);--line:rgba(255,255,255,.1);--tx:#fff8f5;--mut:rgba(255,235,238,.65);--ac:#ffc233;--danger:#ff8a7a;--ok:#7be495;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(90% 42% at 50% -8%,rgba(163,15,44,.45),transparent 65%),var(--bg);color:var(--tx);font:400 1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 16px 40px;max-width:760px;margin-inline:auto}
+.topo{display:flex;align-items:center;gap:12px}.topo img{width:56px;height:56px;object-fit:contain}
+h1{font-size:1.4rem;margin:0}h2{font-size:1.1rem;margin:26px 0 6px}.mut{color:var(--mut)}[hidden]{display:none!important}
+#msg{color:var(--ac);font-weight:600;min-height:1.4em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.card.trab{border-color:rgba(80,220,140,.55)}.card.sel{border-color:rgba(255,194,51,.7)}
+label{font-size:.8rem;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+input,select{width:100%;background:rgba(0,0,0,.35);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;margin:5px 0 12px}
+select{width:auto;margin:0;padding:8px 10px;border-radius:999px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:650 .95rem system-ui,sans-serif;border-radius:999px;padding:9px 17px;border:1px solid transparent;background:linear-gradient(135deg,#ffd84d,#ffb300);color:#1c0007;cursor:pointer}
+button:active{transform:scale(.97)}button:disabled{opacity:.55}
+button.o{background:var(--panel);border-color:var(--line);color:var(--tx)}
 button.r{background:transparent;color:var(--danger);border-color:rgba(255,138,122,.45)}
-button.r:hover{background:rgba(255,90,70,.1)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-ul{list-style:none;margin:14px 0;padding:0;display:grid;gap:10px}
-li{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px 16px}
-li.now{border-color:rgba(255,194,51,.6);background:linear-gradient(180deg,rgba(255,194,51,.09),var(--panel) 55%)}
-li.reserva{opacity:.88}
-.tag{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;border:1px solid rgba(255,194,51,.55);color:var(--accent);font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;vertical-align:middle}
-.sec{font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:16px 0 2px;color:var(--muted)}
-li .t{font-weight:700;font-size:1.08rem;letter-spacing:-.01em;overflow-wrap:anywhere}
-li .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0 4px;flex-wrap:wrap}
-.bar #cont{font-size:.92rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.bar .acoes{display:inline-flex;gap:8px;align-items:center}
-.publico{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
-.publico .lb{display:flex;align-items:center;gap:8px;font-size:.95rem;color:var(--muted);margin:2px 0}
-.publico .lb .ic{color:var(--accent2)}
-.zerarbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
-[hidden]{display:none!important}
-#msg{color:var(--accent);min-height:1.4em;font-weight:600}
-.rk{list-style:none;padding:0;margin:8px 0 4px}
-.rk li{background:none;border:0;border-radius:0;padding:9px 2px;margin:0;display:flex;align-items:center;gap:11px}
-.rk li+li{border-top:1px solid rgba(255,255,255,.06)}
-.rk .rp{font-weight:800;min-width:1.4em;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
-.rk li:nth-child(1) .rp{color:#ffd84d}.rk li:nth-child(2) .rp{color:#e8e8ec}.rk li:nth-child(3) .rp{color:#e0a070}
-.rk .rn{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
-.rk .rn small{display:block;color:var(--muted);font-weight:400}
-.rk .rm{font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
-h2.sec2{display:flex;align-items:center;gap:9px;font-size:1.08rem;font-weight:750;letter-spacing:-.01em;margin:26px 0 4px}
-h2.sec2 .ic{color:var(--accent)}
-.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:0 0 auto;display:inline-grid;place-items:center;background:linear-gradient(135deg,#4a0e1c,#7a1226);color:var(--accent);font-weight:800;font-size:1.15rem;box-shadow:0 0 0 1.5px rgba(255,194,51,.75);vertical-align:middle}
-.avatar.sm{width:32px;height:32px;font-size:.95rem}
-.avatar.lg{width:76px;height:76px;font-size:2rem}
-.quem{display:flex;align-items:center;gap:10px;margin-top:6px}
-#telaoPanel{margin:12px 0}
-#telaoFrame{width:100%;height:70vh;border:1px solid var(--line);border-radius:18px;background:#0d0207;box-shadow:0 24px 60px rgba(0,0,0,.5)}
-.avatar{position:relative;overflow:hidden}.avatar-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.avatar-inicial{display:grid;place-items:center;width:100%;height:100%}
-.acesso{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:18px}.acesso .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 12px;font:inherit}.pill{display:inline-block;padding:1px 10px;border-radius:999px;border:1px solid rgba(255,194,51,.55);color:var(--accent);font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}@media(max-width:520px){body{padding:16px 13px 30px}.topo .logo{width:52px;height:52px}h1{font-size:1.28rem}li .btns button{flex:1}}
-.keybtn{width:48px;height:40px;padding:0;border-radius:12px;background:linear-gradient(135deg,#ffd84d,#ffb300);color:var(--ink);border:1px solid rgba(255,216,77,.7);box-shadow:0 6px 18px rgba(255,179,0,.28)}.keybtn .ic{width:21px;height:21px}.login-acoes{display:flex;align-items:center;gap:10px}.senha-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:18px}.senha-card .btns{display:flex;gap:8px;flex-wrap:wrap}
-/* v124: QR de cada bar/evento */
-.rename-modal{position:fixed;inset:0;z-index:1002;display:grid;place-items:center;padding:16px;background:rgba(10,0,6,.78)}.rename-modal[hidden]{display:none}.rename-card{width:min(380px,100%);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04)),#2b0414;border:1px solid rgba(255,213,79,.5);border-radius:22px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.55);color:#fff}.rename-card h3{margin:0 0 4px;font-size:1.15rem}.rename-card p{color:#ffe9a8;font-weight:600;margin:0 0 14px;font-size:.88rem}.rename-card input{width:100%;box-sizing:border-box;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,213,79,.45);border-radius:14px;padding:12px 14px;font:inherit;margin:0 0 12px}.rename-acoes{display:flex;gap:8px}.rename-acoes button{flex:1;min-height:42px;border-radius:999px;border:1px solid rgba(255,213,79,.45);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:800;cursor:pointer}.rename-acoes button.prim{border:0;background:linear-gradient(135deg,#ffd54d,#ff9800);color:#3d0512}.rename-msg{min-height:1.2em;color:#ffb3a7!important}
-.qr-modal{position:fixed;inset:0;z-index:1001;display:grid;place-items:center;padding:16px;background:rgba(10,0,6,.78)}
-.qr-modal[hidden]{display:none}
-.qr-card{width:min(360px,100%);text-align:center;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04)),#2b0414;border:1px solid rgba(255,213,79,.5);border-radius:22px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.55);color:#fff}
-.qr-card h3{margin:0 0 4px;font-size:1.2rem}
-.qr-card .qr-sub{color:#ffe9a8;font-weight:700;margin:0 0 14px;font-size:.9rem}
-.qr-img{background:#fff;border-radius:14px;padding:12px}
-.qr-img img{display:block;width:100%;height:auto}
-.qr-link{word-break:break-all;font-size:.78rem;color:#f3e3ee;margin:12px 0}
-.qr-acoes{display:flex;gap:8px;flex-wrap:wrap}
-.qr-acoes button,.qr-acoes a{flex:1;min-width:96px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:10px 12px;border-radius:999px;border:1px solid rgba(255,213,79,.5);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));color:#fff;font:inherit;font-weight:800;cursor:pointer;text-decoration:none}
-.qr-acoes .prim{border:0;background:linear-gradient(135deg,#ffd54d,#ff9800);color:#3d0512}
-/* v144 painel organizador */
-.dash-grid{display:grid;gap:10px;margin-top:10px}.dash-card{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:15px 16px}.dash-card.trabalhando{border-color:rgba(80,220,140,.55)}.dash-card .t{font-weight:750;font-size:1.05rem}.dash-meta{color:var(--muted);font-size:.92rem;margin-top:3px;overflow-wrap:anywhere}.dash-nums{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.dash-nums span{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:.88rem}.pill.ok{color:#7be495;border-color:rgba(80,220,140,.6)}.pill.off{color:var(--muted);border-color:var(--line)}.pill.pend{color:var(--accent)}.pill.rev{color:var(--danger);border-color:rgba(255,138,122,.5)}.dash-card .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.dash-card .btns button{padding:8px 14px;font-size:.92rem}.versao{text-align:center;color:var(--muted);font-size:.8rem;margin-top:22px}
-</style>
-</head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12.5" rx="2"/><path d="M9 20.5h6M12 17v3.5"/></symbol>
-<symbol id="i-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h11"/></symbol>
-<symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-4 0h8"/></symbol>
-<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></symbol>
-<symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2M6.5 7l1 12a2 2 0 0 0 2 1.8h5a2 2 0 0 0 2-1.8l1-12M10 11v6M14 11v6"/></symbol>
-<symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4.5 19.5h15"/></symbol>
-<symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3.2 4M17 5h3a3 3 0 0 1-3.2 4M12 14v3m-4 3h8m-6.5-3h5l.7 3H8.8z"/></symbol>
-<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 20c.6-3.2 3-5 6-5s5.4 1.8 6 5M16 5.6a3.5 3.5 0 0 1 0 5.9M17.8 15.3c1.8.7 2.9 2.3 3.2 4.7"/></symbol>
-<symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></symbol>
-<symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9a8 8 0 1 1-.6 6"/><path d="M4 4.5V9h4.5"/></symbol>
-<symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3M16.5 7l3 3M13.8 9.7l2.2 2.2"/></symbol></defs></svg>
-<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-<button class="o" id="install" type="button" hidden style="position:fixed;top:12px;right:12px;z-index:20"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Instalar como app</button>
-<p class="muted" id="iosHint" hidden style="margin:0 0 8px">No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p>
-  <p class="muted" id="instHint" hidden style="margin-top:0">Para instalar no Android: toque nos três pontinhos do Chrome e escolha “Instalar app” ou “Adicionar à tela inicial”. Se você abriu por um link do WhatsApp, abra no Chrome.</p>
-<div class="topo"><img class="logo" width="64" height="64" decoding="async" src="logo-cantaai.png" alt="CantaAí Karaokê"><div><h1>Painel do organizador</h1><p class="muted">CantaAí · controle da fila ao vivo</p></div></div>
-<p id="msg" role="status">Carregando painel…</p>
-<p id="painelRetry" hidden><button class="o" type="button" onclick="location.reload()">Tentar de novo</button></p>
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;border:1px solid var(--line);font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-left:6px}
+.pill.ok{color:var(--ok);border-color:rgba(80,220,140,.6)}.pill.pend{color:var(--ac);border-color:rgba(255,194,51,.55)}.pill.rev{color:var(--danger);border-color:rgba(255,138,122,.5)}
+.nums{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.nums span{border:1px solid var(--line);border-radius:999px;padding:2px 11px;font-size:.88rem}
+.t{font-weight:750;font-size:1.05rem;overflow-wrap:anywhere}.meta{color:var(--mut);font-size:.92rem;overflow-wrap:anywhere}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+ol.rk{padding-left:1.4em}ol.rk li{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.versao{text-align:center;color:var(--mut);font-size:.8rem;margin-top:24px}
+</style></head><body>
+<div class="topo"><img src="logo-cantaai.png" alt="CantaAí"><div><h1>Painel do organizador</h1><p class="mut" style="margin:2px 0 0">CantaAí · bares, eventos e fila ao vivo</p></div></div>
+<p id="msg" role="status"></p>
+
+<form id="login" class="card">
+<label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
+<label for="pw">Senha</label><input id="pw" type="password" autocomplete="current-password" required>
+<div class="btns"><button type="submit" id="entrarBtn">Entrar</button>
+<button class="o" type="button" id="esqueciBtn">Esqueci minha senha</button></div>
+<p class="mut" style="margin:16px 0 8px">Bar / evento novo?</p>
+<button class="o" type="button" id="abrirCad">Criar perfil do bar / evento</button>
+</form>
+
+<form id="cadastro" class="card" hidden>
+<h2 style="margin-top:0">Criar perfil do bar / evento</h2>
+<p class="mut">Crie o login do bar/evento. Depois, o organizador autoriza o acesso ao telão e a este painel.</p>
+<label>Nome do bar / evento</label><input id="cadNome" maxlength="80" required>
+<label>E-mail</label><input id="cadEmail" type="email" autocomplete="username" required>
+<label>Senha (mínimo 6)</label><input id="cadSenha" type="password" autocomplete="new-password" required>
+<div class="btns"><button type="submit">Criar e pedir autorização</button>
+<button class="o" type="button" id="cadVoltar">Voltar</button></div>
+</form>
+
+<section id="aguardando" class="card" hidden>
+<h2 style="margin-top:0">Acesso de bar / evento</h2>
+<p class="mut" id="aguardandoTxt"></p>
+<label>Nome do bar / evento</label><input id="nomeLocal" maxlength="80">
+<div class="btns"><button id="pedirBtn" type="button">Solicitar autorização</button>
+<button class="o" id="sair1" type="button">Sair</button></div>
+</section>
+
+<main id="painel" hidden>
+<div class="bar"><strong id="quem"></strong>
+<span class="btns" style="margin:0"><button class="o" id="atualizarBtn" type="button">Atualizar</button>
+<button class="o" id="telaoBtn" type="button">Abrir telão</button>
+<button class="o" id="sairBtn" type="button">Sair</button></span></div>
+
+<div id="orgBox" hidden>
+<h2>Bares e eventos</h2>
+<p class="mut">Quem está trabalhando agora. Revogar corta o acesso na hora (inadimplência); excluir apaga o perfil do bar de vez. Zerar vale só para aquele evento.</p>
+<div id="bares"><p class="mut">Carregando bares…</p></div>
+</div>
+
+<h2 id="filaTitulo">Fila</h2>
+<p class="mut" id="filaSub"></p>
+<div id="fila"><p class="mut">Carregando fila…</p></div>
+<div class="btns" id="zerarBox" hidden>
+<button class="r" id="zerarFilaBtn" type="button">Zerar fila deste evento</button>
+<button class="r" id="zerarRkBtn" type="button">Zerar ranking deste evento</button>
+</div>
+<h2>Ranking da noite</h2>
+<ol class="rk" id="rk"><li class="mut">Carregando…</li></ol>
+</main>
+<p class="versao">v148 · painel novo</p>
+
 <script>
-/* v145: vigia independente — roda antes da biblioteca do banco.
-   Se algo travar (rede, biblioteca, sessao), mostra o login com o
-   motivo em vez de ficar em "Carregando painel..." para sempre. */
-window.__painelVigia=setTimeout(function(){
-  var m=document.getElementById("msg"),l=document.getElementById("login"),
-      pn=document.getElementById("painel"),so=document.getElementById("solicitar"),
-      rt=document.getElementById("painelRetry");
-  if(!m||!/Carregando painel/.test(m.textContent))return;
-  if(pn&&!pn.hidden)return; if(so&&!so.hidden)return;
-  if(l)l.hidden=false; if(rt)rt.hidden=false;
-  m.textContent="O painel demorou para carregar (rede ou sessão). Entre de novo abaixo ou toque em Tentar de novo. Se já estava logado, recarregar costuma resolver.";
-},7000);
-/* v146: abertura instantanea — se ja entrou neste aparelho, o painel
-   aparece na hora com a ultima fila/listas guardadas, enquanto a
-   sessao confirma atras. Acoes continuam validadas no servidor. */
-window.__painelInstant=false;
-document.addEventListener("DOMContentLoaded",function(){
+"use strict";
+var URLB="https://kslruxyvunrqemydcypm.supabase.co",KEY="sb_publishable_a_NNO4c1SjRIlt5arTEKQA_JCsMVtld";
+var $=function(id){return document.getElementById(id)};
+var sess=null,org=false,meu=null,bares=[],sel={id:"principal",nome:"CantaAí Karaokê (principal)",codigo:"principal"};
+try{sess=JSON.parse(localStorage.getItem("cantaai_painel_sess")||"null")}catch(e){}
+function esc(s){return String(s==null?"":s).replace(/[&<>\"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function msg(t){$("msg").textContent=t||""}
+function salvarSess(){try{sess?localStorage.setItem("cantaai_painel_sess",JSON.stringify(sess)):localStorage.removeItem("cantaai_painel_sess")}catch(e){}}
+async function api(path,opt){
+  opt=opt||{};var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},9000);
+  var h={"apikey":KEY,"Content-Type":"application/json"};
+  if(sess&&sess.access_token)h.Authorization="Bearer "+sess.access_token;
+  if(opt.prefer)h.Prefer=opt.prefer;
   try{
-    var c=JSON.parse(localStorage.getItem("cantaai_painel_cache")||"null");
-    var temToken=false;
-    for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("sb-")===0&&k.indexOf("-auth-token")>0&&localStorage.getItem(k)){temToken=true;break}}
-    if(!c||!temToken||Date.now()-c.ts>7*864e5)return;
-    var pn=document.getElementById("painel");if(!pn)return;
-    pn.hidden=false;window.__painelInstant=true;
-    var m=document.getElementById("msg");if(m)m.textContent="Painel carregado · atualizando…";
-    if(c.cont)document.getElementById("cont").textContent=c.cont;
-    if(c.lista)document.getElementById("lista").innerHTML=c.lista;
-    if(c.rk)document.getElementById("rk").innerHTML=c.rk;
-    if(c.org){document.getElementById("dashBox").hidden=false;document.getElementById("acessosBox").hidden=false;
-      if(c.dash)document.getElementById("dashLista").innerHTML=c.dash;
-      if(c.acessos)document.getElementById("acessos").innerHTML=c.acessos;}
-    if(c.localNome)document.getElementById("localNome").textContent=c.localNome;
-  }catch(e){}
-});
-</script>
-
-<form id="login" hidden>
-  <label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
-  <label for="pw">Senha</label><input id="pw" type="password" autocomplete="current-password" required>
-  <div class="login-acoes"><button type="submit"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Entrar</button><button class="keybtn" id="forgot" type="button" aria-label="Esqueci minha senha" title="Esqueci minha senha"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg></button></div>
-  <p class="muted" style="margin:16px 0 8px">Bar / evento novo?</p>
-  <button class="o" id="abrirCadastro" type="button">Criar perfil do bar / evento</button>
-</form>
-
-<form id="cadastro" class="senha-card" hidden>
-  <h2 class="sec2" style="margin-top:0">Criar perfil do bar / evento</h2>
-  <p class="muted">Crie o login do seu bar ou evento. Depois do cadastro, o organizador precisa autorizar o acesso ao telão e a este painel.</p>
-  <label for="cadNome">Nome do bar / evento</label><input id="cadNome" type="text" placeholder="Ex.: Bar do Zé" maxlength="80" autocomplete="organization" required>
-  <label for="cadEmail">E-mail</label><input id="cadEmail" type="email" placeholder="E-mail do bar / evento" autocomplete="username" required>
-  <label for="cadSenha">Senha (mínimo 6 caracteres)</label><input id="cadSenha" type="password" autocomplete="new-password" required>
-  <label for="cadSenha2">Repita a senha</label><input id="cadSenha2" type="password" autocomplete="new-password" required>
-  <div class="btns"><button type="submit">Criar perfil e pedir autorização</button><button class="o" id="cadVoltar" type="button">Voltar</button></div>
-  <p class="muted" id="cadMsg" role="status"></p>
-</form>
-
-<form id="recuperar" class="senha-card" hidden>
-  <h2 class="sec2" style="margin-top:0">Recuperar senha</h2>
-  <p class="muted">Digite o e-mail da conta do bar/evento. Enviaremos um link para criar uma nova senha.</p>
-  <label for="recEmail">E-mail</label><input id="recEmail" type="email" autocomplete="username" required>
-  <div class="btns"><button type="submit">Enviar link</button><button class="o" id="recVoltar" type="button">Voltar</button></div>
-  <p class="muted" id="recMsg" role="status"></p>
-</form>
-<form id="trocarSenha" class="senha-card" hidden>
-  <h2 class="sec2" style="margin-top:0" id="trocarTitulo">Trocar senha</h2>
-  <div id="atualWrap"><label for="senhaAtual">Senha atual</label><input id="senhaAtual" type="password" autocomplete="current-password"></div>
-  <label for="senhaNova">Nova senha (mínimo 6 caracteres)</label><input id="senhaNova" type="password" autocomplete="new-password" required>
-  <label for="senhaNova2">Repita a nova senha</label><input id="senhaNova2" type="password" autocomplete="new-password" required>
-  <div class="btns"><button type="submit">Salvar nova senha</button><button class="o" id="trocarCancelar" type="button">Cancelar</button></div>
-  <p class="muted" id="trocarMsg" role="status"></p>
-</form>
-
-<section id="solicitar" class="acesso" hidden>
-  <h2 class="sec2" style="margin-top:0">Acesso de bar / evento</h2>
-  <p class="muted" id="solicitarTxt">Você entrou com seu próprio login. Para usar o telão e este painel, peça a autorização do organizador — ele aprova no painel dele.</p>
-  <label for="nomeLocal">Nome do bar / evento</label>
-  <input id="nomeLocal" type="text" placeholder="Ex.: Bar do Zé" maxlength="80">
-  <div class="btns"><button id="pedirAcesso" type="button">Solicitar autorização</button><button class="keybtn" type="button" data-trocar-senha aria-label="Trocar senha" title="Trocar senha"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg></button><button class="o" id="sairSolicitar" type="button">Sair</button></div>
-  <p class="muted" id="solicitarMsg" role="status"></p>
-</section>
-
-<section id="painel" hidden>
-  <div class="bar"><strong id="cont"></strong><span class="acoes"><button class="o" id="teladoBtn" type="button" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-monitor"/></svg>Telão</button><button class="o" id="telaoFullBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>Tela cheia</button><button class="o" id="telaoAbaBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-monitor"/></svg>Abrir em aba</button><button class="keybtn" type="button" data-trocar-senha aria-label="Trocar senha" title="Trocar senha"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg></button><button class="o" id="sair" type="button"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg>Sair</button></span></div>
-  <div id="telaoPanel" hidden><iframe id="telaoFrame" data-src="tv.html" title="Telão CantaAí" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-  <div id="localBar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0">
-    <span class="muted" style="font-size:.82rem;letter-spacing:.06em;text-transform:uppercase">Evento</span>
-    <strong id="localNome">CantaAí Karaokê</strong>
-    <select id="localSel" hidden aria-label="Trocar de evento"></select>
-    <button class="o" id="editarNomeBtn" type="button" hidden>Editar nome</button><span class="muted" id="localLink"></span>
-  </div>
-  <ul id="lista" aria-label="Fila"></ul>
-  <h2 class="sec2"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>Ranking da noite</h2>
-  <ol id="rk" class="rk" aria-label="Ranking"></ol>
-  <div id="dashBox" hidden>
-    <h2 class="sec2">Bares e eventos</h2>
-    <p class="muted">Quem está trabalhando agora, fila de cada evento e ações do organizador. Revogar corta o acesso na hora (inadimplência); excluir apaga o perfil do bar de vez.</p>
-    <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="o" id="dashAtualizar" type="button">Atualizar lista</button></div>
-    <div id="dashLista" class="dash-grid"><p class="muted">Carregando bares e eventos…</p></div>
-  </div>
-  <div id="acessosBox" hidden>
-    <h2 class="sec2">Pedidos de acesso</h2>
-    <p class="muted">Quem você aprovar entra com o login dele no telão e neste painel, sem ver os botões de zerar. Você pode revogar a qualquer momento.</p>
-    <ul id="acessos"></ul>
-  </div>
-  <div class="zerarbtns">
-    <button class="r" id="zerar" type="button"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg>Zerar ranking (novo evento)</button>
-    <button class="r" id="zerarFila" type="button"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Zerar fila de cantores</button>
-  </div>
-<p class="versao">v146</p>
-</section>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')}</script>
-<script>
-(function(){
-  // ====== CONFIGURAÇÃO ======
-  var SUPABASE_URL = "https://kslruxyvunrqemydcypm.supabase.co";
-  var SUPABASE_KEY = "sb_publishable_a_NNO4c1SjRIlt5arTEKQA_JCsMVtld";
-  // ==========================
-  var $=function(id){return document.getElementById(id)};
-  var msg=$("msg"),login=$("login"),painel=$("painel"),lista=$("lista"),cont=$("cont");
-  var sb=null,started=false,pubTimer=null;
-  try{ if(SUPABASE_URL&&SUPABASE_KEY) sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:/access_token|refresh_token|type=recovery/.test(location.hash),storage:window.localStorage,lock:function(_n,_t,fn){return fn()}}}) /* v146: sem trava entre abas (app+telão+painel disputavam a sessao e o getSession esperava) */; }catch(e){}
-  if(!sb){msg.textContent=(SUPABASE_URL&&SUPABASE_KEY)?"Não foi possível carregar o sistema de login. Verifique a internet e recarregue a página.":"Preencha SUPABASE_URL e SUPABASE_KEY no início do código deste arquivo.";return}
-  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-  function fmt(n){return Number(n).toFixed(1).replace(".",",")}
-
-  /* ---------- perfis (nome e foto) ---------- */
-  var perfis={},perfisEm=0,perfisBusy=false;
-  try{perfis=JSON.parse(localStorage.getItem("cantaai_perfis_nomes")||"{}")}catch(e){}
-  /* v146: so os perfis de quem esta na fila/ranking (antes: TODOS os
-     perfis com foto em base64, segurando a abertura do painel) */
-  async function loadPerfis(ids){
-    var falta=(ids||[]).filter(function(id){return id&&!(perfis[id]&&perfis[id].foto!==undefined)});
-    if(perfisBusy||!falta.length)return false;
-    perfisBusy=true;var mudou=false;
-    try{
-      var r=await comPrazo(sb.from("perfis").select("user_id,nome,foto").in("user_id",falta.slice(0,60)),6000);
-      if(!r.error){(r.data||[]).forEach(function(p){perfis[p.user_id]=p;mudou=true});
-        falta.forEach(function(id){if(!perfis[id])perfis[id]={user_id:id,nome:"",foto:""}});
-        perfisEm=Date.now();
-        try{var nomes={};Object.keys(perfis).forEach(function(k){nomes[k]={user_id:k,nome:perfis[k].nome||""}});localStorage.setItem("cantaai_perfis_nomes",JSON.stringify(nomes))}catch(e){}}
-    }catch(e){}
-    perfisBusy=false;return mudou;
+    var r=await fetch(URLB+path,{method:opt.method||"GET",headers:h,body:opt.body?JSON.stringify(opt.body):undefined,signal:ctl.signal});
+    var txt=await r.text(),data=null;try{data=txt?JSON.parse(txt):null}catch(e){}
+    if(!r.ok)throw new Error((data&&(data.message||data.msg||data.error_description||data.hint))||("Erro "+r.status));
+    return data;
+  }finally{clearTimeout(tm)}
+}
+function rpc(nome,args){return api("/rest/v1/rpc/"+nome,{method:"POST",body:args||{}})}
+async function renovar(){
+  if(!sess||!sess.refresh_token)return false;
+  try{var d=await api("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:sess.refresh_token}});
+    if(d&&d.access_token){sess=d;salvarSess();return true}}catch(e){}
+  return false;
+}
+function mostrar(id){["login","cadastro","aguardando","painel"].forEach(function(x){$(x).hidden=x!==id})}
+async function entrarPainel(){
+  mostrar("painel");msg("Carregando…");
+  var res=await Promise.allSettled([rpc("e_organizador"),rpc("meu_acesso_evento")]);
+  org=res[0].status==="fulfilled"&&res[0].value===true;
+  meu=res[1].status==="fulfilled"?(Array.isArray(res[1].value)?res[1].value[0]:res[1].value):null;
+  if(!org&&!(meu&&meu.status==="aprovado"&&(!meu.expira_em||new Date(meu.expira_em)>new Date()))){
+    mostrar("aguardando");
+    $("aguardandoTxt").textContent=meu?("Seu pedido está como: "+meu.status+". O organizador aprova no painel dele; quando aprovar, recarregue esta página.")
+      :"Você entrou com seu login. Peça a autorização do organizador para usar o telão e este painel.";
+    if(meu&&meu.nome_local)$("nomeLocal").value=meu.nome_local;
+    msg("");return;
   }
-  function salvaSnapshot(){
-    try{
-      var limpa=function(h){return String(h||"").replace(/src="data:[^"]*"/g,'src=""').slice(0,60000)};
-      var c={ts:Date.now(),org:souOrganizador,cont:cont.textContent,lista:limpa(lista.innerHTML),
-        rk:limpa($("rk").innerHTML),localNome:localAtual.nome};
-      if(souOrganizador){c.dash=limpa($("dashLista").innerHTML);c.acessos=limpa($("acessos").innerHTML)}
-      localStorage.setItem("cantaai_painel_cache",JSON.stringify(c));
-    }catch(e){}
+  if(!org){sel={id:String(meu.user_id||meu.venue_id),nome:meu.nome_local||"Meu evento",codigo:meu.codigo||""}}
+  $("quem").textContent=org?"Organizador":sel.nome;
+  $("orgBox").hidden=!org;$("zerarBox").hidden=!org;
+  msg("");
+  if(org)carregarBares();
+  carregarFila();carregarRk();
+}
+async function carregarBares(){
+  try{
+    var d=await rpc("painel_organizador_eventos");
+    bares=Array.isArray(d)?d:[];
+    renderBares();
+  }catch(e){
+    $("bares").innerHTML='<p class="mut">Não consegui listar os bares: '+esc(e.message)+' — rode o SQL painel-v148-tudo-em-um.sql e toque em Atualizar.</p>';
   }
-  function nomePerfil(i){var p=i&&perfis[i.user_id];return (p&&p.nome)||(i&&i.nome)||"Cantor"}
-  function fotoValida(f){ // aceita foto salva (data URL) ou endereco https; limpa espacos/quebras
-    if(typeof f!=="string")return "";
-    f=f.trim().replace(/\s+/g,"");
-    if(/^data:image\/(jpeg|jpg|png|webp|gif|avif);base64,[A-Za-z0-9+/=]+$/.test(f))return f;
-    if(/^https?:\/\/[^\s"'<>]+$/.test(f))return f;
-    return "";
-  }
-  function avatarHtml(i,cls){ // foto de perfil dentro da bolinha; inicial atras, nunca bolinha vazia
-    var p=i&&perfis[i.user_id],nome=nomePerfil(i);
-    var inicial=esc(nome.trim().charAt(0).toUpperCase()||"?");
-    var foto=fotoValida(p&&p.foto)||fotoValida(i&&i.foto);
-    if(foto)
-      return '<span class="avatar avatar-foto '+(cls||"")+'" aria-hidden="true"><span class="avatar-inicial">'+inicial+'</span><img src="'+esc(foto)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>';
-    return '<span class="avatar '+(cls||"")+'" aria-hidden="true">'+inicial+'</span>';
-  }
-  var mainRows=[],reserveRows=[];
-  function itemHtml(i,rotulo,reserva){
-    var now=i.status==="cantando";
-    var h='<li class="'+(now?"now":reserva?"reserva":"")+'"><div class="t">'+rotulo+esc(i.musica)+(reserva?'<span class="tag">Reserva</span>':"")+'</div><div class="muted quem">'+avatarHtml(i,"sm")+"<span>"+esc(nomePerfil(i))+(reserva?" · entra na fila quando o cantor for chamado":"")+"</span></div><div class=\"btns\">"+
-      (now?'<button data-a="fim" data-id="'+i.id+'"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Concluir</button>':'<button data-a="chamar" data-id="'+i.id+'"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg>Chamar ao palco</button>')+
-      '<button class="r" data-a="del" data-id="'+i.id+'"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Remover</button></div>';
-    if(now){
-      h+='<div class="publico"><div class="lb" id="pub" data-id="'+i.id+'"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Público ao vivo: carregando…</span></div></div>';
-    }
-    return h+'</li>';
-  }
-  function renderFila(){
-    var wait=mainRows.filter(function(i){return i.status==="aguardando"}).length;
-    cont.textContent=wait+" na espera"+(reserveRows.length?" · "+reserveRows.length+" na reserva":"");
-    var pos=0,h=mainRows.map(function(i){
-      if(i.status==="cantando")return itemHtml(i,"No palco: ",false);
-      pos++;return itemHtml(i,pos+". ",false);
-    }).join("");
-    if(!mainRows.length)h='<li class="muted">Nenhum pedido na fila principal por enquanto.</li>';
-    if(reserveRows.length){
-      h+='<li class="sec" style="background:none;border:0;padding:0">Reserva (dá para chamar direto daqui)</li>';
-      h+=reserveRows.map(function(i){return itemHtml(i,"",true)}).join("");
-    }
-    lista.innerHTML=h;
-  }
-  var loadBusy=false;
-  async function load(){
-    if(loadBusy)return;loadBusy=true;
-    var cols="id,musica,status,user_id,device_id,nome,venue_id";
-    var res=await Promise.all([
-      comPrazo(sb.from("fila").select(cols+",ordem").order("ordem").eq("venue_id",localAtual.id),8000).catch(function(e){return{error:{message:(e&&e.message)||"tempo esgotado"}}}),
-      comPrazo(sb.from("pedidos").select(cols).eq("status","aguardando").is("fila_seq",null).order("id").eq("venue_id",localAtual.id),8000).catch(function(){return{error:{message:"tempo esgotado"}}})
-    ]);
-    loadBusy=false;
-    var r=res[0],rv=res[1];
-    if(r.error){msg.textContent="Erro ao carregar a fila: "+(r.error.message||r.error.code||"erro")+". Verifique a internet e recarregue a página.";$("painelRetry").hidden=false;return}
-    mainRows=r.data||[];reserveRows=rv.error?[]:(rv.data||[]);
-    renderFila();pubUpdate();loadRank();salvaSnapshot();
-    var ids=mainRows.concat(reserveRows).map(function(i){return i.user_id});
-    loadPerfis(ids).then(function(mudou){if(mudou){renderFila();salvaSnapshot()}});
-  }
-  function findRow(id){
-    return mainRows.concat(reserveRows).find(function(i){return Number(i.id)===id})||null;
-  }
-  function sameSinger(a,b){
-    if(!a||!b)return false;
-    if(a.user_id&&b.user_id)return String(a.user_id)===String(b.user_id);
-    return !!(a.device_id&&b.device_id&&String(a.device_id)===String(b.device_id));
-  }
-  async function loadRank(){
-    var r=await sb.from("ranking").select("posicao,user_id,nome,media,apresentacoes").order("posicao").limit(10).eq("venue_id",localAtual.id);
-    if(r.error)return;
-    $("rk").innerHTML=r.data.length?r.data.map(function(x){return '<li><span class="rp">'+x.posicao+"</span>"+avatarHtml(x,"sm")+'<span class="rn">'+esc(nomePerfil(x))+"<small>"+x.apresentacoes+(x.apresentacoes===1?" música":" músicas")+'</small></span><span class="rm">'+(Number(x.media)>0?fmt(x.media):"—")+"</span></li>"}).join(""):'<li class="muted">Ainda sem notas.</li>';
-  }
-  /* (ranking busca foto so dos 10, atras) */
-  async function pubUpdate(){
-    var el=$("pub");if(!el)return;
-    var v=await sb.rpc("votos_resumo",{p_pedido:Number(el.getAttribute("data-id"))});
-    var r=v.data&&v.data[0];
-    el.innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>'+((r&&r.total>0)?("Público ao vivo: média "+fmt(r.media)+" ("+r.total+(r.total===1?" voto)":" votos)")):"Público ao vivo: sem votos ainda")+'</span>';
-  }
-  var souOrganizador=false,meuAcesso=null;
-  /* v119: local independente */
-  function slugEvento(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"principal"}
-  var localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"},localOk=false,locaisAdmin=[];
-  try{var lcA=JSON.parse(localStorage.getItem("cantaai_local_admin")||"null");if(lcA&&lcA.id)localAtual=lcA}catch(e){}
-  function pintaLocalAdmin(){
-    $("localNome").textContent=localAtual.nome;
-    var eb=$("editarNomeBtn");if(eb)eb.hidden=(localAtual.id==="principal");
-    var link=new URL("app.html",location.href).href+(localAtual.codigo!=="principal"?"?local="+encodeURIComponent(localAtual.codigo):"");
-    $("localLink").textContent="Link/QR dos cantores: "+link;
-    var sel=$("localSel");
-    if(souOrganizador&&locaisAdmin.length>1){sel.hidden=false;sel.innerHTML=locaisAdmin.map(function(l){return '<option value="'+esc(l.venue_id)+'"'+(l.venue_id===localAtual.id?" selected":"")+'>'+esc(l.nome)+'</option>'}).join("")}
-    else sel.hidden=true;
-    var fr=$("telaoFrame");if(fr){var src="tv.html"+(localAtual.codigo!=="principal"?"?local="+encodeURIComponent(localAtual.codigo):"");fr.setAttribute("data-src",src);if(fr.getAttribute("src"))fr.setAttribute("src",src)}
-  }
-  async function carregaLocaisAdmin(){
-    /* v146: reparo fora do caminho critico (1x/dia, atras) */
-    try{if(Date.now()-Number(localStorage.getItem("cantaai_reparo_locais")||0)>864e5){localStorage.setItem("cantaai_reparo_locais",String(Date.now()));setTimeout(function(){sb.rpc("reparar_locais_aprovados").then(function(){},function(){})},4000)}}catch(e){}
-    try{var r=await sb.rpc("listar_locais_admin");if(!r.error&&r.data){locaisAdmin=r.data;localOk=true}}catch(e){}
-    if(!souOrganizador&&meuAcesso&&meuAcesso.venue_id){try{var g=await sb.rpc("garantir_meu_local");if(!g.error&&g.data&&g.data[0]){localAtual={id:g.data[0].venue_id,nome:g.data[0].nome,codigo:g.data[0].codigo};localOk=true}else throw 0}catch(e){localAtual={id:meuAcesso.venue_id,nome:meuAcesso.nome_local||"Bar / evento",codigo:meuAcesso.codigo||slugEvento(meuAcesso.nome_local)};localOk=true}}
-    else if(souOrganizador&&locaisAdmin.length){var achou=locaisAdmin.find(function(l){return l.venue_id===localAtual.id});if(achou)localAtual={id:achou.venue_id,nome:achou.nome,codigo:achou.codigo};else localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"}}
-    pintaLocalAdmin();
-  }
-  document.addEventListener("change",function(e){
-    if(e.target&&e.target.id==="localSel"){
-      var l=locaisAdmin.find(function(x){return x.venue_id===e.target.value});if(!l)return;
-      localAtual={id:l.venue_id,nome:l.nome,codigo:l.codigo};
-      try{localStorage.setItem("cantaai_local_admin",JSON.stringify(localAtual))}catch(err){}
-      pintaLocalAdmin();load();msg.textContent="Agora você está controlando: "+l.nome+". Fila e ranking são só deste evento.";
-    }
-  });
-  function fmtData(iso){try{return new Date(iso).toLocaleDateString("pt-BR")}catch(e){return ""}}
-  function comPrazo(p,ms){return Promise.race([Promise.resolve(p),new Promise(function(_,rej){setTimeout(function(){rej(new Error("tempo esgotado"))},ms)})])}
-  async function show(){
-    if(recuperando){abrirTrocar(true);return}
-    if(!window.__painelInstant)msg.textContent="Carregando painel…";
-    /* v146: sessao + organizador + acesso TODOS ao mesmo tempo
-       (antes a sessao segurava as outras duas conferencias) */
-    var tudo=await Promise.all([
-      comPrazo(sb.auth.getSession(),6000).then(function(x){return{x:x}}).catch(function(e){return{erro:e}}),
-      comPrazo(sb.rpc("e_organizador"),6000).catch(function(e){return{data:false,error:{message:(e&&e.message)||"tempo esgotado"}}}),
-      comPrazo(sb.rpc("meu_acesso_evento"),6000).catch(function(e){return{data:null,error:{message:(e&&e.message)||"tempo esgotado"}}})
-    ]);
-    if(tudo[0].erro){var e=tudo[0].erro;login.hidden=false;painel.hidden=true;$("solicitar").hidden=true;$("painelRetry").hidden=false;msg.textContent="Demorou para confirmar sua sessão ("+((e&&e.message)||"tempo esgotado")+"). Confira a internet e toque em Tentar de novo — ou entre de novo abaixo.";return}
-    var s=tudo[0].x;
-    if(!(s.data&&s.data.session)){try{localStorage.removeItem("cantaai_painel_cache")}catch(e){}login.hidden=false;painel.hidden=true;$("solicitar").hidden=true;msg.textContent="";return}
-    var par=[tudo[1],tudo[2]];
-    var o=par[0];
-    souOrganizador=(o.data===true);
-    if(!souOrganizador){
-      var ac=par[1];
-      meuAcesso=(!ac.error&&ac.data&&ac.data[0])?ac.data[0]:null;
-      var aprovado=meuAcesso&&meuAcesso.status==="aprovado"&&(!meuAcesso.expira_em||new Date(meuAcesso.expira_em)>new Date());
-      if(!aprovado){
-        login.hidden=true;$("cadastro").hidden=true;painel.hidden=true;$("solicitar").hidden=false;var nomeSalvo=(meuAcesso&&meuAcesso.nome_local)||localStorage.getItem("cantaai_nome_local")||((s.data.session.user.user_metadata||{}).nome_local)||"";if(nomeSalvo)$("nomeLocal").value=nomeSalvo;
-        if(meuAcesso&&meuAcesso.status==="pendente"){$("solicitarTxt").textContent="Pedido enviado"+(meuAcesso.nome_local?" ("+meuAcesso.nome_local+")":"")+". Aguarde o organizador aprovar — depois é só recarregar esta página.";$("pedirAcesso").textContent="Reenviar pedido"}
-        else if(meuAcesso&&meuAcesso.status==="recusado")$("solicitarTxt").textContent="Seu pedido não foi aprovado pelo organizador. Fale com ele e, se ele autorizar, solicite de novo.";
-        else if(meuAcesso&&meuAcesso.status==="revogado")$("solicitarTxt").textContent="Seu acesso foi revogado pelo organizador. Para voltar a usar, solicite uma nova autorização.";
-        else if(meuAcesso&&meuAcesso.status==="aprovado")$("solicitarTxt").textContent="Sua autorização venceu"+(meuAcesso.expira_em?" em "+fmtData(meuAcesso.expira_em):"")+". Solicite a renovação ao organizador.";
-        else if(ac.error)$("solicitarTxt").textContent="O acesso de bar/evento ainda não foi ativado no sistema. Avise o organizador.";
-        return;
+}
+function statusBar(b){
+  if(b.venue_id==="principal")return["Telão principal","ok"];
+  if(b.status==="pendente")return["Aguardando aprovação","pend"];
+  if(b.status==="revogado")return["Revogado","rev"];
+  if(b.status==="recusado")return["Recusado","rev"];
+  if(b.expira_em&&new Date(b.expira_em)<=new Date())return["Vencido","rev"];
+  var visto=b.ultimo_visto?new Date(b.ultimo_visto).getTime():0;
+  if(b.aberto&&Date.now()-visto<120000)return["Trabalhando agora","ok"];
+  return["Aprovado · telão fechado",""];
+}
+function renderBares(){
+  if(!bares.length){$("bares").innerHTML='<p class="mut">Nenhum bar/evento ainda.</p>';return}
+  $("bares").innerHTML=bares.map(function(b){
+    var st=statusBar(b),principal=b.venue_id==="principal",selAqui=sel.id===String(b.venue_id);
+    var h='<div class="card'+(st[0]==="Trabalhando agora"?" trab":"")+(selAqui?" sel":"")+'">'
+      +'<div class="t">'+esc(b.nome)+'<span class="pill '+st[1]+'">'+st[0]+'</span>'+(selAqui?'<span class="pill pend">Controlando</span>':"")+'</div>'
+      +(b.email?'<div class="meta">'+esc(b.email)+'</div>':"")
+      +(b.expira_em?'<div class="meta">Validade até '+new Date(b.expira_em).toLocaleDateString("pt-BR")+'</div>':"")
+      +'<div class="nums"><span>Fila: '+(b.aguardando||0)+'</span><span>No palco: '+(b.cantando||0)+'</span><span>Cantadas hoje: '+(b.concluidas_hoje||0)+'</span></div>'
+      +'<div class="btns">';
+    if(b.status==="pendente"){
+      h+='<select id="dias-'+b.user_id+'" aria-label="Validade"><option value="1">1 dia</option><option value="7" selected>7 dias</option><option value="30">30 dias</option><option value="0">Sem prazo</option></select>'
+        +'<button data-a="aprovar" data-id="'+b.user_id+'">Aprovar</button>'
+        +'<button class="o" data-a="recusar" data-id="'+b.user_id+'">Recusar</button>';
+    }else{
+      h+='<button data-a="controlar" data-id="'+esc(b.venue_id)+'">Controlar este evento</button>'
+        +'<button class="o" data-a="qr" data-id="'+esc(b.codigo||"")+'">Link/QR do evento</button>'
+        +'<button class="o" data-a="zerarfila" data-id="'+esc(b.venue_id)+'" data-nome="'+esc(b.nome)+'">Zerar fila</button>';
+      if(!principal){
+        if(b.status==="aprovado")h+='<button class="r" data-a="revogar" data-id="'+b.user_id+'" data-nome="'+esc(b.nome)+'">Revogar acesso</button>';
+        else h+='<button data-a="aprovar" data-id="'+b.user_id+'">Aprovar de novo</button>';
+        h+='<button class="r" data-a="excluir" data-id="'+b.user_id+'" data-nome="'+esc(b.nome)+'">Excluir perfil</button>';
       }
-      msg.textContent="Acesso autorizado"+(meuAcesso.nome_local?" — "+meuAcesso.nome_local:"")+(meuAcesso.expira_em?" (válido até "+fmtData(meuAcesso.expira_em)+")":"")+".";
     }
-    login.hidden=true;painel.hidden=false;$("solicitar").hidden=true;$("painelRetry").hidden=true;
-    if(/Carregando painel|atualizando/.test(msg.textContent))msg.textContent=souOrganizador?"Painel do organizador carregado.":"";salvaSnapshot();
-    if(!souOrganizador){$("zerar").hidden=true;$("zerarFila").hidden=true}
-    else{$("acessosBox").hidden=false;$("dashBox").hidden=false;setTimeout(function(){loadDashboard();loadAcessos()},350)} /* v146: fila primeiro, bares/pedidos atras (cache ja na tela) */
-    if(started){comPrazo(carregaLocaisAdmin(),6000).then(function(){load()}).catch(function(){pintaLocalAdmin()});return}
-    started=true;
-    /* v145: fila aparece ja com o evento guardado; locais atualizam atras */
-    load();
-    comPrazo(carregaLocaisAdmin(),6000).then(function(){load()}).catch(function(){pintaLocalAdmin()});
-    sb.channel("admin").on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},load).subscribe();
-    setInterval(function(){if(document.visibilityState==="visible")load()},10000);setInterval(function(){if(document.visibilityState==="visible")pubUpdate()},4000);setInterval(function(){if(souOrganizador&&document.visibilityState==="visible")loadDashboard(true)},20000);
-    document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")load()});
-  }
-
-
-  /* v129: editar nome do bar/evento (QR/link nao mudam) */
-  var renameUserId=null;
-  function abrirRenomear(userId,nome){renameUserId=userId;$("renameNome").value=nome||"";$("renameMsg").textContent="";$("renameModal").hidden=false;setTimeout(function(){$("renameNome").focus();$("renameNome").select()},50)}
-  $("renameCancelar").addEventListener("click",function(){$("renameModal").hidden=true});
-  $("renameModal").addEventListener("click",function(e){if(e.target===this)this.hidden=true});
-  $("editarNomeBtn").addEventListener("click",function(){if(localAtual.id!=="principal")abrirRenomear(localAtual.id,localAtual.nome)});
-  $("renameForm").addEventListener("submit",async function(e){
-    e.preventDefault();
-    var nome=$("renameNome").value.trim();
-    if(nome.length<2){$("renameMsg").textContent="Escreva o nome do bar ou evento.";return}
-    var btn=$("renameSalvar");btn.disabled=true;$("renameMsg").textContent="Salvando…";
-    var r=await sb.rpc("renomear_evento",{p_user:renameUserId,p_nome:nome});
-    btn.disabled=false;
-    if(r.error){$("renameMsg").textContent="Não consegui salvar. Rode o SQL editar-nome-evento.sql no Supabase e tente de novo.";return}
-    var novo=(r.data&&r.data[0]&&r.data[0].nome)||nome;
-    $("renameModal").hidden=true;
-    locaisAdmin.forEach(function(l){if(l.venue_id===renameUserId)l.nome=novo});
-    if(localAtual.id===renameUserId){localAtual.nome=novo;try{localStorage.setItem("cantaai_local_admin",JSON.stringify(localAtual))}catch(err){}pintaLocalAdmin()}
-    if(meuAcesso&&meuAcesso.user_id===renameUserId)meuAcesso.nome_local=novo;
-    msg.textContent="Nome atualizado para "+novo+". O QR e o link continuam os mesmos.";
-    if(souOrganizador)loadAcessos();
-  });
-  /* v124: QR de cada bar/evento (existentes e futuros, ao aprovar) */
-  function linkEventoQr(codigo){return new URL("app.html",location.href).href+(codigo&&codigo!=="principal"?"?local="+encodeURIComponent(codigo):"")}
-  function abrirQrEvento(nome,codigo){
-    var link=linkEventoQr(codigo),m=document.getElementById("qrEventoModal");if(!m)return;
-    document.getElementById("qrEventoNome").textContent=nome||"Evento";
-    document.getElementById("qrEventoLink").textContent=link;
-    var img=document.getElementById("qrEventoImg"),baixar=document.getElementById("qrEventoBaixar");
-    if(typeof qrcode==="function"){try{var qr=qrcode(0,"M");qr.addData(link);qr.make();var url=qr.createDataURL(10,16);img.src=url;baixar.href=url;baixar.download="qr-"+(codigo||"evento")+".png"}catch(e){}}
-    m.hidden=false;
-    document.getElementById("qrEventoImprimir").onclick=function(){var w=window.open("","_blank");if(!w)return;w.document.write("<title>QR "+(nome||"Evento")+"</title><body style='font-family:sans-serif;text-align:center;padding:32px'><h1>"+(nome||"Evento")+"</h1><p>Aponte a câmera e peça sua música</p><img src='"+img.src+"' style='width:min(420px,90vw)'><p>"+link+"</p><script>onload=function(){print()}<\/script>");w.document.close()};
-    document.getElementById("qrEventoCopiar").onclick=function(){var b=this;if(navigator.clipboard)navigator.clipboard.writeText(link).then(function(){b.textContent="Copiado!";setTimeout(function(){b.textContent="Copiar link"},1600)})};
-    document.getElementById("qrEventoFechar").onclick=function(){m.hidden=true};
-    m.onclick=function(e){if(e.target===m)m.hidden=true};
-  }
-  function acessosTimeout(p,ms){return Promise.race([Promise.resolve(p),new Promise(function(_,rej){setTimeout(function(){rej(new Error("tempo esgotado"))},ms)})])}
-  async function acessosRpc(nome,args,ms){try{return await acessosTimeout(sb.rpc(nome,args),ms||8000)}catch(e){return {data:null,error:{message:(e&&e.message)||"tempo esgotado"}}}}
-  async function loadAcessos(){
-    var ul=$("acessos");ul.innerHTML='<li class="muted">Carregando pedidos…</li>';
-    var r=await acessosRpc("listar_acessos_admin",undefined,8000);
-    if(r.error){try{r=await acessosTimeout(sb.from("acessos_evento").select("user_id,nome_local,email,status,expira_em,codigo,criado_em").order("criado_em",{ascending:false}),8000)}catch(e){r={data:null,error:{message:(e&&e.message)||"tempo esgotado"}}}
-      if(!r.error&&r.data)r.data.sort(function(a,b){return (a.status==="pendente"?0:1)-(b.status==="pendente"?0:1)});}
-    if(r.error){ul.innerHTML='<li class="muted">Não consegui carregar os pedidos agora. Confira a internet e toque em Tentar de novo. Se continuar, rode as 3 partes do SQL acessos-v136 no Supabase.<br><small>Detalhe: '+esc(r.error.message||r.error.code||'erro')+'</small><div class="btns"><button type="button" data-acessos-retry>Tentar de novo</button></div></li>';return}
-    if(!r.data.length){ul.innerHTML='<li class="muted">Nenhum pedido de acesso ainda.</li>';return}
-    ul.innerHTML=r.data.map(function(x){
-      var vencido=x.status==="aprovado"&&x.expira_em&&new Date(x.expira_em)<=new Date();
-      var rot=vencido?"vencido":x.status;
-      var h='<li><div class="t">'+esc(x.nome_local||"Bar / evento")+' <span class="pill">'+esc(rot)+'</span></div><div class="muted">'+esc(x.email||"")+(x.codigo?" · código do evento: "+esc(x.codigo):"")+(x.expira_em?" · válido até "+fmtData(x.expira_em):x.status==="aprovado"?" · sem prazo":"")+'</div><div class="btns">';
-      if(x.status!=="aprovado"||vencido)h+='<select id="dias-'+x.user_id+'" aria-label="Validade"><option value="1">1 dia</option><option value="7" selected>7 dias</option><option value="30">30 dias</option><option value="0">Sem prazo</option></select><button data-ac="aprovar" data-id="'+x.user_id+'">Aprovar</button>';
-      if(x.status==="pendente")h+='<button class="r" data-ac="recusar" data-id="'+x.user_id+'">Recusar</button>';
-      h+='<button data-renomear-id="'+x.user_id+'" data-renomear-nome="'+esc(x.nome_local||"")+'">Editar nome</button>';
-      if(x.status==="aprovado"&&!vencido){h+='<button data-qr-evento data-qr-nome="'+esc(x.nome_local||"Bar / evento")+'" data-qr-codigo="'+esc(x.codigo||slugEvento(x.nome_local))+'">QR do evento</button>';h+='<button class="r" data-ac="revogar" data-id="'+x.user_id+'">Revogar</button>'}
-      return h+'</div></li>';
-    }).join("");
-  }
-  document.addEventListener("click",async function(e){
-    if(e.target.closest("[data-acessos-retry]")){loadAcessos();return}
-    var rb=e.target.closest("[data-renomear-id]");if(rb){abrirRenomear(rb.getAttribute("data-renomear-id"),rb.getAttribute("data-renomear-nome"));return}
-    var qb=e.target.closest("[data-qr-evento]");if(qb){abrirQrEvento(qb.getAttribute("data-qr-nome"),qb.getAttribute("data-qr-codigo"));return}
-    var b=e.target.closest("button[data-ac]");if(!b||b.disabled)return;
-    var id=b.getAttribute("data-id"),acao=b.getAttribute("data-ac");
-    var sel=$("dias-"+id),dias=sel?Number(sel.value):7;
+    return h+"</div></div>";
+  }).join("");
+}
+async function carregarFila(){
+  $("filaTitulo").textContent="Fila — "+sel.nome;
+  $("filaSub").textContent="Somente o público deste evento.";
+  try{
+    var d=await api("/rest/v1/pedidos?select=id,musica,status,nome&venue_id=eq."+encodeURIComponent(sel.id)+"&status=in.(aguardando,cantando)&order=id.asc");
+    var rows=Array.isArray(d)?d:[];
+    var palco=rows.filter(function(r){return r.status==="cantando"});
+    var espera=rows.filter(function(r){return r.status==="aguardando"});
+    function item(r,tag){
+      return '<div class="card"><div class="t">'+esc(r.musica||"Música")+(tag?'<span class="pill ok">'+tag+'</span>':"")+'</div>'
+        +(r.nome?'<div class="meta">'+esc(r.nome)+'</div>':"")
+        +'<div class="btns">'+(r.status==="cantando"
+          ?'<button data-f="concluir" data-id="'+r.id+'">Concluir</button>'
+          :'<button data-f="chamar" data-id="'+r.id+'">Chamar ao palco</button>')
+        +'<button class="o" data-f="remover" data-id="'+r.id+'">Remover</button></div></div>';
+    }
+    $("fila").innerHTML=(palco.map(function(r){return item(r,"No palco")}).join("")
+      +(espera.length?'<p class="mut" style="margin:14px 0 0">Lista de espera ('+espera.length+')</p>'+espera.map(function(r){return item(r,"")}).join(""):"")
+      )||'<p class="mut">Fila vazia neste evento.</p>';
+  }catch(e){$("fila").innerHTML='<p class="mut">Não consegui carregar a fila: '+esc(e.message)+'</p>'}
+}
+async function carregarRk(){
+  try{
+    var d=await api("/rest/v1/ranking?select=posicao,nome,media,apresentacoes&venue_id=eq."+encodeURIComponent(sel.id)+"&order=posicao.asc&limit=10");
+    var rows=Array.isArray(d)?d:[];
+    $("rk").innerHTML=rows.length?rows.map(function(r){
+      return "<li><strong>"+esc(r.nome||"Cantor")+"</strong> · "+(r.media!=null?Number(r.media).toFixed(1).replace(".",","):"—")+" · "+(r.apresentacoes||0)+" música(s)</li>";
+    }).join(""):'<li class="mut">Ainda sem notas neste evento.</li>';
+  }catch(e){$("rk").innerHTML='<li class="mut">Ranking indisponível: '+esc(e.message)+'</li>'}
+}
+function atualizarTudo(){if(org)carregarBares();carregarFila();carregarRk()}
+async function acaoBar(a,id,nome,btn){
+  btn.disabled=true;
+  try{
+    if(a==="aprovar"){
+      var s=$("dias-"+id),dias=s?Number(s.value):0;
+      await rpc("decidir_acesso_evento",{p_user:id,p_acao:"aprovar",p_dias:dias});
+      msg("Acesso aprovado. No telão do bar aparece “Pedido autorizado pelo administrador”.");
+    }else if(a==="recusar"){
+      if(!confirm("Recusar o pedido de "+(nome||"este bar")+"?"))return;
+      await rpc("decidir_acesso_evento",{p_user:id,p_acao:"recusar",p_dias:0});msg("Pedido recusado.");
+    }else if(a==="revogar"){
+      if(prompt("Revogar o acesso de "+nome+" (inadimplência)? O telão e o painel dele param na hora. Digite REVOGAR para confirmar:")!=="REVOGAR")return;
+      await rpc("decidir_acesso_evento",{p_user:id,p_acao:"revogar",p_dias:0});msg("Acesso revogado.");
+    }else if(a==="excluir"){
+      if(prompt("Excluir o perfil de "+nome+" de vez (acesso, evento, QR, fila e histórico)? Digite EXCLUIR para confirmar:")!=="EXCLUIR")return;
+      await rpc("excluir_perfil_bar",{p_user:id});msg("Perfil do bar excluído.");
+    }else if(a==="zerarfila"){
+      if(prompt("Zerar a lista de espera de "+nome+"? Só deste evento. Digite ZERAR para confirmar:")!=="ZERAR")return;
+      await rpc("zerar_fila_evento",{p_venue:id});msg("Fila zerada: "+nome);
+    }else if(a==="controlar"){
+      var b=bares.find(function(x){return String(x.venue_id)===String(id)});
+      if(b)sel={id:String(b.venue_id),nome:b.nome,codigo:b.codigo||""};
+      msg("Controlando: "+sel.nome);renderBares();carregarFila();carregarRk();return;
+    }else if(a==="qr"){
+      var link=location.origin+location.pathname.replace(/admin\.html$/,"app.html")+"?local="+encodeURIComponent(id);
+      try{await navigator.clipboard.writeText(link);msg("Link do evento copiado: "+link)}
+      catch(e){prompt("Link do evento (QR aponta para ele):",link)}
+      return;
+    }
+    atualizarTudo();
+  }catch(e){msg("Não consegui: "+e.message)}
+  finally{btn.disabled=false}
+}
+document.addEventListener("click",async function(ev){
+  var b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.a)return acaoBar(b.dataset.a,b.dataset.id,b.dataset.nome,b);
+  if(b.dataset.f){
     b.disabled=true;
-    var r=await acessosRpc("decidir_acesso_evento",{p_user:id,p_acao:acao,p_dias:dias},12000);
-    msg.textContent=r.error?("Não consegui salvar a decisão: "+(r.error.message||r.error.code||"erro")+". Rode as 3 partes do SQL acessos-v136."):(acao==="aprovar"?"Acesso aprovado.":acao==="recusar"?"Pedido recusado.":"Acesso revogado.");
-    await loadAcessos();if(souOrganizador)loadDashboard(true);
-    if(acao==="aprovar"&&!r.error){try{var d=r.data&&r.data[0];if(d&&d.codigo)abrirQrEvento(d.nome_local,d.codigo)}catch(e){}}
-  });
-
-  /* v144: dashboard do organizador — todos os bares/eventos */
-  var dashDados=[];
-  function dashStatus(x){
-    var vencido=x.status==="aprovado"&&x.expira_em&&new Date(x.expira_em)<=new Date();
-    var trabalhando=x.venue_id==="principal"||(x.aberto&&x.ultimo_visto&&(Date.now()-new Date(x.ultimo_visto).getTime())<90000);
-    if(x.venue_id==="principal")return{rot:"seu telão principal",cls:"ok",trab:trabalhando};
-    if(vencido)return{rot:"vencido",cls:"rev",trab:false};
-    if(x.status==="pendente")return{rot:"aguardando aprovação",cls:"pend",trab:false};
-    if(x.status==="revogado")return{rot:"revogado",cls:"rev",trab:false};
-    if(x.status==="recusado")return{rot:"recusado",cls:"off",trab:false};
-    if(trabalhando)return{rot:"trabalhando agora",cls:"ok",trab:true};
-    return{rot:"aprovado · telão fechado",cls:"off",trab:false};
-  }
-  async function loadDashboard(silencioso){
-    if(!souOrganizador)return;
-    var box=$("dashLista");if(!box)return;
-    if(!silencioso)box.innerHTML='<p class="muted">Carregando bares e eventos…</p>';
-    var r=await acessosRpc("painel_organizador_eventos",undefined,10000);
-    if(r.error||!r.data){
-      /* reserva sem o SQL novo: monta da lista de acessos + locais */
-      var a=await acessosRpc("listar_acessos_admin",undefined,8000);
-      var base=[{venue_id:"principal",user_id:null,nome:"CantaAí Karaokê (principal)",email:"",codigo:"principal",status:"aprovado",expira_em:null,aberto:true,ultimo_visto:new Date().toISOString(),aguardando:0,cantando:0}];
-      if(!a.error&&a.data)a.data.forEach(function(x){base.push({venue_id:x.user_id,user_id:x.user_id,nome:x.nome_local,email:x.email,codigo:x.codigo,status:x.status,expira_em:x.expira_em,aberto:false,ultimo_visto:null,aguardando:0,cantando:0})});
-      dashDados=base;
-      if(r.error)msg.textContent="Lista parcial: rode o SQL painel-v144-parte-1-de-2.sql para ver quem está trabalhando e a fila de cada evento.";
-    }else dashDados=r.data;
-    /* garante o principal no topo e locais conhecidos */
-    locaisAdmin=dashDados.filter(function(x){return x.status==="aprovado"&&(!x.expira_em||new Date(x.expira_em)>new Date())}).map(function(x){return{venue_id:x.venue_id,nome:x.nome,codigo:x.codigo||"principal"}});
-    pintaLocalAdmin();
-    box.innerHTML=dashDados.map(function(x){
-      var st=dashStatus(x),principal=x.venue_id==="principal";
-      var h='<div class="dash-card'+(st.trab?" trabalhando":"")+'"><div class="t">'+esc(x.nome||"Bar / evento")+' <span class="pill '+st.cls+'">'+esc(st.rot)+'</span></div>';
-      h+='<div class="dash-meta">'+esc(x.email||"")+(x.codigo?" · código: "+esc(x.codigo):"")+(principal?"":(x.expira_em?" · válido até "+fmtData(x.expira_em):x.status==="aprovado"?" · sem prazo":""))+(x.ultimo_visto&&!principal?" · telão visto "+new Date(x.ultimo_visto).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"")+'</div>';
-      h+='<div class="dash-nums"><span>'+(x.aguardando||0)+' na fila</span><span>'+(x.cantando||0)+' no palco</span>'+(x.concluidas_hoje!=null?'<span>'+x.concluidas_hoje+' cantadas hoje</span>':"")+'</div>';
-      h+='<div class="btns">';
-      h+='<button data-dash="controlar" data-venue="'+esc(x.venue_id)+'">Controlar este evento</button>';
-      if(!principal)h+='<button class="o" data-qr-evento data-qr-nome="'+esc(x.nome||"")+'" data-qr-codigo="'+esc(x.codigo||slugEvento(x.nome))+'">QR</button>';
-      if(!principal&&x.user_id)h+='<button class="o" data-renomear-id="'+x.user_id+'" data-renomear-nome="'+esc(x.nome||"")+'">Editar nome</button>';
-      h+='<button class="o" data-dash="zerar-fila" data-venue="'+esc(x.venue_id)+'" data-nome="'+esc(x.nome||"")+'">Zerar fila deste evento</button>';
-      h+='<button class="o" data-dash="zerar-ranking" data-venue="'+esc(x.venue_id)+'" data-nome="'+esc(x.nome||"")+'">Zerar ranking</button>';
-      if(!principal&&x.user_id&&x.status==="aprovado")h+='<button class="r" data-dash="revogar" data-id="'+x.user_id+'" data-nome="'+esc(x.nome||"")+'">Revogar acesso</button>';
-      if(!principal&&x.user_id)h+='<button class="r" data-dash="excluir" data-id="'+x.user_id+'" data-nome="'+esc(x.nome||"")+'">Excluir perfil do bar</button>';
-      return h+'</div></div>';
-    }).join("")||'<p class="muted">Nenhum bar ou evento ainda.</p>';
-    salvaSnapshot();
-  }
-  function confirmarPalavra(palavra,texto){
-    var d=prompt(texto+"\n\nPara confirmar, digite "+palavra+":");
-    return d!=null&&d.trim().toUpperCase()===palavra;
-  }
-  document.addEventListener("click",async function(e){
-    var b=e.target.closest("button[data-dash]");if(!b||b.disabled)return;
-    var acao=b.getAttribute("data-dash"),venue=b.getAttribute("data-venue"),id=b.getAttribute("data-id"),nome=b.getAttribute("data-nome")||"este evento";
-    if(acao==="controlar"){
-      var x=dashDados.find(function(d){return d.venue_id===venue});if(!x)return;
-      localAtual={id:x.venue_id,nome:x.nome,codigo:x.codigo||"principal"};
-      try{localStorage.setItem("cantaai_local_admin",JSON.stringify(localAtual))}catch(err){}
-      pintaLocalAdmin();load();msg.textContent="Agora você está controlando: "+x.nome+". Fila, ranking e telão são só deste evento — o público dos outros não mistura.";
-      window.scrollTo({top:0,behavior:"smooth"});return;
-    }
-    if(acao==="revogar"){
-      if(!confirmarPalavra("REVOGAR","Revogar o acesso de "+nome+"? Use em caso de inadimplência: o telão e o painel dele param na hora, o evento sai da lista dos cantores e o QR para de entrar. Conta, fila e histórico ficam guardados e você pode aprovar de novo depois.")){msg.textContent="Revogação cancelada.";return}
-      b.disabled=true;
-      var r1=await acessosRpc("decidir_acesso_evento",{p_user:id,p_acao:"revogar",p_dias:0},12000);
-      msg.textContent=r1.error?("Não consegui revogar: "+(r1.error.message||"erro")+". Rode o SQL acessos-v143-reparo.sql e tente de novo."):("Acesso de "+nome+" revogado. Telão e painel dele estão bloqueados.");
-      loadAcessos();loadDashboard(true);return;
-    }
-    if(acao==="excluir"){
-      if(!confirmarPalavra("EXCLUIR","Excluir de vez o perfil de "+nome+"? Apaga o acesso, o evento, o QR, a fila e o histórico DESTE bar. O login dele deixa de existir como bar e o mesmo e-mail só volta pedindo autorização do zero. Não tem como desfazer.")){msg.textContent="Exclusão cancelada.";return}
-      b.disabled=true;msg.textContent="Excluindo o perfil de "+nome+"…";
-      var r2=await acessosRpc("excluir_perfil_bar",{p_user:id},15000);
-      if(r2.error){msg.textContent="Não consegui excluir: "+(r2.error.message||"erro")+". Rode o SQL painel-v144-parte-2-de-2.sql e tente de novo.";b.disabled=false;return}
-      if(localAtual.id===id){localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"};try{localStorage.setItem("cantaai_local_admin",JSON.stringify(localAtual))}catch(err){}pintaLocalAdmin();load()}
-      msg.textContent="Perfil de "+nome+" excluído de vez.";
-      loadAcessos();loadDashboard(true);return;
-    }
-    if(acao==="zerar-fila"){
-      if(!confirmarPalavra("ZERAR","Zerar a lista de espera de "+nome+"? Remove só os pedidos aguardando DESTE evento e encerra quem está no palco dele sem nota. Os outros eventos e o público deles não são tocados. Histórico de músicas concluídas fica.")){msg.textContent="Zerar fila cancelado.";return}
-      b.disabled=true;
-      var r3=await acessosRpc("zerar_fila_evento",{p_venue:venue},15000);
-      if(r3.error){
-        /* reserva: apaga direto, só deste venue */
-        var agora=new Date().toISOString();
-        var c=await sb.from("pedidos").update({status:"concluido",concluido_em:agora}).eq("status","cantando").eq("venue_id",venue).select("id");
-        var d=await sb.from("pedidos").delete().eq("status","aguardando").eq("venue_id",venue).select("id");
-        msg.textContent=(c.error||d.error)?"Não consegui zerar a fila. Rode o SQL painel-v144-parte-2-de-2.sql e tente de novo.":("Fila de "+nome+" zerada: "+(d.data?d.data.length:0)+" aguardando removidos.");
-      }else{
-        var q=r3.data&&r3.data[0];
-        msg.textContent="Fila de "+nome+" zerada: "+(q?q.removidos:0)+" aguardando removidos"+(q&&q.encerrados?"; cantor no palco encerrado sem nota":"")+".";
+    try{
+      var id=b.dataset.id,agora=new Date().toISOString();
+      if(b.dataset.f==="chamar"){
+        await api("/rest/v1/pedidos?venue_id=eq."+encodeURIComponent(sel.id)+"&status=eq.cantando",
+          {method:"PATCH",prefer:"return=minimal",body:{status:"concluido",concluido_em:agora}});
+        await api("/rest/v1/pedidos?id=eq."+id+"&venue_id=eq."+encodeURIComponent(sel.id),
+          {method:"PATCH",prefer:"return=minimal",body:{status:"cantando",fila_seq:null}});
+        msg("Cantor chamado ao palco.");
+      }else if(b.dataset.f==="concluir"){
+        await api("/rest/v1/pedidos?id=eq."+id+"&venue_id=eq."+encodeURIComponent(sel.id),
+          {method:"PATCH",prefer:"return=minimal",body:{status:"concluido",concluido_em:agora}});
+        msg("Música concluída.");
+      }else if(b.dataset.f==="remover"){
+        if(!confirm("Remover este pedido da fila?"))return;
+        await api("/rest/v1/pedidos?id=eq."+id+"&venue_id=eq."+encodeURIComponent(sel.id),
+          {method:"DELETE",prefer:"return=minimal"});
+        msg("Pedido removido.");
       }
-      b.disabled=false;load();loadDashboard(true);return;
-    }
-    if(acao==="zerar-ranking"){
-      if(!confirmarPalavra("ZERAR","Zerar o ranking de "+nome+"? As músicas e notas continuam no histórico, mas o ranking DESTE evento recomeça do zero. Os outros eventos não mudam.")){msg.textContent="Zerar ranking cancelado.";return}
-      b.disabled=true;
-      var r4=await acessosRpc("zerar_ranking_local",{p_venue:venue},12000);
-      msg.textContent=r4.error?"Não consegui zerar o ranking. Confira a internet e tente de novo.":("Ranking de "+nome+" zerado.");
-      b.disabled=false;loadRank();loadDashboard(true);return;
-    }
-  });
-  var dashBtn=$("dashAtualizar");if(dashBtn)dashBtn.addEventListener("click",function(){loadDashboard();loadAcessos()});
-  $("pedirAcesso").addEventListener("click",async function(){
-    var nome=$("nomeLocal").value.trim();
-    if(!nome){$("solicitarMsg").textContent="Escreva o nome do bar ou evento.";return}
-    this.disabled=true;
-    var r=await sb.rpc("solicitar_acesso_evento",{p_nome_local:nome});
-    this.disabled=false;
-    $("solicitarMsg").textContent=r.error?"Não consegui enviar o pedido. Confira a internet e tente de novo.":"Pedido enviado! Aguarde o organizador aprovar e recarregue esta página.";
-    if(!r.error)setTimeout(show,600);
-  });
-  $("sairSolicitar").addEventListener("click",async function(){try{localStorage.removeItem("cantaai_painel_cache")}catch(e){}await sb.auth.signOut();location.reload()});
-
-  /* ---------- v115: esqueci / trocar senha (bar, evento e organizador) ---------- */
-  var recuperando=/type=recovery/.test(location.hash||"");
-  function abrirRecuperar(){$("recEmail").value=$("em").value||"";login.hidden=true;$("cadastro").hidden=true;$("recuperar").hidden=false;$("trocarSenha").hidden=true;$("recEmail").focus()}
-  function abrirTrocar(rec){recuperando=!!rec;$("trocarTitulo").textContent=rec?"Crie uma nova senha":"Trocar senha";$("atualWrap").hidden=!!rec;$("senhaAtual").required=!rec;login.hidden=true;$("cadastro").hidden=true;$("recuperar").hidden=true;$("trocarSenha").hidden=false;painel.hidden=true;$("solicitar").hidden=true;$("senhaNova").focus()}
-  $("forgot").addEventListener("click",abrirRecuperar);
-  $("recVoltar").addEventListener("click",function(){$("recuperar").hidden=true;login.hidden=false});
-  $("recuperar").addEventListener("submit",async function(e){e.preventDefault();var em=$("recEmail").value.trim();if(!em){$("recMsg").textContent="Digite o e-mail da conta.";return}var b=this.querySelector("button[type=submit]");b.disabled=true;var r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split("#")[0]});b.disabled=false;$("recMsg").textContent=r.error?"Não consegui enviar agora. Confira o e-mail e tente de novo.":"Se esse e-mail tiver conta, enviamos um link para criar uma nova senha. Veja também a caixa de spam."});
-  document.querySelectorAll("[data-trocar-senha]").forEach(function(b){b.addEventListener("click",function(){abrirTrocar(false)})});
-  $("trocarCancelar").addEventListener("click",function(){if(recuperando){history.replaceState(null,"",location.pathname+location.search)}location.reload()});
-  $("trocarSenha").addEventListener("submit",async function(e){e.preventDefault();var a=$("senhaNova").value,b=$("senhaNova2").value;if(a.length<6){$("trocarMsg").textContent="A senha precisa ter pelo menos 6 caracteres.";return}if(a!==b){$("trocarMsg").textContent="As senhas não são iguais.";return}var btn=this.querySelector("button[type=submit]");btn.disabled=true;
-    if(!recuperando){var u=await sb.auth.getUser();var em=u.data&&u.data.user&&u.data.user.email;var chk=await sb.auth.signInWithPassword({email:em,password:$("senhaAtual").value});if(chk.error){btn.disabled=false;$("trocarMsg").textContent="Senha atual incorreta.";return}}
-    var r=await sb.auth.updateUser({password:a});btn.disabled=false;
-    if(r.error){$("trocarMsg").textContent=/same|different/i.test(r.error.message||"")?"Escolha uma senha diferente da anterior.":"Não foi possível salvar. Peça um novo link de recuperação.";return}
-    $("trocarMsg").textContent="Senha alterada com sucesso!";history.replaceState(null,"",location.pathname+location.search);setTimeout(function(){location.reload()},900)});
-  sb.auth.onAuthStateChange(function(ev){if(ev==="PASSWORD_RECOVERY")abrirTrocar(true)});
-  /* v118: criar perfil do bar/evento direto no login do painel */
-  function abrirCadastro(){$("cadEmail").value=$("em").value||"";login.hidden=true;$("recuperar").hidden=true;$("trocarSenha").hidden=true;$("solicitar").hidden=true;$("cadastro").hidden=false;$("cadNome").focus()}
-  function voltarLogin(){$("cadastro").hidden=true;$("recuperar").hidden=true;login.hidden=false;$("em").focus()}
-  $("abrirCadastro").addEventListener("click",abrirCadastro);
-  $("cadVoltar").addEventListener("click",voltarLogin);
-  $("cadastro").addEventListener("submit",async function(e){
-    e.preventDefault();
-    var nome=$("cadNome").value.trim(),em=$("cadEmail").value.trim(),pw=$("cadSenha").value,pw2=$("cadSenha2").value;
-    if(!nome){$("cadMsg").textContent="Escreva o nome do bar ou evento.";return}
-    if(pw.length<6){$("cadMsg").textContent="A senha precisa ter pelo menos 6 caracteres.";return}
-    if(pw!==pw2){$("cadMsg").textContent="As senhas não são iguais.";return}
-    var btn=this.querySelector("button[type=submit]");btn.disabled=true;$("cadMsg").textContent="Criando o perfil...";
-    var r=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.href.split("#")[0],data:{nome:nome.slice(0,20),nome_local:nome,tipo:"bar_evento"}}});
-    if(r.error){btn.disabled=false;$("cadMsg").textContent=/already|registered|exists/i.test(r.error.message||"")?"Esse e-mail já tem conta. Volte e entre com e-mail e senha.":"Não consegui criar o perfil. Confira os dados e a internet e tente de novo.";return}
-    if(r.data&&r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){btn.disabled=false;$("cadMsg").textContent="Esse e-mail já tem conta. Volte e entre com e-mail e senha.";return}
-    try{localStorage.setItem("cantaai_nome_local",nome)}catch(err){}
-    if(r.data&&r.data.session){
-      var p=await sb.rpc("solicitar_acesso_evento",{p_nome_local:nome});
-      $("cadMsg").textContent=p.error?"Perfil criado! Agora solicite a autorização do organizador na próxima tela.":"Perfil criado e pedido enviado! Aguarde o organizador aprovar.";
-      setTimeout(function(){location.reload()},1100);return;
-    }
-    btn.disabled=false;$("em").value=em;$("cadMsg").textContent="Perfil criado! Confirme o e-mail pelo link que enviamos, depois volte aqui, entre com e-mail e senha e solicite a autorização do organizador.";
-  });
-  login.addEventListener("submit",async function(e){
-    e.preventDefault();
-    var r=await sb.auth.signInWithPassword({email:$("em").value,password:$("pw").value});
-    if(r.error){msg.textContent="E-mail ou senha incorretos.";return}
-    msg.textContent="";location.reload();
-  });
-  $("sair").addEventListener("click",async function(){try{localStorage.removeItem("cantaai_painel_cache")}catch(e){}await sb.auth.signOut();location.reload()});
-  lista.addEventListener("click",async function(e){
-    var b2=e.target.closest("button[data-a]");if(!b2||b2.disabled)return;
-    var id2=Number(b2.getAttribute("data-id")),a=b2.getAttribute("data-a");
-    var alvo=findRow(id2);
-    b2.disabled=true;
-    var agora=new Date().toISOString();
-    try{
-      if(a==="chamar"){
-        // 1) conclui quem está no palco (se der erro, não chama ninguém)
-        var atual=mainRows.find(function(i){return i.status==="cantando"&&Number(i.id)!==id2});
-        if(atual){
-          var c=await sb.from("pedidos").update({status:"concluido",concluido_em:agora}).eq("status","cantando").eq("venue_id",localAtual.id).select("id");
-          if(c.error)throw new Error("concluir-atual");
-        }
-        // 2) chamando da reserva: se o cantor já tem música na fila principal,
-        //    ela volta para a reserva (a promoção automática a recoloca no fim)
-        var daReserva=alvo&&alvo.status==="aguardando"&&alvo.fila_seq==null;
-        if(daReserva){
-          var naFila=mainRows.find(function(i){return i.status==="aguardando"&&Number(i.id)!==id2&&sameSinger(i,alvo)});
-          if(naFila)await sb.from("pedidos").update({fila_seq:null}).eq("id",naFila.id).eq("venue_id",localAtual.id).select("id");
-        }
-        // 3) manda para o telão e CONFERE se gravou de verdade
-        var r=await sb.from("pedidos").update({status:"cantando",fila_seq:null}).eq("id",id2).eq("status","aguardando").eq("venue_id",localAtual.id).select("id");
-        if(r.error||!r.data||!r.data.length){
-          msg.textContent="Não consegui mandar a música para o telão — ela continua na fila. Confira a internet, recarregue o painel e tente de novo.";
-        }else{
-          msg.textContent="Música enviada para o telão"+(alvo?": "+alvo.musica+" — "+alvo.nome:"")+".";
-        }
-      }else if(a==="fim"){
-        var f=await sb.from("pedidos").update({status:"concluido",concluido_em:agora}).eq("id",id2).eq("status","cantando").eq("venue_id",localAtual.id).select("id");
-        msg.textContent=(f.error||!f.data||!f.data.length)?"Não consegui concluir a música. Tente de novo.":"Música concluída.";
-      }else{
-        var d=await sb.from("pedidos").delete().eq("id",id2).eq("venue_id",localAtual.id).select("id");
-        msg.textContent=(d.error||!d.data||!d.data.length)?"Não consegui remover o pedido. Tente de novo.":"Pedido removido.";
-      }
-    }catch(err){
-      msg.textContent="Não consegui concluir a ação — nada foi enviado ao telão. Confira a internet e tente de novo.";
-    }
-    load();
-  });
-  function confirmarForte(texto){
-    var digitado=prompt(texto+"\n\nPara confirmar, digite ZERAR:");
-    return digitado!=null&&digitado.trim().toUpperCase()==="ZERAR";
+      carregarFila();if(org)carregarBares();
+    }catch(e){msg("Não consegui: "+e.message)}
+    finally{b.disabled=false}
   }
-  $("zerar").addEventListener("click",async function(){
-    var btn=this;if(btn.disabled)return;
-    if(!confirmarForte("Zerar o ranking? As músicas e notas já dadas continuam salvas no histórico, mas o ranking recomeça do zero a partir de agora.")){msg.textContent="Zerar ranking cancelado.";return}
-    btn.disabled=true;
-    try{
-      var r=localOk?await sb.from("locais").update({ranking_desde:new Date().toISOString()}).eq("id",localAtual.id).select("id"):await sb.from("evento").update({ranking_desde:new Date().toISOString()}).eq("id",1).select("id");
-      if(localOk&&(r.error||!r.data||!r.data.length))r=await sb.rpc("zerar_ranking_local",{p_venue:localAtual.id}).then(function(x){return x.error?x:{data:[{id:1}]}});
-      if(r.error||!r.data||!r.data.length)msg.textContent="Não foi possível zerar o ranking. Confira a internet e tente de novo.";
-      else msg.textContent="Ranking zerado. O histórico de músicas foi mantido.";
-    }catch(e){msg.textContent="Não foi possível zerar o ranking. Confira a internet e tente de novo."}
-    btn.disabled=false;loadRank();
-  });
-  $("zerarFila").addEventListener("click",async function(){
-    var btn=this;if(btn.disabled)return;
-    if(!confirmarForte("Zerar a fila de cantores? Todos os pedidos aguardando (inclusive reserva) serão removidos e quem está no palco será encerrado sem nota do organizador. Contas, publicações, favoritos e histórico de músicas concluídas NÃO serão apagados.")){msg.textContent="Zerar fila cancelado.";return}
-    btn.disabled=true;
-    try{
-      var agora=new Date().toISOString();
-      var c=await sb.from("pedidos").update({status:"concluido",concluido_em:agora,nota_tempo:null,nota_afinacao:null}).eq("status","cantando").eq("venue_id",localAtual.id).select("id");
-      if(c.error)throw new Error("encerrar-atual");
-      var d=await sb.from("pedidos").delete().eq("status","aguardando").eq("venue_id",localAtual.id).select("id");
-      if(d.error)throw new Error("apagar-aguardando");
-      var removidos=d.data?d.data.length:0,encerrados=c.data?c.data.length:0;
-      msg.textContent="Fila zerada: "+removidos+(removidos===1?" pedido aguardando removido":" pedidos aguardando removidos")+(encerrados?"; cantor no palco encerrado sem nota.":".");
-    }catch(e){
-      msg.textContent="Não foi possível zerar a fila por completo. Confira a internet, recarregue o painel e tente de novo.";
-    }
-    btn.disabled=false;load();
-  });
-  /* ---------- telão embutido (v67) ---------- */
-  var telaoBtn=$("teladoBtn"),telaoPanel=$("telaoPanel");
-  if(telaoBtn&&telaoPanel){
-    telaoBtn.addEventListener("click",function(){
-      var fr=$("telaoFrame");if(fr&&!fr.getAttribute("src"))fr.setAttribute("src",fr.getAttribute("data-src")||"tv.html");
-      telaoPanel.hidden=!telaoPanel.hidden;
-      telaoBtn.setAttribute("aria-pressed",telaoPanel.hidden?"false":"true");
-    });
+});
+$("login").addEventListener("submit",async function(ev){
+  ev.preventDefault();$("entrarBtn").disabled=true;msg("Entrando…");
+  try{
+    sess=await api("/auth/v1/token?grant_type=password",{method:"POST",
+      body:{email:$("em").value.trim(),password:$("pw").value}});
+    salvarSess();await entrarPainel();
+  }catch(e){msg("Não consegui entrar: "+e.message)}
+  finally{$("entrarBtn").disabled=false}
+});
+$("esqueciBtn").onclick=async function(){
+  var em=$("em").value.trim();if(!em){msg("Digite seu e-mail acima e toque de novo.");return}
+  try{await api("/auth/v1/recover",{method:"POST",body:{email:em}});
+    msg("Se esse e-mail tiver conta, enviamos o link para criar nova senha.")}
+  catch(e){msg("Não consegui enviar: "+e.message)}
+};
+$("abrirCad").onclick=function(){mostrar("cadastro");msg("")};
+$("cadVoltar").onclick=function(){mostrar("login");msg("")};
+$("cadastro").addEventListener("submit",async function(ev){
+  ev.preventDefault();msg("Criando perfil…");
+  try{
+    var d=await api("/auth/v1/signup",{method:"POST",
+      body:{email:$("cadEmail").value.trim(),password:$("cadSenha").value}});
+    if(d&&d.access_token){sess=d;salvarSess();
+      await rpc("solicitar_acesso_evento",{p_nome_local:$("cadNome").value.trim()});
+      await entrarPainel();
+    }else{mostrar("login");msg("Perfil criado. Confirme o e-mail pelo link enviado e depois entre aqui.")}
+  }catch(e){msg("Não consegui criar: "+e.message)}
+});
+$("pedirBtn").onclick=async function(){
+  var nome=$("nomeLocal").value.trim();if(!nome){msg("Escreva o nome do bar/evento.");return}
+  try{await rpc("solicitar_acesso_evento",{p_nome_local:nome});
+    msg("Pedido enviado. Aguarde o organizador aprovar.");await entrarPainel();}
+  catch(e){msg("Não consegui pedir: "+e.message)}
+};
+function sair(){sess=null;salvarSess();org=false;mostrar("login");msg("Você saiu.")}
+$("sairBtn").onclick=sair;$("sair1").onclick=sair;
+$("atualizarBtn").onclick=function(){msg("Atualizando…");atualizarTudo();setTimeout(function(){msg("")},600)};
+$("telaoBtn").onclick=function(){
+  var q=sel.codigo&&sel.codigo!=="principal"?"?local="+encodeURIComponent(sel.codigo):"";
+  window.open("tv.html"+q,"_blank");
+};
+$("zerarFilaBtn").onclick=function(ev){acaoBar("zerarfila",sel.id,sel.nome,ev.currentTarget)};
+$("zerarRkBtn").onclick=async function(ev){
+  if(prompt("Zerar o ranking de "+sel.nome+"? Só deste evento. Digite ZERAR:")!=="ZERAR")return;
+  ev.currentTarget.disabled=true;
+  try{await rpc("zerar_ranking_local",{p_venue:sel.id});msg("Ranking zerado: "+sel.nome);carregarRk()}
+  catch(e){msg("Não consegui zerar o ranking: "+e.message)}
+  finally{ev.currentTarget.disabled=false}
+};
+setInterval(function(){if(!$("painel").hidden){carregarFila();if(org)carregarBares()}},15000);
+/* abertura: login ja esta na tela; se ha sessao guardada, entra direto */
+(async function(){
+  if(sess&&sess.access_token){
+    if(sess.expires_at&&sess.expires_at*1000<Date.now()+60000)await renovar();
+    if(sess&&sess.access_token){try{await entrarPainel();return}catch(e){}}
   }
-  var telaoFullBtn=$("telaoFullBtn"),telaoAbaBtn=$("telaoAbaBtn");
-  function garanteTelao(){
-    var fr=$("telaoFrame");
-    if(fr&&!fr.getAttribute("src"))fr.setAttribute("src",fr.getAttribute("data-src")||"tv.html");
-    if(telaoPanel)telaoPanel.hidden=false;
-    if(telaoBtn)telaoBtn.setAttribute("aria-pressed","true");
-    return fr;
-  }
-  if(telaoFullBtn)telaoFullBtn.addEventListener("click",function(){
-    var fr=garanteTelao();
-      var tvUrl="tv.html"+(localAtual.codigo!=="principal"?"?local="+encodeURIComponent(localAtual.codigo):"");
-    try{var p=fr&&fr.requestFullscreen&&fr.requestFullscreen();if(p&&p.catch)p.catch(function(){window.open(tvUrl,"_blank")})}catch(e){window.open(tvUrl,"_blank")}
-  });
-  if(telaoAbaBtn)telaoAbaBtn.addEventListener("click",function(){window.open("tv.html"+(localAtual.codigo!=="principal"?"?local="+encodeURIComponent(localAtual.codigo):""),"_blank")});
-  /* ---------- instalar como app ---------- */
-  var deferred=null;
-  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;$("install").hidden=false});
-  $("install").addEventListener("click",async function(){if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(x){}deferred=null;$("install").hidden=true});
-  window.addEventListener("appinstalled",function(){$("install").hidden=true});
-  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
-  if(ios&&!standalone)$("iosHint").hidden=false;
-  setTimeout(function(){if(!deferred&&!standalone&&/android/i.test(navigator.userAgent))$("instHint").hidden=false},5000);
-  if("serviceWorker" in navigator){var registrarSW=function(){navigator.serviceWorker.register("sw.js").then(function(reg){setTimeout(function(){reg.update().catch(function(){})},4000)}).catch(function(){})};if(document.readyState==="complete")setTimeout(registrarSW,800);else window.addEventListener("load",function(){setTimeout(registrarSW,800)})}
-  show();
+  mostrar("login");
 })();
-</script>
-<div class="rename-modal" id="renameModal" hidden role="dialog" aria-modal="true" aria-labelledby="renameTitulo"><form class="rename-card" id="renameForm"><h3 id="renameTitulo">Editar nome do bar / evento</h3><p>O QR code e o link continuam os mesmos — muda só o nome que aparece.</p><input id="renameNome" maxlength="80" autocomplete="off" aria-label="Novo nome do bar ou evento"><div class="rename-acoes"><button type="button" id="renameCancelar">Cancelar</button><button type="submit" class="prim" id="renameSalvar">Salvar nome</button></div><p class="rename-msg" id="renameMsg" role="status"></p></form></div>
-<div class="qr-modal" id="qrEventoModal" hidden role="dialog" aria-label="QR code do evento"><div class="qr-card"><h3 id="qrEventoNome">Evento</h3><p class="qr-sub">Aponte a câmera para entrar neste evento</p><div class="qr-img"><img id="qrEventoImg" alt="QR code deste evento"></div><p class="qr-link" id="qrEventoLink"></p><div class="qr-acoes"><a class="prim" id="qrEventoBaixar" download="qr-evento.png">Baixar</a><button type="button" id="qrEventoImprimir">Imprimir</button><button type="button" id="qrEventoCopiar">Copiar link</button><button type="button" id="qrEventoFechar">Fechar</button></div></div></div>
-<script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-</body>
-</html>
+</script></body></html>
