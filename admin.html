@@ -27,6 +27,12 @@ button.r{background:transparent;color:var(--danger);border-color:rgba(255,138,12
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
 ol.rk{padding-left:1.4em}ol.rk li{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)}
 .versao{text-align:center;color:var(--mut);font-size:.8rem;margin-top:24px}
+.confFundo{position:fixed;inset:0;background:rgba(8,0,4,.72);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+.confCaixa{background:#2a0a16;border:1px solid rgba(255,138,122,.4);border-radius:20px;padding:22px;max-width:430px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.confCaixa h2{margin:0 0 8px;font-size:1.15rem}.confCaixa p{color:var(--mut);margin:0}
+.confBtns{display:flex;flex-direction:column;gap:9px;margin-top:20px}
+.confBtns button{width:100%;padding:13px 17px}
+button.perigo{background:linear-gradient(135deg,#ff9a86,#f0563f);color:#2b0600}
 </style></head><body>
 <div class="topo"><img src="logo-cantaai.png" alt="CantaAí"><div><h1>Painel do organizador</h1><p class="mut" style="margin:2px 0 0">CantaAí · bares, eventos e fila ao vivo</p></div></div>
 <p id="msg" role="status"></p>
@@ -80,7 +86,11 @@ ol.rk{padding-left:1.4em}ol.rk li{padding:5px 0;border-bottom:1px solid rgba(255
 <h2>Ranking da noite</h2>
 <ol class="rk" id="rk"><li class="mut">Carregando…</li></ol>
 </main>
-<p class="versao">v149 · painel novo</p>
+<div id="confFundo" class="confFundo" hidden role="alertdialog" aria-modal="true" aria-labelledby="confTitulo" aria-describedby="confTexto">
+<div class="confCaixa"><h2 id="confTitulo"></h2><p id="confTexto"></p>
+<div class="confBtns"><button class="perigo" id="confSim" type="button"></button>
+<button class="o" id="confNao" type="button">Cancelar</button></div></div></div>
+<p class="versao">v151 · painel novo</p>
 
 <script>
 "use strict";
@@ -90,6 +100,25 @@ var sess=null,org=false,meu=null,bares=[],sel={id:"principal",nome:"CantaAí Kar
 try{sess=JSON.parse(localStorage.getItem("cantaai_painel_sess")||"null")}catch(e){}
 function esc(s){return String(s==null?"":s).replace(/[&<>\"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function msg(t){$("msg").textContent=t||"";if(t)$("msg").scrollIntoView({behavior:"smooth",block:"center"})}
+var confResolve=null;
+function confirmar(titulo,texto,botao){
+  return new Promise(function(res){
+    confResolve=res;
+    $("confTitulo").textContent=titulo;
+    $("confTexto").textContent=texto;
+    $("confSim").textContent=botao;
+    $("confFundo").hidden=false;
+    $("confNao").focus();
+  });
+}
+function fecharConf(v){
+  $("confFundo").hidden=true;
+  if(confResolve){var r=confResolve;confResolve=null;r(v)}
+}
+$("confSim").onclick=function(){fecharConf(true)};
+$("confNao").onclick=function(){fecharConf(false)};
+$("confFundo").addEventListener("click",function(ev){if(ev.target===this)fecharConf(false)});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!$("confFundo").hidden)fecharConf(false)});
 function salvarSess(){try{sess?localStorage.setItem("cantaai_painel_sess",JSON.stringify(sess)):localStorage.removeItem("cantaai_painel_sess")}catch(e){}}
 async function api(path,opt){
   opt=opt||{};var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},9000);
@@ -175,7 +204,8 @@ function renderBares(){
     }else{
       h+='<button data-a="controlar" data-id="'+esc(b.venue_id)+'">Controlar este evento</button>'
         +'<button class="o" data-a="qr" data-id="'+esc(b.codigo||"")+'">Link/QR do evento</button>'
-        +'<button class="o" data-a="zerarfila" data-id="'+esc(b.venue_id)+'" data-nome="'+esc(b.nome)+'">Zerar fila</button>';
+        +'<button class="o" data-a="zerarfila" data-id="'+esc(b.venue_id)+'" data-nome="'+esc(b.nome)+'">Zerar fila</button>'
+        +'<button class="o" data-a="zerarranking" data-id="'+esc(b.venue_id)+'" data-nome="'+esc(b.nome)+'">Zerar ranking</button>';
       if(!principal){
         if(b.status==="aprovado")h+='<button class="r" data-a="revogar" data-id="'+b.user_id+'" data-nome="'+esc(b.nome)+'">Revogar acesso</button>';
         else h+='<button data-a="aprovar" data-id="'+b.user_id+'">Aprovar de novo</button>';
@@ -227,16 +257,20 @@ async function acaoBar(a,id,nome,btn){
       if(!confirm("Recusar o pedido de "+(nome||"este bar")+"?"))return;
       await rpc("decidir_acesso_evento",{p_user:id,p_acao:"recusar",p_dias:0});msg("Pedido recusado.");
     }else if(a==="revogar"){
-      if(prompt("Revogar o acesso de "+nome+" (inadimplência)? O telão e o painel dele param na hora. Digite REVOGAR para confirmar:")!=="REVOGAR")return;
+      if(!await confirmar("Revogar acesso?","Revogar o acesso de "+nome+" (inadimplência)? O telão e o painel dele param na hora. A conta e o histórico ficam guardados.","Confirmo que quero revogar"))return;
       await rpc("decidir_acesso_evento",{p_user:id,p_acao:"revogar",p_dias:0});msg("Acesso revogado.");
     }else if(a==="excluir"){
-      if(prompt("Excluir o perfil de "+nome+" de vez (acesso, evento, QR, fila e histórico)? Digite EXCLUIR para confirmar:")!=="EXCLUIR")return;
+      if(!await confirmar("Excluir perfil?","Excluir o perfil de "+nome+" de vez? Acesso, evento, QR, fila e histórico serão apagados.","Confirmo que quero excluir"))return;
       await rpc("excluir_perfil_bar",{p_user:id});msg("Perfil do bar excluído.");
     }else if(a==="zerarfila"){
-      if(prompt("Zerar a lista de espera de "+nome+"? Só deste evento. Digite ZERAR para confirmar:")!=="ZERAR")return;
+      if(!await confirmar("Zerar a fila?","Zerar a lista de espera de "+nome+"? Vale só para este evento; os outros não são afetados.","Confirmo que quero zerar"))return;
       var z=await rpc("zerar_fila_evento",{p_venue:id});
       var zz=Array.isArray(z)?z[0]:z;
       msg("Fila zerada: "+nome+(zz?" ("+(zz.removidos||0)+" da espera removido(s), "+(zz.encerrados||0)+" no palco encerrado(s)).":"."));
+    }else if(a==="zerarranking"){
+      if(!await confirmar("Zerar o ranking?","Zerar o ranking de "+nome+"? Vale só para este evento; os outros não são afetados.","Confirmo que quero zerar"))return;
+      await rpc("zerar_ranking_local",{p_venue:id});
+      msg("Ranking zerado: "+nome+". Só contam músicas concluídas a partir de agora.");
     }else if(a==="controlar"){
       var b=bares.find(function(x){return String(x.venue_id)===String(id)});
       if(b)sel={id:String(b.venue_id),nome:b.nome,codigo:b.codigo||""};
@@ -321,13 +355,7 @@ $("telaoBtn").onclick=function(){
   window.open("tv.html"+q,"_blank");
 };
 $("zerarFilaBtn").onclick=function(ev){acaoBar("zerarfila",sel.id,sel.nome,ev.currentTarget)};
-$("zerarRkBtn").onclick=async function(ev){
-  if(prompt("Zerar o ranking de "+sel.nome+"? Só deste evento. Digite ZERAR:")!=="ZERAR")return;
-  ev.currentTarget.disabled=true;
-  try{await rpc("zerar_ranking_local",{p_venue:sel.id});msg("Ranking zerado: "+sel.nome+". Só contam músicas concluídas a partir de agora.");carregarRk();if(org)carregarBares()}
-  catch(e){msg("Não consegui zerar o ranking: "+e.message)}
-  finally{ev.currentTarget.disabled=false}
-};
+$("zerarRkBtn").onclick=function(ev){acaoBar("zerarranking",sel.id,sel.nome,ev.currentTarget)};
 setInterval(function(){if(!$("painel").hidden){carregarFila();if(org)carregarBares()}},15000);
 /* abertura: login ja esta na tela; se ha sessao guardada, entra direto */
 (async function(){
