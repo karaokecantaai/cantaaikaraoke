@@ -1,4 +1,4 @@
-var C = "cantaai-v142";
+var C = "cantaai-v143";
 var ARQUIVOS = ["app.html", "tv.html", "admin.html", "jurado1.webp", "jurado2.webp", "jurado3.webp", "jurado4.webp", "jurado5.webp", "jurado6.webp", "jurado7.webp", "jurado8.webp", "icon-192.png", "logo-cantaai.png", "stories-btn.png", "tv-192.png", "adm-192.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(C).then(function (c) {
@@ -19,7 +19,7 @@ self.addEventListener("fetch", function (e) {
   var r = e.request;
   if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
   if (r.headers.get("range")) return; // video/audio parcial: rede direta
-  // v142: telas HTML sempre da rede primeiro (versao nova entra na hora, sem cache velho)
+  // v143: telas HTML sempre da rede primeiro (versao nova entra na hora, sem cache velho)
   if (r.mode === "navigate" || /\.(html)$/.test(new URL(r.url).pathname)) {
     e.respondWith(fetch(r).then(function (res) {
       if (res && res.ok) { var cp = res.clone(); caches.open(C).then(function (c) { c.put(r, cp); }); }

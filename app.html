@@ -584,7 +584,7 @@ html{scroll-behavior:auto}
 .btn-pagar{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:12px 20px;border-radius:999px;border:0;background:linear-gradient(135deg,#ffd54d,#ff9800);color:#3d0512;font-weight:900;cursor:pointer;box-shadow:0 8px 22px rgba(255,152,0,.35);font-size:15px}.btn-pagar[disabled]{opacity:.6}.btn-whats{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:11px 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 8px 22px rgba(18,140,126,.35)}
 @media(max-width:374px){#directBtn{width:36px;height:36px;min-width:36px;min-height:36px}}
 
-/* v142: engrenagem NOVA do organizador (implementacao nova, sem o codigo antigo) */
+/* v143: engrenagem NOVA do organizador (implementacao nova, sem o codigo antigo) */
 #btnAcessosOrg{position:relative;z-index:60;pointer-events:auto;touch-action:manipulation;flex:0 0 auto;width:38px;height:38px;min-width:38px;min-height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid rgba(255,213,79,.55);background:rgba(16,2,9,.8);color:#ffe9a8;box-shadow:0 0 16px rgba(255,64,129,.25);cursor:pointer;-webkit-tap-highlight-color:transparent}
 #btnAcessosOrg[hidden]{display:none}
 #btnAcessosOrg svg{pointer-events:none}
@@ -865,7 +865,7 @@ button{max-width:100%;min-width:0}
       <h2 style="margin:0 0 6px">Acessos de bares / eventos</h2>
       <p class="muted" style="margin:0 0 14px">Quem você aprovar entra com o login dele no telão e no painel, sem os botões de zerar. Você pode revogar a qualquer momento.</p>
       <p class="msg" id="acessosMsg" role="status"></p>
-      <div id="acessosLista"><p class="muted">Carregando pedidos…</p></div><p class="muted" style="text-align:center;font-size:.75rem;opacity:.6">v142</p>
+      <div id="acessosLista"><p class="muted">Carregando pedidos…</p></div><p class="muted" style="text-align:center;font-size:.75rem;opacity:.6">v143</p>
     </div>
   </div>
   <div id="conversaOverlay" hidden role="dialog" aria-label="Conversa">
@@ -953,7 +953,7 @@ button{max-width:100%;min-width:0}
 </main>
 
 <script>
-/* v142: engrenagem NOVA do organizador — implementacao nova e direta.
+/* v143: engrenagem NOVA do organizador — implementacao nova e direta.
    Um caminho so: tocar na engrenagem (ou no botao Acessos) abre a tela e
    busca os pedidos direto no banco. Aprovar/recusar/revogar idem.
    Sem os ouvintes duplicados e vigias das versoes anteriores. */
@@ -999,7 +999,7 @@ button{max-width:100%;min-width:0}
  function erroHtml(titulo,detalhe){
   return '<p class="muted">'+esc(titulo)+'<br><small>Detalhe: '+esc(detalhe)+'</small></p>'
    +'<button type="button" class="btn-acessos-org" data-acessos-tentar>Tentar de novo</button>'
-   +'<p class="muted"><small>Se o detalhe falar de função, tabela ou permissão, rode o SQL acessos-v142-reparo.sql no Supabase e toque em Tentar de novo.</small></p>'}
+   +'<p class="muted"><small>Se o detalhe falar de função, tabela ou permissão, rode o SQL acessos-v143-reparo.sql no Supabase e toque em Tentar de novo.</small></p>'}
  async function carregar(){
   var l=document.getElementById("acessosLista");if(!l)return;
   l.innerHTML='<p class="muted">Carregando pedidos…</p>';
@@ -1069,7 +1069,7 @@ button{max-width:100%;min-width:0}
      if(card)card.querySelectorAll("button,select").forEach(function(x){x.disabled=false});
      b.textContent=acao==="aprovar"?"Aprovar":acao==="recusar"?"Recusar":"Revogar";
      var m=document.getElementById("acessosMsg");
-     if(m)m.textContent="Não consegui salvar: "+((err&&err.message)||"erro")+" — rode o SQL acessos-v142-reparo.sql e tente de novo.";
+     if(m)m.textContent="Não consegui salvar: "+((err&&err.message)||"erro")+" — rode o SQL acessos-v143-reparo.sql e tente de novo.";
     });
    return}
   if(t.closest("#acessosVoltar")){
@@ -4332,7 +4332,7 @@ button{max-width:100%;min-width:0}
   }
   window.cantaaiRenomearEvento=abrirRenomear;
   $("meuEventoEditar").addEventListener("click",function(){if(meuEventoAcesso)abrirRenomear(meuEventoAcesso.user_id,meuEventoAcesso.nome_local)});
-  /* ---------- v142: engrenagem nova do organizador — aqui so visibilidade e selo;
+  /* ---------- v143: engrenagem nova do organizador — aqui so visibilidade e selo;
      abrir/listar/aprovar fica no caminho direto unico (script da engrenagem). ---------- */
   var souOrganizadorApp=false,acessosPendentes=0,acessosRealtimeCanal=null;
   /* nenhuma chamada pode travar a tela para sempre */
@@ -4403,7 +4403,7 @@ button{max-width:100%;min-width:0}
     }catch(e){acessosRealtimeCanal=null}
   }
   function fmtDataAcesso(iso){try{return new Date(iso).toLocaleDateString("pt-BR")}catch(e){return ""}}
-  /* v142: voltar fecha a tela; abrir/listar/decidir = caminho direto da engrenagem nova */
+  /* v143: voltar fecha a tela; abrir/listar/decidir = caminho direto da engrenagem nova */
   function fecharAcessos(){
     $("acessosOverlay").hidden=true;
     try{
