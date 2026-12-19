@@ -865,7 +865,7 @@ button{max-width:100%;min-width:0}
       <h2 style="margin:0 0 6px">Acessos de bares / eventos</h2>
       <p class="muted" style="margin:0 0 14px">Quem você aprovar entra com o login dele no telão e no painel, sem os botões de zerar. Você pode revogar a qualquer momento.</p>
       <p class="msg" id="acessosMsg" role="status"></p>
-      <div id="acessosLista"><p class="muted">Carregando pedidos…</p></div>
+      <div id="acessosLista"><p class="muted">Carregando pedidos…</p></div><p class="muted" style="text-align:center;font-size:.75rem;opacity:.6">v140</p>
     </div>
   </div>
   <div id="conversaOverlay" hidden role="dialog" aria-label="Conversa">
@@ -4261,14 +4261,30 @@ document.addEventListener("click",function(e){
     else{acessosPendentes=0;atualizarGearBadge()}
     return souOrganizadorApp;
   }
+  var acessosRowsCache=null,acessosBuscaEmAndamento=null;
+  /* v140: selo e lista usam A MESMA busca. Se o selo mostra 1, a lista mostra o pedido.
+     Direto na tabela primeiro (foi o caminho que sempre respondeu), RPC como reserva. */
+  function buscarAcessosRows(){
+    if(acessosBuscaEmAndamento)return acessosBuscaEmAndamento;
+    acessosBuscaEmAndamento=(async function(){
+      var r=null;
+      try{r=await acessosTimeout(sb.from("acessos_evento").select("*"),5000,"tempo esgotado")}catch(e){r={data:null,error:{message:(e&&e.message)||"tempo esgotado"}}}
+      if(r.error){var r2=await acessosRpc("listar_acessos_admin",undefined,5000);if(!r2.error)r=r2}
+      if(r.error)throw new Error(r.error.message||r.error.code||"erro");
+      var rows=(r.data||[]).slice().sort(function(a,b){
+        var pa=a.status==="pendente"?0:1,pb=b.status==="pendente"?0:1;
+        if(pa!==pb)return pa-pb;
+        return String(b.criado_em||"").localeCompare(String(a.criado_em||""))});
+      acessosRowsCache=rows;
+      acessosPendentes=rows.filter(function(x){return x.status==="pendente"}).length;atualizarGearBadge();
+      return rows;
+    })();
+    acessosBuscaEmAndamento.then(function(){acessosBuscaEmAndamento=null},function(){acessosBuscaEmAndamento=null});
+    return acessosBuscaEmAndamento;
+  }
   async function loadAcessosBadge(){
     if(!me||!souOrganizadorApp)return;
-    try{
-      var r=await acessosRpc("listar_acessos_admin",undefined,8000);
-      if(r.error){try{r=await acessosTimeout(sb.from("acessos_evento").select("status"),6000,"tempo esgotado")}catch(e){return}}
-      if(r.error)return;
-      acessosPendentes=(r.data||[]).filter(function(x){return x.status==="pendente"}).length;atualizarGearBadge();
-    }catch(e){}
+    try{await buscarAcessosRows()}catch(e){}
   }
   function ligarAcessosRealtime(){
     if(!me||!souOrganizadorApp||acessosRealtimeCanal||!sb.channel)return;
@@ -4308,27 +4324,20 @@ document.addEventListener("click",function(e){
     $("acessosOverlay").hidden=false;
     var box=$("acessosLista");
     if(!souOrganizadorApp){box.innerHTML='<p class="muted">Só o organizador vê esta tela.</p>';return}
-    box.innerHTML='<p class="muted">Carregando pedidos…</p>';
     var seq=++acessosRenderSeq;
+    if(!(acessosRowsCache&&acessosRowsCache.length))box.innerHTML='<p class="muted">Carregando pedidos…</p>';
     setTimeout(function(){
       if(seq===acessosRenderSeq&&!$("acessosOverlay").hidden&&box.textContent.indexOf("Carregando pedidos")>=0){
-        box.innerHTML='<p class="muted">Demorou demais para carregar os pedidos. Confira a internet e toque em Tentar de novo. Se continuar, rode as 3 partes do SQL acessos-v136 no Supabase.</p><button type="button" class="gear-acessos" data-acessos-retry>Tentar de novo</button>';
+        box.innerHTML='<p class="muted">Demorou demais para carregar os pedidos. Confira a internet e toque em Tentar de novo.</p><button type="button" class="gear-acessos" data-acessos-retry>Tentar de novo</button>';
       }
-    },14000);
-    try{await acessosTimeout(sb.rpc("reparar_locais_aprovados"),1200,"tempo esgotado")}catch(e){}
-    var r=await acessosRpc("listar_acessos_admin",undefined,6000);
-    if(r.error){
-      /* caminho reserva: leitura direta da tabela (organizador tem permissao) */
-      try{
-        r=await acessosTimeout(sb.from("acessos_evento")
-          .select("user_id,nome_local,email,status,expira_em,codigo,criado_em")
-          .order("criado_em",{ascending:false}),6000,"tempo esgotado");
-      }catch(e){r={data:null,error:{message:(e&&e.message)||"tempo esgotado"}}}
-      if(!r.error&&r.data)r.data.sort(function(a,b){
-        return (a.status==="pendente"?0:1)-(b.status==="pendente"?0:1)});
+    },9000);
+    var rows;
+    try{rows=await buscarAcessosRows()}
+    catch(e){
+      if(acessosRowsCache&&acessosRowsCache.length){rows=acessosRowsCache}
+      else{box.innerHTML='<p class="muted">Não consegui carregar os pedidos agora. Confira a internet e toque em Tentar de novo.<br><small>Detalhe: '+esc((e&&e.message)||"erro")+'</small></p><button type="button" class="gear-acessos" data-acessos-retry>Tentar de novo</button>';return}
     }
-    if(r.error){box.innerHTML='<p class="muted">Não consegui carregar os pedidos agora. Confira a internet e toque em Tentar de novo. Se continuar, rode as 3 partes do SQL acessos-v136 no Supabase.<br><small>Detalhe: '+esc(r.error.message||r.error.code||"erro")+'</small></p><button type="button" class="gear-acessos" data-acessos-retry>Tentar de novo</button>';return}
-    var rows=r.data||[];
+    if(seq!==acessosRenderSeq)return;
     acessosPendentes=rows.filter(function(x){return x.status==="pendente"}).length;
     atualizarGearBadge();
     if(!rows.length){box.innerHTML='<p class="muted">Nenhum pedido de acesso ainda. Quando um bar solicitar, aparece aqui e o número vermelho acende na engrenagem.</p>';return}
