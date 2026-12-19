@@ -377,9 +377,14 @@ h2.sec2 .ic{color:var(--accent)}
     document.getElementById("qrEventoFechar").onclick=function(){m.hidden=true};
     m.onclick=function(e){if(e.target===m)m.hidden=true};
   }
+  function acessosTimeout(p,ms){return Promise.race([Promise.resolve(p),new Promise(function(_,rej){setTimeout(function(){rej(new Error("tempo esgotado"))},ms)})])}
+  async function acessosRpc(nome,args,ms){try{return await acessosTimeout(sb.rpc(nome,args),ms||8000)}catch(e){return {data:null,error:{message:(e&&e.message)||"tempo esgotado"}}}}
   async function loadAcessos(){
-    var r=await sb.rpc("listar_acessos_admin");
-    var ul=$("acessos");if(r.error){ul.innerHTML='<li class="muted">Não consegui carregar os pedidos. Rode as 2 partes do SQL engrenagem-eventos-v135 no Supabase.<br><small>Detalhe: '+esc(r.error.message||r.error.code||'erro')+'</small></li>';return}
+    var ul=$("acessos");ul.innerHTML='<li class="muted">Carregando pedidos…</li>';
+    var r=await acessosRpc("listar_acessos_admin",undefined,8000);
+    if(r.error){try{r=await acessosTimeout(sb.from("acessos_evento").select("user_id,nome_local,email,status,expira_em,codigo,criado_em").order("criado_em",{ascending:false}),8000)}catch(e){r={data:null,error:{message:(e&&e.message)||"tempo esgotado"}}}
+      if(!r.error&&r.data)r.data.sort(function(a,b){return (a.status==="pendente"?0:1)-(b.status==="pendente"?0:1)});}
+    if(r.error){ul.innerHTML='<li class="muted">Não consegui carregar os pedidos agora. Confira a internet e toque em Tentar de novo. Se continuar, rode as 3 partes do SQL acessos-v136 no Supabase.<br><small>Detalhe: '+esc(r.error.message||r.error.code||'erro')+'</small><div class="btns"><button type="button" data-acessos-retry>Tentar de novo</button></div></li>';return}
     if(!r.data.length){ul.innerHTML='<li class="muted">Nenhum pedido de acesso ainda.</li>';return}
     ul.innerHTML=r.data.map(function(x){
       var vencido=x.status==="aprovado"&&x.expira_em&&new Date(x.expira_em)<=new Date();
@@ -393,14 +398,15 @@ h2.sec2 .ic{color:var(--accent)}
     }).join("");
   }
   document.addEventListener("click",async function(e){
+    if(e.target.closest("[data-acessos-retry]")){loadAcessos();return}
     var rb=e.target.closest("[data-renomear-id]");if(rb){abrirRenomear(rb.getAttribute("data-renomear-id"),rb.getAttribute("data-renomear-nome"));return}
     var qb=e.target.closest("[data-qr-evento]");if(qb){abrirQrEvento(qb.getAttribute("data-qr-nome"),qb.getAttribute("data-qr-codigo"));return}
     var b=e.target.closest("button[data-ac]");if(!b||b.disabled)return;
     var id=b.getAttribute("data-id"),acao=b.getAttribute("data-ac");
     var sel=$("dias-"+id),dias=sel?Number(sel.value):7;
     b.disabled=true;
-    var r=await sb.rpc("decidir_acesso_evento",{p_user:id,p_acao:acao,p_dias:dias});
-    msg.textContent=r.error?("Não consegui salvar a decisão: "+(r.error.message||r.error.code||"erro")+". Rode as 2 partes do SQL engrenagem-eventos-v135."):(acao==="aprovar"?"Acesso aprovado.":acao==="recusar"?"Pedido recusado.":"Acesso revogado.");
+    var r=await acessosRpc("decidir_acesso_evento",{p_user:id,p_acao:acao,p_dias:dias},12000);
+    msg.textContent=r.error?("Não consegui salvar a decisão: "+(r.error.message||r.error.code||"erro")+". Rode as 3 partes do SQL acessos-v136."):(acao==="aprovar"?"Acesso aprovado.":acao==="recusar"?"Pedido recusado.":"Acesso revogado.");
     await loadAcessos();
     if(acao==="aprovar"&&!r.error){try{var d=r.data&&r.data[0];if(d&&d.codigo)abrirQrEvento(d.nome_local,d.codigo)}catch(e){}}
   });

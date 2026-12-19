@@ -4208,6 +4208,15 @@ document.addEventListener("click",function(e){
   $("meuEventoEditar").addEventListener("click",function(){if(meuEventoAcesso)abrirRenomear(meuEventoAcesso.user_id,meuEventoAcesso.nome_local)});
   /* ---------- v114: engrenagem do organizador (acessos de bares/eventos) ---------- */
   var souOrganizadorApp=false,acessosPendentes=0,acessosRealtimeCanal=null;
+  /* v136: nenhuma chamada da engrenagem pode travar a tela para sempre */
+  function acessosTimeout(p,ms,rotulo){
+    return Promise.race([Promise.resolve(p),new Promise(function(_,rej){
+      setTimeout(function(){rej(new Error(rotulo||"tempo esgotado"))},ms)})]);
+  }
+  async function acessosRpc(nome,args,ms){
+    try{return await acessosTimeout(sb.rpc(nome,args),ms||8000,"tempo esgotado")}
+    catch(e){return {data:null,error:{message:(e&&e.message)||"tempo esgotado"}}}
+  }
   function atualizarGearBadge(){
     var n=acessosPendentes||0,txt=n>99?"99+":String(n);
     var b=$("gearBadge");if(b){b.hidden=!n;b.textContent=txt}
@@ -4221,7 +4230,7 @@ document.addEventListener("click",function(e){
     var uid=me.id;
     if(gearCache(uid)){souOrganizadorApp=true;$("gearOrg").hidden=false}
     try{
-      var r=await sb.rpc("e_organizador");
+      var r=await acessosRpc("e_organizador",undefined,6000);
       if(r.error)throw r.error;
       souOrganizadorApp=(r.data===true);locaisCache=null;
       try{if(souOrganizadorApp)localStorage.setItem("cantaai_organizador_"+uid,"1");else localStorage.removeItem("cantaai_organizador_"+uid)}catch(e){}
@@ -4235,7 +4244,7 @@ document.addEventListener("click",function(e){
   async function loadAcessosBadge(){
     if(!me||!souOrganizadorApp)return;
     try{
-      var r=await sb.rpc("listar_acessos_admin");
+      var r=await acessosRpc("listar_acessos_admin",undefined,8000);
       if(r.error)return; // SQL ainda nao rodado: engrenagem fica, sem numero
       acessosPendentes=(r.data||[]).filter(function(x){return x.status==="pendente"}).length;atualizarGearBadge();
     }catch(e){}
@@ -4264,7 +4273,7 @@ document.addEventListener("click",function(e){
     if(!topo||topo.tipo!=="acessos")navIr({tipo:"acessos"});
     ov.hidden=false}catch(e){ov.hidden=false}
     if(!me){$("acessosLista").innerHTML='<p class="muted">Entre com a conta do organizador para aprovar ou revogar bares/eventos.</p>';return}
-    if(!souOrganizadorApp)await verificarOrganizador();
+    if(!souOrganizadorApp){try{await acessosTimeout(verificarOrganizador(),6000,"tempo esgotado")}catch(e){}}
     if(!souOrganizadorApp){$("acessosLista").innerHTML='<p class="muted">Só o organizador vê esta tela. Se você é o organizador, confira a internet e toque na engrenagem de novo.</p>';return}
     renderAcessosOverlay();
   }
@@ -4272,9 +4281,20 @@ document.addEventListener("click",function(e){
     $("acessosOverlay").hidden=false;
     var box=$("acessosLista");
     if(!souOrganizadorApp){box.innerHTML='<p class="muted">Só o organizador vê esta tela.</p>';return}
-    try{await Promise.race([sb.rpc("reparar_locais_aprovados"),new Promise(function(res){setTimeout(res,3000)})])}catch(e){}
-    var r=await sb.rpc("listar_acessos_admin");
-    if(r.error){box.innerHTML='<p class="muted">Não consegui carregar os pedidos. Rode as 2 partes do SQL engrenagem-eventos-v135 no Supabase e toque na engrenagem de novo.<br><small>Detalhe: '+esc(r.error.message||r.error.code||"erro")+'</small></p>';return}
+    box.innerHTML='<p class="muted">Carregando pedidos…</p>';
+    try{await acessosTimeout(sb.rpc("reparar_locais_aprovados"),2500,"tempo esgotado")}catch(e){}
+    var r=await acessosRpc("listar_acessos_admin",undefined,8000);
+    if(r.error){
+      /* caminho reserva: leitura direta da tabela (organizador tem permissao) */
+      try{
+        r=await acessosTimeout(sb.from("acessos_evento")
+          .select("user_id,nome_local,email,status,expira_em,codigo,criado_em")
+          .order("criado_em",{ascending:false}),8000,"tempo esgotado");
+      }catch(e){r={data:null,error:{message:(e&&e.message)||"tempo esgotado"}}}
+      if(!r.error&&r.data)r.data.sort(function(a,b){
+        return (a.status==="pendente"?0:1)-(b.status==="pendente"?0:1)});
+    }
+    if(r.error){box.innerHTML='<p class="muted">Não consegui carregar os pedidos agora. Confira a internet e toque em Tentar de novo. Se continuar, rode as 3 partes do SQL acessos-v136 no Supabase.<br><small>Detalhe: '+esc(r.error.message||r.error.code||"erro")+'</small></p><button type="button" class="gear-acessos" data-acessos-retry>Tentar de novo</button>';return}
     var rows=r.data||[];
     acessosPendentes=rows.filter(function(x){return x.status==="pendente"}).length;
     atualizarGearBadge();
@@ -4309,6 +4329,7 @@ document.addEventListener("click",function(e){
     if(rb){abrirRenomear(rb.getAttribute("data-renomear-id"),rb.getAttribute("data-renomear-nome"));return}
     var qb=e.target.closest("[data-qr-evento]");
     if(qb){abrirQrEvento(qb.getAttribute("data-qr-nome"),qb.getAttribute("data-qr-codigo"));return}
+    if(e.target.closest("[data-acessos-retry]")){renderAcessosOverlay();return}
     if(e.target.closest("[data-abrir-acessos]")){abrirAcessos();return}
     var b=e.target.closest("[data-acesso-acao]");
     if(!b||b.disabled)return;
@@ -4317,8 +4338,8 @@ document.addEventListener("click",function(e){
     var id=b.getAttribute("data-acesso-id"),acao=b.getAttribute("data-acesso-acao");
     var sel=$("diasApp-"+id),dias=sel?Number(sel.value):7;
     b.disabled=true;
-    var r=await sb.rpc("decidir_acesso_evento",{p_user:id,p_acao:acao,p_dias:dias});
-    $("acessosMsg").textContent=r.error?("Não consegui salvar a decisão: "+(r.error.message||r.error.code||"erro")+". Rode as 2 partes do SQL engrenagem-eventos-v135 e tente de novo.")
+    var r=await acessosRpc("decidir_acesso_evento",{p_user:id,p_acao:acao,p_dias:dias},12000);
+    $("acessosMsg").textContent=r.error?("Não consegui salvar a decisão: "+(r.error.message||r.error.code||"erro")+". Rode as 3 partes do SQL acessos-v136 e tente de novo.")
       :(acao==="aprovar"?"Acesso aprovado. O bar já pode entrar no telão/painel com o login dele.":acao==="recusar"?"Pedido recusado.":"Acesso revogado.");
     await renderAcessosOverlay();loadAcessosBadge();
     if(acao==="aprovar"&&!r.error){try{var d=r.data&&r.data[0];if(d&&d.codigo)abrirQrEvento(d.nome_local,d.codigo)}catch(e){}}
