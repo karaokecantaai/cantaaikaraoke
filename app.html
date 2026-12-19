@@ -662,6 +662,12 @@ button{max-width:100%;min-width:0}
 .scan-frame{position:absolute;inset:16%;border:3px solid #ffd54d;border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.28);pointer-events:none}
 .scan-msg{min-height:1.3em;margin:10px 0!important;color:#ffe9a8!important;font-weight:700}
 .scan-fechar{min-height:40px;padding:8px 18px;border-radius:999px;border:1px solid rgba(255,213,79,.5);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+/* v139: botoes da engrenagem sempre tocaveis; modais acima da tela de acessos */
+#acessosOverlay{z-index:999;pointer-events:auto;touch-action:pan-y}
+#acessosOverlay button,#acessosOverlay select{pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+#acessosOverlay .acesso-acoes button{position:relative;z-index:2;min-height:44px}
+.rename-modal{z-index:1002!important}.qr-modal{z-index:1001!important}.scan-modal{z-index:1003!important}
+#gearOrg{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body>
@@ -670,7 +676,7 @@ button{max-width:100%;min-width:0}
 <main class="app">
   <header class="top">
     <div class="brand"><img class="brand-logo" src="logo-cantaai.png" alt="" aria-hidden="true" width="560" height="386"><span class="brand-txt"><span class="brand-nome">Canta<span class="brand-ai">Aí</span></span><span class="brand-sub">Karaokê</span></span></div>
-    <div id="userBox" hidden><button id="lupaMembros" type="button" aria-label="Buscar cantores" title="Buscar cantores"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></button><button id="directBtn" type="button" aria-label="Direct — mensagens" title="Direct"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg><span class="badge" id="directBadge" hidden>0</span></button><button id="sininho" type="button" aria-label="Notificações"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg><span class="badge" id="sininhoBadge" hidden>0</span></button><button id="gearOrg" type="button" hidden onclick="return window.cantaaiAbrirAcessos?window.cantaaiAbrirAcessos(event):false" aria-label="Acessos de bares e eventos" title="Acessos de bares / eventos"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-gear"></use></svg><span class="badge" id="gearBadge" hidden>0</span></button><button id="who" class="muted" type="button" aria-label="Abrir meu perfil" aria-pressed="false" title="Meu perfil"></button> <button class="link" id="sair" type="button" aria-label="Sair" title="Sair"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-logout"></use></svg></button></div>
+    <div id="userBox" hidden><button id="lupaMembros" type="button" aria-label="Buscar cantores" title="Buscar cantores"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></button><button id="directBtn" type="button" aria-label="Direct — mensagens" title="Direct"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg><span class="badge" id="directBadge" hidden>0</span></button><button id="sininho" type="button" aria-label="Notificações"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg><span class="badge" id="sininhoBadge" hidden>0</span></button><button id="gearOrg" type="button" hidden aria-label="Acessos de bares e eventos" title="Acessos de bares / eventos"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-gear"></use></svg><span class="badge" id="gearBadge" hidden>0</span></button><button id="who" class="muted" type="button" aria-label="Abrir meu perfil" aria-pressed="false" title="Meu perfil"></button> <button class="link" id="sair" type="button" aria-label="Sair" title="Sair"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-logout"></use></svg></button></div>
   </header>
 
   <button class="btn" id="install" type="button" hidden style="margin-bottom:14px;width:100%" aria-label="Instalar o app no celular" title="Instalar o app"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-install"></use></svg></button>
@@ -4259,7 +4265,8 @@ document.addEventListener("click",function(e){
     if(!me||!souOrganizadorApp)return;
     try{
       var r=await acessosRpc("listar_acessos_admin",undefined,8000);
-      if(r.error)return; // SQL ainda nao rodado: engrenagem fica, sem numero
+      if(r.error){try{r=await acessosTimeout(sb.from("acessos_evento").select("status"),6000,"tempo esgotado")}catch(e){return}}
+      if(r.error)return;
       acessosPendentes=(r.data||[]).filter(function(x){return x.status==="pendente"}).length;atualizarGearBadge();
     }catch(e){}
   }
@@ -4276,7 +4283,8 @@ document.addEventListener("click",function(e){
   function fmtDataAcesso(iso){try{return new Date(iso).toLocaleDateString("pt-BR")}catch(e){return ""}}
   var acessosAbrindoEm=0;
   async function abrirAcessos(){
-    if(Date.now()-acessosAbrindoEm<350)return; // clique duplicado (botao + reserva) abre uma vez so
+    if(!$("acessosOverlay").hidden&&Date.now()-acessosAbrindoEm<2500)return; // toque/clique duplicado nao apaga a lista ja carregada
+    if(Date.now()-acessosAbrindoEm<500)return;
     acessosAbrindoEm=Date.now();
     // v132: abre a tela NA HORA; a confirmacao de organizador roda em seguida.
     // Antes, se a verificacao ainda nao tinha voltado (sessao restaurada/rede lenta),
@@ -4344,10 +4352,6 @@ document.addEventListener("click",function(e){
   }
   window.__acessosReal=true;window.cantaaiAbrirAcessos=function(e){if(e){e.preventDefault();e.stopPropagation()}abrirAcessos();return false};if(window.__acessosPedido){window.__acessosPedido=false;abrirAcessos()}
   $("gearOrg").addEventListener("click",function(e){e.preventDefault();e.stopPropagation();abrirAcessos()});
-  $("gearOrg").addEventListener("pointerup",function(e){e.preventDefault();e.stopPropagation();abrirAcessos()});
-  document.addEventListener("click",function(e){
-    if(e.target.closest&&e.target.closest("#gearOrg")){e.preventDefault();abrirAcessos()}
-  },true);
   function fecharAcessos(){
     acessosRenderSeq++; // cancela watchdog/render pendente
     $("acessosOverlay").hidden=true;
@@ -4360,27 +4364,56 @@ document.addEventListener("click",function(e){
   }
   $("acessosVoltar").addEventListener("click",function(e){e.preventDefault();e.stopPropagation();fecharAcessos()});
   $("acessosVoltar").addEventListener("pointerup",function(e){e.preventDefault();e.stopPropagation();fecharAcessos()});
-  document.addEventListener("click",async function(e){
-    var rb=e.target.closest("[data-renomear-id]");
-    if(rb){abrirRenomear(rb.getAttribute("data-renomear-id"),rb.getAttribute("data-renomear-nome"));return}
-    var qb=e.target.closest("[data-qr-evento]");
-    if(qb){abrirQrEvento(qb.getAttribute("data-qr-nome"),qb.getAttribute("data-qr-codigo"));return}
-    if(e.target.closest("[data-acessos-retry]")){acessosAbrindoEm=0;abrirAcessos();return}
-    if(e.target.closest("[data-abrir-acessos]")){abrirAcessos();return}
-    var b=e.target.closest("[data-acesso-acao]");
-    if(!b||b.disabled)return;
-    if(!souOrganizadorApp){$("acessosMsg").textContent="Confirmando que você é o organizador…";await verificarOrganizador();
-      if(!souOrganizadorApp){$("acessosMsg").textContent="Não consegui confirmar o organizador nesta conta. Entre no app com a conta do organizador e tente de novo.";return}}
+  var acessosAcaoEm={};
+  async function acessosAcaoHandler(e){
+    var alvo=e.target.closest&&e.target.closest("[data-renomear-id],[data-qr-evento],[data-acessos-retry],[data-abrir-acessos],[data-acesso-acao]");
+    if(!alvo)return;
+    e.preventDefault();e.stopPropagation();
+    var chave=(alvo.getAttribute("data-acesso-acao")||alvo.getAttribute("data-renomear-id")||alvo.getAttribute("data-qr-codigo")||alvo.className)+":"+(alvo.getAttribute("data-acesso-id")||"");
+    var agora=Date.now();
+    if(acessosAcaoEm[chave]&&agora-acessosAcaoEm[chave]<1200)return; // pointerup + click do mesmo toque = uma acao so
+    acessosAcaoEm[chave]=agora;
+    if(alvo.hasAttribute("data-renomear-id")){abrirRenomear(alvo.getAttribute("data-renomear-id"),alvo.getAttribute("data-renomear-nome"));return}
+    if(alvo.hasAttribute("data-qr-evento")){abrirQrEvento(alvo.getAttribute("data-qr-nome"),alvo.getAttribute("data-qr-codigo"));return}
+    if(alvo.hasAttribute("data-acessos-retry")){acessosAbrindoEm=0;$("acessosOverlay").hidden=true;abrirAcessos();return}
+    if(alvo.hasAttribute("data-abrir-acessos")){abrirAcessos();return}
+    var b=alvo;if(b.disabled)return;
     var id=b.getAttribute("data-acesso-id"),acao=b.getAttribute("data-acesso-acao");
-    var sel=$("diasApp-"+id),dias=sel?Number(sel.value):7;
-    b.disabled=true;
-    var r=await acessosRpc("decidir_acesso_evento",{p_user:id,p_acao:acao,p_dias:dias},12000);
-    $("acessosMsg").textContent=r.error?("Não consegui salvar a decisão: "+(r.error.message||r.error.code||"erro")+". Rode as 3 partes do SQL acessos-v136 e tente de novo.")
-      :(acao==="aprovar"?"Acesso aprovado. O bar já pode entrar no telão/painel com o login dele.":acao==="recusar"?"Pedido recusado.":"Acesso revogado.");
-    await renderAcessosOverlay();loadAcessosBadge();
-    if(acao==="aprovar"&&!r.error){try{var d=r.data&&r.data[0];if(d&&d.codigo)abrirQrEvento(d.nome_local,d.codigo)}catch(e){}}
+    var rotulo=acao==="aprovar"?"Aprovando…":acao==="recusar"?"Recusando…":"Revogando…";
+    var textoAntes=b.textContent;
+    $("acessosMsg").textContent=rotulo;
+    var card=b.closest(".acesso-card");
+    if(card)card.querySelectorAll("button,select").forEach(function(x){x.disabled=true});
+    b.textContent=rotulo;
+    try{
+      if(!souOrganizadorApp){await verificarOrganizador();
+        if(!souOrganizadorApp)throw new Error("Não consegui confirmar o organizador nesta conta.")}
+      var sel=$("diasApp-"+id),dias=sel?Number(sel.value):7;
+      var r=await acessosRpc("decidir_acesso_evento",{p_user:id,p_acao:acao,p_dias:dias},12000);
+      if(r.error){
+        /* reserva: atualiza direto (organizador tem permissao na tabela) */
+        var patch=acao==="aprovar"?{status:"aprovado",expira_em:dias>0?new Date(Date.now()+dias*864e5).toISOString():null}
+          :{status:acao==="recusar"?"recusado":"revogado"};
+        var r2=null;
+        try{r2=await acessosTimeout(sb.from("acessos_evento").update(patch).eq("user_id",id).select("user_id,nome_local,codigo,status"),8000,"tempo esgotado")}catch(e2){r2={error:e2}}
+        if(r2&&!r2.error&&r2.data&&r2.data.length)r={data:r2.data,error:null};
+        else throw new Error((r.error.message||r.error.code||"erro")+". Rode as 3 partes do SQL acessos-v136 e tente de novo.");
+      }
+      $("acessosMsg").textContent=acao==="aprovar"?"Acesso aprovado. O bar já pode entrar no telão/painel com o login dele.":acao==="recusar"?"Pedido recusado.":"Acesso revogado.";
+      await renderAcessosOverlay();loadAcessosBadge();
+      if(acao==="aprovar"){try{var d=r.data&&r.data[0];if(d&&d.codigo)abrirQrEvento(d.nome_local,d.codigo)}catch(e){}}
+    }catch(err){
+      $("acessosMsg").textContent="Não consegui salvar a decisão: "+((err&&err.message)||"erro");
+      if(card)card.querySelectorAll("button,select").forEach(function(x){x.disabled=false});
+      b.textContent=textoAntes;
+    }
+  }
+  $("acessosOverlay").addEventListener("pointerup",acessosAcaoHandler,true);
+  $("acessosOverlay").addEventListener("click",acessosAcaoHandler,true);
+  document.addEventListener("click",function(e){
+    if(e.target.closest&&e.target.closest("[data-abrir-acessos]")){e.preventDefault();abrirAcessos()}
   });
-  setInterval(function(){if(me&&souOrganizadorApp&&!document.hidden)loadAcessosBadge()},15000);
+  setInterval(function(){if(me&&souOrganizadorApp&&!document.hidden)loadAcessosBadge()},10000);
   setInterval(function(){if(me&&!souOrganizadorApp&&!document.hidden)verificarOrganizador()},60000);
   document.addEventListener("visibilitychange",function(){if(me&&!document.hidden){if(souOrganizadorApp)loadAcessosBadge();else verificarOrganizador()}});
   window.addEventListener("focus",function(){if(me){if(souOrganizadorApp)loadAcessosBadge();else verificarOrganizador()}});
