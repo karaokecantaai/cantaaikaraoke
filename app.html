@@ -70,6 +70,8 @@ button{font:600 1rem Figtree,system-ui,sans-serif;cursor:pointer}
 .tabs button[aria-pressed="true"]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
 .err{color:#ffb3a7;min-height:1.3em;margin:8px 0 0}
 .msg{color:var(--accent);min-height:1.3em;margin:8px 0 0}
+.aviso-limite2{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:6px 12px 6px 9px;border:1px solid rgba(212,175,55,.55);border-radius:999px;background:rgba(255,255,255,.05);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#f3e5b8;font-size:.82rem;font-weight:600;line-height:1.25;letter-spacing:.01em}
+.aviso-limite2 .ico-svg{width:15px;height:15px;flex:0 0 auto;color:#d4af37}
 .muted{color:var(--muted)}
 .now-name{font:800 1.8rem "Bricolage Grotesque",sans-serif;color:var(--accent);line-height:1.1;overflow-wrap:anywhere}
 .votes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
@@ -511,15 +513,56 @@ body::before{transform:translateZ(0)}
 .pub-launcher{position:relative;z-index:1;margin:14px 0 12px;min-height:48px}
 .avatar img{width:100%;height:100%}
 html{scroll-behavior:auto}
+
+/* v101: Direct (conversas 1 a 1 estilo Instagram) */
+#directBtn{position:relative;flex:0 0 auto;width:38px;height:38px;min-width:38px;min-height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid rgba(255,213,79,.45);background:rgba(16,2,9,.75);color:#ffe9a8;box-shadow:0 0 16px rgba(255,64,129,.25);cursor:pointer}
+#directBtn .badge{position:absolute;top:-7px;right:-7px;background:#ff3b30;color:#fff;border-radius:999px;min-width:21px;height:21px;display:grid;place-items:center;font-size:.75rem;font-weight:800;padding:0 5px}
+#directOverlay,#conversaOverlay{position:fixed;inset:0;z-index:62;overflow-y:auto;padding:14px;background:radial-gradient(90% 50% at 15% 0%,rgba(255,64,129,.28),transparent 60%),radial-gradient(80% 45% at 90% 5%,rgba(0,229,255,.18),transparent 60%),linear-gradient(180deg,#4a0a22,#240512)}
+#directOverlay .wrap,#conversaOverlay .wrap{max-width:560px;margin:0 auto}
+#conversaOverlay{display:flex;flex-direction:column}
+#conversaOverlay .wrap{display:flex;flex-direction:column;flex:1;width:100%;min-height:0}
+.conv-linha{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,213,79,.22);border-radius:18px;padding:10px 12px;margin:0 0 10px;color:#fff;cursor:pointer}
+.conv-txt{flex:1;min-width:0}
+.conv-nome{font-weight:800;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv-previa{display:block;color:#d8c9d4;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv-previa.nao-lida{color:#fff;font-weight:700}
+.conv-hora{color:#b9a3b5;font-size:.78rem;flex:0 0 auto}
+.conv-badge{background:#ff3b30;color:#fff;border-radius:999px;min-width:21px;height:21px;display:grid;place-items:center;font-size:.75rem;font-weight:800;padding:0 5px;flex:0 0 auto}
+.chat-topo{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.chat-topo .chat-nome{flex:1;font-weight:800;font-size:1.05rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-acoes{display:flex;gap:8px}
+.chat-acoes button{min-width:38px;min-height:38px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,213,79,.38);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;font-size:.8rem}
+#chatMsgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px 12px;min-height:200px}
+.bolha{max-width:78%;padding:9px 13px;border-radius:20px;line-height:1.35;word-break:break-word;white-space:pre-wrap}
+.bolha.minha{align-self:flex-end;background:linear-gradient(135deg,#ff4081,#ff9100);color:#fff;border-bottom-right-radius:6px}
+.bolha.dele{align-self:flex-start;background:rgba(255,255,255,.12);color:#fff;border-bottom-left-radius:6px}
+.bolha .bolha-hora{display:block;font-size:.68rem;opacity:.75;margin-top:3px;text-align:right}
+.bolha-apagar{background:none;border:0;color:inherit;opacity:.7;cursor:pointer;padding:0 0 0 6px;font-size:.72rem}
+.chat-enviar{display:flex;gap:8px;align-items:flex-end;padding-top:8px}
+.chat-enviar textarea{flex:1;resize:none;border-radius:22px;padding:11px 14px;max-height:110px}
+.chat-enviar button{flex:0 0 auto;width:46px;height:46px;border-radius:999px;border:1px solid rgba(255,213,79,.5);background:linear-gradient(135deg,#ffd54d,#ff9100);color:#3d0512;display:grid;place-items:center;cursor:pointer}
+/* v102: botao Direct no perfil = so icone, mesmo padrao glass dos botoes do topo */
+.perfil-acoes{display:flex;align-items:center;gap:10px;margin-top:12px}
+.perfil-acoes .btn-seguir{flex:1;width:auto;margin:0;min-height:48px}
+.btn-direct-perfil{position:relative;flex:0 0 auto;width:48px;height:48px;min-width:48px;min-height:48px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid rgba(255,213,79,.45);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:#ffe9a8;box-shadow:0 6px 18px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.14);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn-direct-perfil .ico-svg{width:21px;height:21px}
+.btn-direct-perfil .cadeado{position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:999px;background:linear-gradient(135deg,#ffd54d,#ff9800);color:#3d0512;display:grid;place-items:center;border:1px solid rgba(61,5,18,.55)}
+.btn-direct-perfil .cadeado .ico-svg{width:10px;height:10px;stroke-width:2.4}
+.direct-lock{border:1px solid rgba(255,213,79,.45);background:linear-gradient(180deg,rgba(255,213,79,.12),rgba(255,255,255,.04));border-radius:18px;padding:14px;margin:0 0 12px;text-align:center}
+.direct-lock .lock-ico{width:46px;height:46px;margin:0 auto 8px;border-radius:999px;display:grid;place-items:center;background:linear-gradient(135deg,#ffd54d,#ff9800);color:#3d0512}
+.direct-lock p{margin:0 0 6px;color:#f3e3ee;line-height:1.45}
+.direct-lock .preco{font-weight:800;color:#ffd54d}
+.btn-pagar{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:12px 20px;border-radius:999px;border:0;background:linear-gradient(135deg,#ffd54d,#ff9800);color:#3d0512;font-weight:900;cursor:pointer;box-shadow:0 8px 22px rgba(255,152,0,.35);font-size:15px}.btn-pagar[disabled]{opacity:.6}.btn-whats{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:11px 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 8px 22px rgba(18,140,126,.35)}
+@media(max-width:374px){#directBtn{width:36px;height:36px;min-width:36px;min-height:36px}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></symbol><symbol id="i-comment" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2M6.5 7l.8 12a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8L17.5 7M10 11v6M14 11v6"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.6"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17.5l5-5 3.5 3.5L16 12.5l4.5 4.5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8 21 3z"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11L12 15.5 16.5 11M5 19.5h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-1.8 3h15.6L18 16zM10 21a2.2 2.2 0 0 0 4 0"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16M9.9 6.2A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3 3.7M6.6 8A16.9 16.9 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.2 3.3-.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2L20 3.5M16.5 7l3 3M13.8 9.7l2.4 2.4"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/></symbol><symbol id="i-install" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 7v7M9 11.5L12 14.5l3-3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5V8h-4.5"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M16.8 4.2a2.1 2.1 0 0 1 3 3L8.5 18.5 4 20l1.5-4.5L16.8 4.2z"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10.5 16.5L15 12l-4.5-4.5M15 12H3.5"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol><symbol id="i-news" viewBox="0 0 24 24"><rect x="3.5" y="5" width="15" height="14" rx="2"/><path d="M18.5 9H20a.5.5 0 0 1 .5.5V17a2 2 0 0 1-2 2M7 9.5h8M7 13h8M7 16.5h5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></symbol><symbol id="i-comment" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2M6.5 7l.8 12a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8L17.5 7M10 11v6M14 11v6"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.6"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17.5l5-5 3.5 3.5L16 12.5l4.5 4.5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8 21 3z"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11L12 15.5 16.5 11M5 19.5h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-1.8 3h15.6L18 16zM10 21a2.2 2.2 0 0 0 4 0"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16M9.9 6.2A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3 3.7M6.6 8A16.9 16.9 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.2 3.3-.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2L20 3.5M16.5 7l3 3M13.8 9.7l2.4 2.4"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/></symbol><symbol id="i-install" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 7v7M9 11.5L12 14.5l3-3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5V8h-4.5"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M16.8 4.2a2.1 2.1 0 0 1 3 3L8.5 18.5 4 20l1.5-4.5L16.8 4.2z"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10.5 16.5L15 12l-4.5-4.5M15 12H3.5"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol><symbol id="i-news" viewBox="0 0 24 24"><rect x="3.5" y="5" width="15" height="14" rx="2"/><path d="M18.5 9H20a.5.5 0 0 1 .5.5V17a2 2 0 0 1-2 2M7 9.5h8M7 13h8M7 16.5h5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol></defs></svg>
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <main class="app">
   <header class="top">
     <div class="brand"><img class="brand-logo" src="logo-cantaai.png" alt="" aria-hidden="true" width="560" height="386"><span class="brand-txt"><span class="brand-nome">Canta<span class="brand-ai">Aí</span></span><span class="brand-sub">Karaokê</span></span></div>
-    <div id="userBox" hidden><button id="lupaMembros" type="button" aria-label="Buscar cantores" title="Buscar cantores"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></button><button id="sininho" type="button" aria-label="Notificações"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg><span class="badge" id="sininhoBadge" hidden>0</span></button><button id="who" class="muted" type="button" aria-label="Abrir meu perfil" aria-pressed="false" title="Meu perfil"></button> <button class="link" id="sair" type="button" aria-label="Sair" title="Sair"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-logout"></use></svg></button></div>
+    <div id="userBox" hidden><button id="lupaMembros" type="button" aria-label="Buscar cantores" title="Buscar cantores"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></button><button id="directBtn" type="button" aria-label="Direct — mensagens" title="Direct"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg><span class="badge" id="directBadge" hidden>0</span></button><button id="sininho" type="button" aria-label="Notificações"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg><span class="badge" id="sininhoBadge" hidden>0</span></button><button id="who" class="muted" type="button" aria-label="Abrir meu perfil" aria-pressed="false" title="Meu perfil"></button> <button class="link" id="sair" type="button" aria-label="Sair" title="Sair"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-logout"></use></svg></button></div>
   </header>
 
   <button class="btn" id="install" type="button" hidden style="margin-bottom:14px;width:100%" aria-label="Instalar o app no celular" title="Instalar o app"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-install"></use></svg></button>
@@ -676,6 +719,34 @@ html{scroll-behavior:auto}
       <h2 id="membrosTitulo" style="margin:0 0 12px">Membros</h2>
       <div class="membros-busca"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg><input id="buscaMembros" type="search" placeholder="Buscar cantor pelo nome…" autocomplete="off" aria-label="Buscar cantor pelo nome"></div>
       <div id="membrosLista"><p class="muted">Carregando membros…</p></div>
+    </div>
+  </div>
+  <div id="directOverlay" hidden role="dialog" aria-label="Direct — conversas">
+    <div class="wrap">
+      <button class="voltar" id="directVoltar" type="button" aria-label="Voltar" title="Voltar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-back"></use></svg></button>
+      <h2 style="margin:0 0 12px">Direct</h2>
+      <div class="membros-busca"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg><input id="buscaDirect" type="search" placeholder="Buscar cantor para conversar…" autocomplete="off" aria-label="Buscar cantor para conversar"></div>
+      <div id="directLista"><p class="muted">Carregando conversas…</p></div>
+    </div>
+  </div>
+  <div id="conversaOverlay" hidden role="dialog" aria-label="Conversa">
+    <div class="wrap">
+      <div class="chat-topo">
+        <button class="voltar" id="conversaVoltar" type="button" aria-label="Voltar" title="Voltar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-back"></use></svg></button>
+        <span id="chatAvatar"></span>
+        <span class="chat-nome" id="chatNome"></span>
+        <span class="chat-acoes">
+          <button type="button" id="chatDenunciar">Denunciar</button>
+          <button type="button" id="chatBloquear">Bloquear</button>
+        </span>
+      </div>
+      <div id="chatMsgs"><p class="muted">Carregando…</p></div>
+      <p class="msg" id="chatMsg" role="status"></p>
+      <div id="chatLock"></div>
+      <div class="chat-enviar" id="chatEnviarBox">
+        <textarea id="chatTexto" rows="1" maxlength="1000" placeholder="Mensagem…" aria-label="Escrever mensagem"></textarea>
+        <button type="button" id="chatEnviar" aria-label="Enviar mensagem" title="Enviar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg></button>
+      </div>
     </div>
   </div>
   <div id="listaOverlay" hidden role="dialog" aria-label="Lista">
@@ -1246,8 +1317,8 @@ html{scroll-behavior:auto}
     var b=e.target.closest("button[data-id]");if(!b||!me)return;
     b.disabled=true;
     var res=await entrarNaFila(b.getAttribute("data-id"),b.getAttribute("data-t"),b.getAttribute("data-a"));
-    if(!res.ok){$("msg").textContent=res.msg;b.disabled=false;return}
-    $("msg").textContent=res.msg;
+    mostrarMsgFila($("msg"),res);
+    if(!res.ok){b.disabled=false;return}
   });
 
   sb.channel("fila").on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},function(){if(!document.hidden)load()}).subscribe();
@@ -1353,11 +1424,26 @@ html{scroll-behavior:auto}
       else favoritosBanco=true;
     }catch(e){favoritosBanco=false}
   }
+  var MSG_LIMITE_2="2 seguidas no máximo · espere outro cantor";
+  function mostrarMsgFila(el,res){
+    if(res&&res.limite2){el.innerHTML='<span class="aviso-limite2"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-mic"></use></svg>'+MSG_LIMITE_2+'</span>';}
+    else el.textContent=res?res.msg:"";
+  }
+  function limite2Seguidas(lista,uid,device){
+    var ativos=(lista||[]).filter(function(i){return i.status==="cantando"||i.status==="aguardando"});
+    var ultimos=ativos.slice(-2);
+    if(ultimos.length<2)return false;
+    return ultimos.every(function(i){return (uid&&i.user_id===uid)||(device&&i.device_id&&i.device_id===device)});
+  }
   async function entrarNaFila(vid,musica,artista){
     if(!me)return {ok:false,msg:"Entre na sua conta para pedir música."};
     if(favNaFila(vid))return {ok:false,msg:"Essa música já está na sua fila. 🎤"};
+    try{ // regra das 2 seguidas: confere a fila fresca antes de inserir (busca, favoritos e link colado passam por aqui)
+      var q=await sb.from("fila").select("*").order("ordem");
+      if(!q.error&&limite2Seguidas(q.data,me.id,dev))return {ok:false,msg:MSG_LIMITE_2,limite2:true};
+    }catch(e){}
     var r=await sb.from("pedidos").insert({nome:nomePerfil(meuRow()).slice(0,20),musica:String(musica||"Música").slice(0,120),artista:String(artista||"").slice(0,120),youtube_id:vid,user_id:me.id,device_id:dev});
-    if(r.error)return {ok:false,msg:"Não foi possível adicionar. Tente de novo."};
+    if(r.error)return /CANTAI_LIMITE_2_SEGUIDAS/.test(r.error.message||"")?{ok:false,msg:MSG_LIMITE_2,limite2:true}:{ok:false,msg:"Não foi possível adicionar. Tente de novo."};
     await load();
     var wait=rows.filter(function(i){return i.status==="aguardando"}),pos=0;
     wait.forEach(function(i,k){if(i.user_id===me.id&&i.youtube_id===vid)pos=k+1});
@@ -1380,7 +1466,7 @@ html{scroll-behavior:auto}
       if(!fav)return;
       fila.disabled=true;fila.textContent="Entrando…";
       var res=await entrarNaFila(fav.video_id,fav.musica,fav.artista);
-      $("favMsg").textContent=res.msg;
+      mostrarMsgFila($("favMsg"),res);
       renderFavoritos();renderResults();
     }
   });
@@ -1398,7 +1484,7 @@ html{scroll-behavior:auto}
   var postsPorId={},curtidasPorPost={},comentariosPorPost={},pubPendente=null,postAbertoId=null;
   var VIDEO_MAX_BYTES=4*1024*1024,VIDEO_MAX_SEG=10.5;
   function socialReset(restaurar){
-    seguindo={};meSeguem={};seguindoEm=0;membros={};membrosEm=0;atualizarBadge(0);sugestoesLista=[];sugestoesEm=0;sugestoesCarregado=false;estilosCache={};estilosPendentes={};feedEm=0;feedCarregado=false;meuSocialEm=0;postsPorId={};curtidasPorPost={};comentariosPorPost={};pubPendente=null;postAbertoId=null;favoritos=[];favoritosBanco=null;favoritosUid=null;renderFavoritos();
+    seguindo={};meSeguem={};seguindoEm=0;membros={};membrosEm=0;atualizarBadge(0);atualizarDirectBadge(0);directConversas=[];directPremium=null;directPremiumEm=0;conversaAbertaId=null;pararChatPoll();sugestoesLista=[];sugestoesEm=0;sugestoesCarregado=false;estilosCache={};estilosPendentes={};feedEm=0;feedCarregado=false;meuSocialEm=0;postsPorId={};curtidasPorPost={};comentariosPorPost={};pubPendente=null;postAbertoId=null;favoritos=[];favoritosBanco=null;favoritosUid=null;renderFavoritos();
     // Recarregou (puxar para atualizar/F5): volta para a mesma tela salva.
     // Login novo apos sair nao restaura: sair limpa o estado salvo.
     var salvo=restaurar&&me&&navFoiRecarregamento()?lerEstadoNav(me.id):null;
@@ -2260,6 +2346,7 @@ html{scroll-behavior:auto}
     if(a.tipo==="perfil")return a.uid===b.uid;
     if(a.tipo==="lista")return a.uid===b.uid&&a.listaTipo===b.listaTipo;
     if(a.tipo==="post")return a.pid===b.pid;
+    if(a.tipo==="conversa")return a.uid===b.uid;
     return true; // notif, rec, excluir: um de cada vez
   }
   function navEmpilhar(pilha,camada){
@@ -2270,7 +2357,7 @@ html{scroll-behavior:auto}
     return pilha.length>1?pilha.slice(0,-1):pilha;
   }
   function navResumo(pilha){
-    var aba="inicio",abaIdx=-1,perfil=null,perfilIdx=-1,lista=null,listaIdx=-1,notifIdx=-1,storyIdx=-1,editarIdx=-1,post=null,postIdx=-1,membrosIdx=-1;
+    var aba="inicio",abaIdx=-1,perfil=null,perfilIdx=-1,lista=null,listaIdx=-1,notifIdx=-1,storyIdx=-1,editarIdx=-1,post=null,postIdx=-1,membrosIdx=-1,directIdx=-1,conversa=null,conversaIdx=-1;
     (pilha||[]).forEach(function(c,i){
       if(c.tipo==="aba"){aba=c.nome;abaIdx=i}
       else if(c.tipo==="perfil"){perfil=c;perfilIdx=i}
@@ -2280,6 +2367,8 @@ html{scroll-behavior:auto}
       else if(c.tipo==="editar"){editarIdx=i}
       else if(c.tipo==="post"){post=c;postIdx=i}
       else if(c.tipo==="membros"){membrosIdx=i}
+      else if(c.tipo==="direct"){directIdx=i}
+      else if(c.tipo==="conversa"){conversa=c;conversaIdx=i}
     });
     return {
       topo:pilha&&pilha.length?pilha[pilha.length-1]:{tipo:"aba",nome:"inicio"},
@@ -2289,6 +2378,8 @@ html{scroll-behavior:auto}
       temLista:!!(lista&&listaIdx>abaIdx),
       notif:notifIdx>abaIdx&&notifIdx>perfilIdx&&notifIdx>listaIdx,
       membros:membrosIdx>abaIdx,
+      direct:directIdx>abaIdx,
+      conversaUid:(conversa&&conversaIdx>abaIdx)?conversa.uid:null,
       story:storyIdx>abaIdx&&storyIdx>perfilIdx&&storyIdx>listaIdx&&storyIdx>notifIdx,
       editar:editarIdx>abaIdx&&editarIdx>perfilIdx&&editarIdx>listaIdx&&editarIdx>notifIdx&&editarIdx>storyIdx,
       post:(post&&postIdx>abaIdx&&postIdx>perfilIdx&&postIdx>listaIdx&&postIdx>notifIdx)?post.pid:null,
@@ -2303,6 +2394,8 @@ html{scroll-behavior:auto}
       return {tipo:"lista",uid:c.uid,listaTipo:c.listaTipo};
     if(c.tipo==="notif")return {tipo:"notif"};
     if(c.tipo==="membros")return {tipo:"membros"};
+    if(c.tipo==="direct")return {tipo:"direct"};
+    if(c.tipo==="conversa"&&typeof c.uid==="string"&&c.uid)return {tipo:"conversa",uid:c.uid};
     // story/post nao sao restaurados ao recarregar: volta para o perfil/grade
     return null; // auth/rec/excluir/editar nao sao restaurados
   }
@@ -2348,7 +2441,7 @@ html{scroll-behavior:auto}
       if(!me){
         storyAplicarPreview(false);
         $("editarPerfilOverlay").hidden=true;
-        $("perfilOverlay").hidden=true;$("postOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;$("membrosOverlay").hidden=true;
+        $("perfilOverlay").hidden=true;$("postOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;$("membrosOverlay").hidden=true;$("directOverlay").hidden=true;$("conversaOverlay").hidden=true;
         perfilAbertoId=null;postAbertoId=null;listaAtual=null;
         viewRec=r.topo.tipo==="rec";
         render();
@@ -2378,6 +2471,13 @@ html{scroll-behavior:auto}
       if(r.membros){
         if($("membrosOverlay").hidden)renderMembrosOverlay();
       }else $("membrosOverlay").hidden=true;
+      if(r.direct&&!r.conversaUid){
+        if($("directOverlay").hidden)renderDirectOverlay();
+      }else if(!r.direct)$("directOverlay").hidden=true;
+      if(r.conversaUid){
+        $("directOverlay").hidden=true;
+        if(conversaAbertaId!==r.conversaUid||$("conversaOverlay").hidden)renderConversa(r.conversaUid);
+      }else{$("conversaOverlay").hidden=true;conversaAbertaId=null;pararChatPoll()}
       if(r.post)renderPostOverlay(r.post);
       else{$("postOverlay").hidden=true;postAbertoId=null}
       storyAplicarPreview(r.story);
@@ -2402,7 +2502,7 @@ html{scroll-behavior:auto}
     }else{
       storyAplicarPreview(false);
       $("editarPerfilOverlay").hidden=true;
-      $("perfilOverlay").hidden=true;$("postOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;$("membrosOverlay").hidden=true;
+      $("perfilOverlay").hidden=true;$("postOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;$("membrosOverlay").hidden=true;$("directOverlay").hidden=true;$("conversaOverlay").hidden=true;
       perfilAbertoId=null;postAbertoId=null;listaAtual=null;
     }
   }
@@ -2411,7 +2511,7 @@ html{scroll-behavior:auto}
     navPilha=[base];navVoltando=false;abaAtual="inicio";
     limparPreviewStory();
     $("editarPerfilOverlay").hidden=true;
-    $("perfilOverlay").hidden=true;$("postOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;$("membrosOverlay").hidden=true;
+    $("perfilOverlay").hidden=true;$("postOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;$("membrosOverlay").hidden=true;$("directOverlay").hidden=true;$("conversaOverlay").hidden=true;
     perfilAbertoId=null;postAbertoId=null;listaAtual=null;
     $("excluirContaBox").hidden=true;$("excluirContaBtn").hidden=false;
     navMarcarHistorico(true);
@@ -2482,7 +2582,7 @@ html{scroll-behavior:auto}
     navRolagemPendente=estado.rolagem;navRestaurando=true;
     limparPreviewStory();
     $("editarPerfilOverlay").hidden=true;
-    $("perfilOverlay").hidden=true;$("postOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;$("membrosOverlay").hidden=true;
+    $("perfilOverlay").hidden=true;$("postOverlay").hidden=true;$("listaOverlay").hidden=true;$("notifOverlay").hidden=true;$("membrosOverlay").hidden=true;$("directOverlay").hidden=true;$("conversaOverlay").hidden=true;
     perfilAbertoId=null;postAbertoId=null;listaAtual=null;
     $("excluirContaBox").hidden=true;$("excluirContaBtn").hidden=false;
     // reconstroi o historico camada a camada: o voltar continua fechando uma por uma
@@ -2815,7 +2915,10 @@ html{scroll-behavior:auto}
       +'<div class="social-nome">'+esc(nomePerfil(autorRow(uid)))+'</div>'
       +(meu?'<div class="editar-dica">Toque na foto para editar ✏️</div>':"")
       +estiloPillHtml(d.estilo);
-    if(!meu)h+=botaoSeguirHtml(uid);
+    if(!meu)h+='<div class="perfil-acoes">'+botaoSeguirHtml(uid)
+      +'<button type="button" class="btn-direct-perfil" data-direct="'+esc(uid)+'" aria-label="Direct — enviar mensagem" title="Direct"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg>'
+      +(directPremium===false?'<span class="cadeado" aria-hidden="true"><svg class="ico-svg" focusable="false"><use href="#i-lock"></use></svg></span>':"")
+      +'</button></div>';
     h+=top3Html(d.top3);
     h+='<div class="top3-titulo">Publicações'+(d.posts.length?' ('+d.posts.length+')':'')+'</div>';
     if(d.privado){
@@ -3298,7 +3401,284 @@ html{scroll-behavior:auto}
   $("lupaMembros").addEventListener("click",abrirMembros);
   $("membrosVoltar").addEventListener("click",navVoltar);
   $("buscaMembros").addEventListener("input",debounce(renderMembros,140));
-  setInterval(function(){if(me&&!document.hidden)loadBadge()},60000);
+  setInterval(function(){if(me&&!document.hidden){loadBadge();loadDirectBadge()}},60000);
+
+
+  /* ---------- Direct: conversas 1 a 1 (estilo Instagram) ---------- */
+  var directConversas=[],conversaAbertaId=null,chatPollTimer=null,chatUltimaId=null,directSemTabela=false;
+  var MSG_SEM_DIRECT="O Direct ainda não foi ativado no banco. Peça ao organizador para rodar o arquivo direct-gratis.sql no Supabase.";
+  /* Direct GRATIS para todos (v105): cobranca DESLIGADA.
+     O codigo premium/InfinitePay fica dormente abaixo para ligar depois:
+     basta trocar DIRECT_COBRANCA_ATIVA para true E ligar a flag cobrar
+     no banco (direct_config) + ativar as Edge Functions de pagamento.
+     Enquanto estiver false: sem cadeado, sem tela de pagamento. */
+  var DIRECT_COBRANCA_ATIVA=false;
+  var DIRECT_PRECO="R$ 9,90/mês";
+  var DIRECT_WHATS="5512974063257";
+  var directPremium=null,directPremiumEm=0,directPremiumPromise=null;
+  async function verificarDirectPremium(force){
+    if(!DIRECT_COBRANCA_ATIVA){directPremium=true;directPremiumEm=Date.now();return true}
+    if(!me){directPremium=null;return null}
+    if(!force&&directPremium!==null&&Date.now()-directPremiumEm<60000)return directPremium;
+    if(directPremiumPromise)return directPremiumPromise;
+    directPremiumPromise=(async function(){
+      try{
+        var org=await sb.rpc("e_organizador");
+        if(!org.error&&org.data===true){directPremium=true;directPremiumEm=Date.now();directPremiumPromise=null;return true}
+        var r=await sb.from("direct_assinaturas").select("premium,expira_em").eq("user_id",me.id).maybeSingle();
+        if(r.error)throw r.error;
+        var d=r.data;
+        directPremium=!!(d&&d.premium&&(!d.expira_em||new Date(d.expira_em)>new Date()));
+      }catch(e){directPremium=null}
+      directPremiumEm=Date.now();directPremiumPromise=null;
+      return directPremium;
+    })();
+    return directPremiumPromise;
+  }
+  function directLockHtml(){
+    var nome=nomeDe(me),email=(me&&me.email)||"";
+    var texto="Olá! Quero ativar o Direct premium do CantaAí ("+DIRECT_PRECO+"). Meu nome: "+nome+(email?". Meu e-mail no app: "+email:"");
+    return '<section class="direct-lock"><div class="lock-ico"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-lock"></use></svg></div>'
+      +'<p><strong>Direct premium</strong></p>'
+      +'<p>Conversar no Direct é um recurso pago: <span class="preco">'+DIRECT_PRECO+'</span>. '
+      +'Você continua lendo as conversas que já tem; para enviar mensagens, ative sua assinatura.</p>'
+      +'<button type="button" class="btn-pagar" data-pagar-direct="1">Pagar e liberar</button><br>'
+      +'<a class="btn-whats" target="_blank" rel="noopener" href="https://wa.me/'+DIRECT_WHATS+'?text='+encodeURIComponent(texto)+'">Ativar pelo WhatsApp</a></section>';
+  }
+  async function pagarDirectPremium(btn){
+    if(!me)return;
+    if(btn){btn.disabled=true;btn.textContent="Abrindo pagamento…"}
+    try{
+      var r=await sb.functions.invoke("create-direct-payment",{body:{}});
+      if(r.error)throw r.error;
+      var url=r.data&&(r.data.init_point||r.data.url);
+      if(!url)throw new Error("sem link");
+      location.href=url;
+    }catch(e){
+      if(btn){btn.disabled=false;btn.textContent="Pagar e liberar"}
+      alert("Pagamento automático ainda não ativado ou indisponível agora. Use o botão Ativar pelo WhatsApp.");
+    }
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest?e.target.closest("[data-pagar-direct]"):null;
+    if(b)pagarDirectPremium(b);
+  });
+  /* Retorno da InfinitePay: confere a assinatura por alguns segundos,
+     porque o aviso de pagamento pode chegar logo depois do retorno. */
+  var directRetorno=(function(){try{return new URLSearchParams(location.search).get("direct_pagamento")}catch(e){return null}})();
+  if(directRetorno){
+    try{var u=new URL(location.href);u.searchParams.delete("direct_pagamento");history.replaceState(null,"",u.toString())}catch(e){}
+    if(directRetorno==="sucesso"||directRetorno==="pendente"){
+      var tentativas=0;
+      var poll=setInterval(async function(){
+        tentativas++;
+        if(me&&await verificarDirectPremium(true)){
+          clearInterval(poll);directPremium=true;
+          alert("Direct premium liberado! Bom papo 🎤");
+          abrirDirect();
+        }else if(tentativas>=20)clearInterval(poll);
+      },3000);
+    }
+  }
+  function atualizarDirectBadge(n){
+    var b=$("directBadge");if(!b)return;
+    b.hidden=!n;b.textContent=n>99?"99+":String(n);
+  }
+  async function loadDirectBadge(){
+    if(!me){atualizarDirectBadge(0);return}
+    verificarDirectPremium(false);
+    try{
+      var r=await sb.from("mensagens_diretas").select("id",{count:"exact",head:true}).eq("destinatario_id",me.id).eq("lida",false);
+      if(r.error){directSemTabela=semTabelaSocial(r.error);atualizarDirectBadge(0);return}
+      atualizarDirectBadge(r.count||0);
+    }catch(e){atualizarDirectBadge(0)}
+  }
+  function agruparConversas(rows,eu){ // pura: ultima mensagem + nao lidas por pessoa
+    var por={};
+    (rows||[]).forEach(function(m){
+      var outro=m.remetente_id===eu?m.destinatario_id:m.remetente_id;
+      if(!outro||outro===eu)return;
+      if(!por[outro])por[outro]={uid:outro,ultima:m,naoLidas:0};
+      else if(String(m.criado_em)>String(por[outro].ultima.criado_em))por[outro].ultima=m;
+      if(m.destinatario_id===eu&&!m.lida)por[outro].naoLidas++;
+    });
+    return Object.keys(por).map(function(k){return por[k]})
+      .sort(function(a,b){return String(b.ultima.criado_em).localeCompare(String(a.ultima.criado_em))});
+  }
+  function abrirDirect(){
+    if(!me)return;
+    var topo=navPilha[navPilha.length-1];
+    if(topo&&topo.tipo==="direct"&&!$("directOverlay").hidden){renderDirectOverlay();return}
+    navIr({tipo:"direct"});
+  }
+  function abrirConversa(uid){
+    if(!me||!uid||uid===me.id)return;
+    navIr({tipo:"conversa",uid:uid});
+  }
+  async function renderDirectOverlay(){
+    $("directOverlay").hidden=false;
+    if(!navRestaurando)$("directOverlay").scrollTop=0;
+    $("directLista").innerHTML='<p class="muted">Carregando conversas…</p>';
+    try{
+      await Promise.all([loadMembros(false),verificarDirectPremium(false)]);
+      var r=await sb.from("mensagens_diretas")
+        .select("id,remetente_id,destinatario_id,texto,lida,criado_em")
+        .or("remetente_id.eq."+me.id+",destinatario_id.eq."+me.id)
+        .order("criado_em",{ascending:false}).limit(300);
+      if(r.error)throw r.error;
+      directSemTabela=false;
+      directConversas=agruparConversas(r.data||[],me.id);
+      renderDirectLista();
+      loadDirectBadge();
+    }catch(e){
+      $("directLista").innerHTML='<section class="card"><p class="muted" style="margin:0">'+(semTabelaSocial(e)?MSG_SEM_DIRECT:"Não consegui carregar as conversas agora.")+'</p></section>';
+    }
+  }
+  function renderDirectLista(){
+    if($("directOverlay").hidden)return;
+    var q=norm(($("buscaDirect").value||"").trim());
+    var h="";
+    var lockBanner=directPremium===false?directLockHtml():"";
+    if(q){ // busca: qualquer membro para comecar conversa
+      var achados=Object.keys(membros).filter(function(uid){
+        return uid!==me.id&&norm(nomePerfil(autorRow(uid))).indexOf(q)>=0;
+      }).sort(function(a,b){return nomePerfil(autorRow(a)).localeCompare(nomePerfil(autorRow(b)))});
+      h=achados.length?achados.map(function(uid){
+        return '<button type="button" class="conv-linha" data-conversa="'+esc(uid)+'">'+avatarHtml(autorRow(uid))
+          +'<span class="conv-txt"><span class="conv-nome">'+esc(nomePerfil(autorRow(uid)))+'</span>'
+          +'<span class="conv-previa">Toque para conversar</span></span></button>';
+      }).join(""):'<p class="muted">Nenhum cantor encontrado com esse nome.</p>';
+    }else if(directConversas.length){
+      h=directConversas.map(function(c){
+        var nome=nomePerfil(autorRow(c.uid));
+        var previa=(c.ultima.remetente_id===me.id?"Você: ":"")+String(c.ultima.texto||"");
+        return '<button type="button" class="conv-linha" data-conversa="'+esc(c.uid)+'">'+avatarHtml(autorRow(c.uid))
+          +'<span class="conv-txt"><span class="conv-nome">'+esc(nome)+'</span>'
+          +'<span class="conv-previa'+(c.naoLidas?" nao-lida":"")+'">'+esc(previa)+'</span></span>'
+          +(c.naoLidas?'<span class="conv-badge">'+(c.naoLidas>99?"99+":c.naoLidas)+'</span>':"")
+          +'<span class="conv-hora">'+tempoAtras(c.ultima.criado_em)+'</span></button>';
+      }).join("");
+    }else{
+      h='<section class="card"><p class="muted" style="margin:0">Nenhuma conversa ainda. Busque um cantor aqui em cima ou toque no botão do Direct no perfil de alguém para começar.</p></section>';
+    }
+    $("directLista").innerHTML=lockBanner+h;
+  }
+  function horaMsg(iso){
+    try{return new Date(iso).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}catch(e){return ""}
+  }
+  function bolhaHtml(m){
+    var minha=m.remetente_id===me.id;
+    return '<div class="bolha '+(minha?"minha":"dele")+'" data-msg-id="'+esc(m.id)+'">'+esc(m.texto)
+      +'<span class="bolha-hora">'+horaMsg(m.criado_em)+(minha&&m.lida?" · lida":"")
+      +(minha?'<button type="button" class="bolha-apagar" data-apagar-msg="'+esc(m.id)+'" aria-label="Apagar mensagem" title="Apagar">apagar</button>':"")
+      +'</span></div>';
+  }
+  function rolarChatFim(){var el=$("chatMsgs");el.scrollTop=el.scrollHeight}
+  async function carregarMensagens(uid,soNovas){
+    var q=sb.from("mensagens_diretas").select("id,remetente_id,destinatario_id,texto,lida,criado_em")
+      .or("and(remetente_id.eq."+me.id+",destinatario_id.eq."+uid+"),and(remetente_id.eq."+uid+",destinatario_id.eq."+me.id+")")
+      .order("criado_em",{ascending:true}).limit(200);
+    var r=await q;
+    if(r.error)throw r.error;
+    var msgs=r.data||[];
+    if(conversaAbertaId!==uid)return;
+    var pertoFim=$("chatMsgs").scrollHeight-$("chatMsgs").scrollTop-$("chatMsgs").clientHeight<160;
+    $("chatMsgs").innerHTML=msgs.length?msgs.map(bolhaHtml).join("")
+      :'<p class="muted" style="text-align:center">Comece a conversa com '+esc(nomePerfil(autorRow(uid)))+' 👋</p>';
+    chatUltimaId=msgs.length?msgs[msgs.length-1].id:null;
+    if(!soNovas||pertoFim)rolarChatFim();
+    // marca as recebidas como lidas
+    var temNaoLida=msgs.some(function(m){return m.destinatario_id===me.id&&!m.lida});
+    if(temNaoLida){
+      await sb.from("mensagens_diretas").update({lida:true})
+        .eq("destinatario_id",me.id).eq("remetente_id",uid).eq("lida",false);
+      loadDirectBadge();
+    }
+  }
+  function pararChatPoll(){if(chatPollTimer){clearInterval(chatPollTimer);chatPollTimer=null}}
+  async function renderConversa(uid){
+    conversaAbertaId=uid;
+    $("conversaOverlay").hidden=false;
+    $("chatMsg").textContent="";
+    await loadMembros(false);
+    if(conversaAbertaId!==uid)return;
+    $("chatAvatar").innerHTML=avatarHtml(autorRow(uid));
+    $("chatNome").textContent=nomePerfil(autorRow(uid));
+    $("chatMsgs").innerHTML='<p class="muted">Carregando…</p>';
+    await verificarDirectPremium(false);
+    if(conversaAbertaId!==uid)return;
+    var travado=directPremium===false;
+    $("chatLock").innerHTML=travado?directLockHtml():"";
+    $("chatEnviarBox").hidden=travado;
+    try{
+      await carregarMensagens(uid,false);
+    }catch(e){
+      $("chatMsgs").innerHTML='<p class="muted">'+(semTabelaSocial(e)?MSG_SEM_DIRECT:"Não consegui carregar a conversa agora.")+'</p>';
+    }
+    pararChatPoll();
+    chatPollTimer=setInterval(function(){ // polling leve: mensagem nova aparece sem recarregar
+      if(conversaAbertaId===uid&&!document.hidden)carregarMensagens(uid,true).catch(function(){});
+    },4000);
+    if(directPremium!==false)setTimeout(function(){var t=$("chatTexto");if(t)t.focus()},250);
+  }
+  async function enviarMensagem(){
+    var uid=conversaAbertaId;if(!uid||!me)return;
+    var texto=$("chatTexto").value.trim();
+    if(!texto)return;
+    if(directPremium===false){$("chatLock").innerHTML=directLockHtml();$("chatEnviarBox").hidden=true;return}
+    $("chatEnviar").disabled=true;
+    try{
+      var r=await sb.from("mensagens_diretas").insert({remetente_id:me.id,destinatario_id:uid,texto:texto.slice(0,1000)});
+      if(r.error)throw r.error;
+      $("chatTexto").value="";
+      await carregarMensagens(uid,false);
+    }catch(e){
+      $("chatMsg").textContent=semTabelaSocial(e)?MSG_SEM_DIRECT
+        :(/bloque/i.test(String(e.message||""))||e.code==="42501")
+          ?"Não foi possível enviar agora. Pode haver um bloqueio entre vocês; tente de novo em instantes."
+          :"Não consegui enviar agora. Confira a internet e tente de novo.";
+    }finally{$("chatEnviar").disabled=false}
+  }
+  $("directBtn").addEventListener("click",abrirDirect);
+  $("directVoltar").addEventListener("click",navVoltar);
+  $("conversaVoltar").addEventListener("click",navVoltar);
+  $("buscaDirect").addEventListener("input",debounce(renderDirectLista,140));
+  $("chatEnviar").addEventListener("click",enviarMensagem);
+  $("chatTexto").addEventListener("keydown",function(e){
+    if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();enviarMensagem()}
+  });
+  $("chatBloquear").addEventListener("click",async function(){
+    var uid=conversaAbertaId;if(!uid||!me)return;
+    if(!confirm("Bloquear "+nomePerfil(autorRow(uid))+"? Vocês não vão conseguir trocar mensagens no Direct."))return;
+    var r=await sb.from("bloqueios_direct").insert({bloqueador_id:me.id,bloqueado_id:uid});
+    if(r.error&&!/duplicate|23505/i.test(String(r.error.message||"")+" "+String(r.error.code||""))){
+      $("chatMsg").textContent=semTabelaSocial(r.error)?MSG_SEM_DIRECT:"Não consegui bloquear agora.";
+      return;
+    }
+    $("chatMsg").textContent="Pessoa bloqueada. Vocês não trocam mais mensagens.";
+    setTimeout(navVoltar,900);
+  });
+  $("chatDenunciar").addEventListener("click",async function(){
+    var uid=conversaAbertaId;if(!uid||!me)return;
+    if(!confirm("Denunciar esta conversa ao organizador?"))return;
+    var r=await sb.from("denuncias_direct").insert({denunciante_id:me.id,denunciado_id:uid,motivo:"Denúncia pelo Direct"});
+    $("chatMsg").textContent=r.error
+      ?(semTabelaSocial(r.error)?MSG_SEM_DIRECT:"Não consegui enviar a denúncia agora.")
+      :"Denúncia enviada ao organizador. Obrigado por avisar.";
+  });
+  document.addEventListener("click",async function(e){
+    var bConv=e.target.closest("[data-conversa]");
+    if(bConv&&me){abrirConversa(bConv.getAttribute("data-conversa"));return}
+    var bDir=e.target.closest("[data-direct]");
+    if(bDir&&me){abrirConversa(bDir.getAttribute("data-direct"));return}
+    var bApagar=e.target.closest("[data-apagar-msg]");
+    if(bApagar&&me&&conversaAbertaId){
+      if(!confirm("Apagar esta mensagem para os dois lados?"))return;
+      var r=await sb.from("mensagens_diretas").delete().eq("id",bApagar.getAttribute("data-apagar-msg")).eq("remetente_id",me.id);
+      if(!r.error)carregarMensagens(conversaAbertaId,true).catch(function(){});
+    }
+  });
+  setInterval(function(){if(me&&!document.hidden)loadDirectBadge()},45000);
 
   /* ---------- nova publicacao ---------- */
   function pubMsg(t){$("pubMsg").textContent=t}
