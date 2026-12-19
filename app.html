@@ -585,13 +585,13 @@ html{scroll-behavior:auto}
 @media(max-width:374px){#directBtn{width:36px;height:36px;min-width:36px;min-height:36px}}
 
 /* v114: engrenagem do organizador (acessos de bares/eventos) */
-#gearOrg{position:relative;flex:0 0 auto;width:38px;height:38px;min-width:38px;min-height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid rgba(255,213,79,.45);background:rgba(16,2,9,.75);color:#ffe9a8;box-shadow:0 0 16px rgba(255,64,129,.25);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#gearOrg{position:relative;z-index:30;pointer-events:auto;touch-action:manipulation;flex:0 0 auto;width:38px;height:38px;min-width:38px;min-height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid rgba(255,213,79,.45);background:rgba(16,2,9,.75);color:#ffe9a8;box-shadow:0 0 16px rgba(255,64,129,.25);cursor:pointer;-webkit-tap-highlight-color:transparent}
 #gearOrg[hidden]{display:none}
 #gearOrg .badge,.gear-acessos .badge{position:absolute;top:-7px;right:-7px;z-index:3;background:#ff3b30;color:#fff;border:2px solid #2b0414;border-radius:999px;min-width:21px;height:21px;display:grid;place-items:center;font-size:.75rem;font-weight:800;padding:0 5px;box-shadow:0 4px 12px rgba(0,0,0,.45)}
 #gearOrg .badge[hidden],.gear-acessos .badge[hidden]{display:none}
 .gear-acessos{position:relative;display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 4px;padding:12px 16px;border-radius:999px;border:1px solid rgba(255,213,79,.45);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:#ffe9a8;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.14);-webkit-tap-highlight-color:transparent}
 .gear-acessos .badge{position:static;margin-left:auto;border:0}
-#acessosOverlay{position:fixed;inset:0;z-index:63;overflow-y:auto;padding:14px;background:radial-gradient(90% 50% at 15% 0%,rgba(255,64,129,.28),transparent 60%),radial-gradient(80% 45% at 90% 5%,rgba(0,229,255,.18),transparent 60%),linear-gradient(180deg,#4a0a22,#240512)}
+#acessosOverlay{position:fixed;inset:0;z-index:96;overflow-y:auto;padding:14px;background:radial-gradient(90% 50% at 15% 0%,rgba(255,64,129,.28),transparent 60%),radial-gradient(80% 45% at 90% 5%,rgba(0,229,255,.18),transparent 60%),linear-gradient(180deg,#4a0a22,#240512)}
 #acessosOverlay .wrap{max-width:560px;margin:0 auto}
 .acesso-card{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,213,79,.35);border-radius:18px;padding:14px;margin-bottom:12px}
 .acesso-card .t{font-weight:900;font-size:1.05rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -645,6 +645,9 @@ button{max-width:100%;min-width:0}
 .card{padding:14px}
 @media(max-width:374px){#lupaMembros,#directBtn,#sininho,#gearOrg,#sair{width:35px;height:35px;min-width:35px;min-height:35px}.who-nome{max-width:56px}.navtabs button{font-size:.75rem;padding:8px 1px;gap:3px}.navtabs .ico-svg{width:14px;height:14px}.local-btn{padding:8px 11px;font-size:.9rem}}
 
+/* v132: engrenagem sempre clicavel */
+#gearOrg svg,#gearOrg .badge{pointer-events:none}
+#userBox{position:relative;z-index:30}
 /* v128: scanner QR na aba Evento */
 .scan-qr{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:7px 14px;margin:10px 0 0;border:0;border-radius:999px;background:linear-gradient(135deg,#ffd54d,#ff9800);color:#2a1500;font:inherit;font-size:.92rem;font-weight:900;box-shadow:0 8px 22px rgba(255,152,0,.32);cursor:pointer}
 .scan-qr:active{transform:scale(.97)}
@@ -1360,7 +1363,7 @@ button{max-width:100%;min-width:0}
     var id=u?u.id:null,anterior=lastUid,changed=id!==lastUid;lastUid=id;me=u||null;
     if(me)viewRec=false;
     render();
-    if(me&&!recovering&&changed){fotoNova=undefined;socialReset(true);renderWho();renderPerfilForm();resolveLocal();load();garantirPerfil();adiar(function(){if(me){loadBadge();if(typeof loadDirectBadge==="function")loadDirectBadge();if(typeof verificarOrganizador==="function")verificarOrganizador()}},1600);adiar(function(){if(me)loadFavoritos(true)},1200)}
+    if(me&&!recovering&&changed){fotoNova=undefined;socialReset(true);renderWho();renderPerfilForm();resolveLocal();load();garantirPerfil();adiar(function(){if(me){loadBadge();if(typeof loadDirectBadge==="function")loadDirectBadge()}},1600);if(typeof verificarOrganizador==="function")verificarOrganizador();adiar(function(){if(me)loadFavoritos(true)},1200)}
     else if(!me&&changed&&anterior)navSair(); // saiu: voltar nao entra no app de novo
   }
   if(/error_code=|error=access_denied/.test(hashAtStart)){
@@ -4149,16 +4152,22 @@ button{max-width:100%;min-width:0}
     var g=$("gearOrg");
     if(g)g.setAttribute("aria-label","Acessos de bares e eventos"+(n?(" — "+n+(n===1?" pedido pendente":" pedidos pendentes")):""));
   }
+  function gearCache(uid){try{return localStorage.getItem("cantaai_organizador_"+uid)==="1"}catch(e){return false}}
   async function verificarOrganizador(){
-    if(!me){souOrganizadorApp=false;$("gearOrg").hidden=true;return}
+    if(!me){souOrganizadorApp=false;$("gearOrg").hidden=true;return false}
+    var uid=me.id;
+    if(gearCache(uid)){souOrganizadorApp=true;$("gearOrg").hidden=false}
     try{
       var r=await sb.rpc("e_organizador");
+      if(r.error)throw r.error;
       souOrganizadorApp=(r.data===true);locaisCache=null;
-    }catch(e){souOrganizadorApp=false}
-    $("gearOrg").hidden=!souOrganizadorApp;
+      try{if(souOrganizadorApp)localStorage.setItem("cantaai_organizador_"+uid,"1");else localStorage.removeItem("cantaai_organizador_"+uid)}catch(e){}
+    }catch(e){if(!gearCache(uid))souOrganizadorApp=false}
+    if(me&&me.id===uid)$("gearOrg").hidden=!souOrganizadorApp;
     verificarMeuEvento();
     if(souOrganizadorApp){loadAcessosBadge();ligarAcessosRealtime()}
     else{acessosPendentes=0;atualizarGearBadge()}
+    return souOrganizadorApp;
   }
   async function loadAcessosBadge(){
     if(!me||!souOrganizadorApp)return;
@@ -4179,17 +4188,27 @@ button{max-width:100%;min-width:0}
     }catch(e){acessosRealtimeCanal=null}
   }
   function fmtDataAcesso(iso){try{return new Date(iso).toLocaleDateString("pt-BR")}catch(e){return ""}}
-  function abrirAcessos(){
-    if(!me||!souOrganizadorApp)return;
+  var acessosAbrindoEm=0;
+  async function abrirAcessos(){
+    if(!me)return;
+    if(Date.now()-acessosAbrindoEm<600)return; // clique duplicado (botao + reserva) abre uma vez so
+    acessosAbrindoEm=Date.now();
+    // v132: abre a tela NA HORA; a confirmacao de organizador roda em seguida.
+    // Antes, se a verificacao ainda nao tinha voltado (sessao restaurada/rede lenta),
+    // o toque na engrenagem era ignorado em silencio.
+    $("acessosOverlay").hidden=false;
+    $("acessosLista").innerHTML='<p class="muted">Carregando pedidos…</p>';
     var topo=navPilha[navPilha.length-1];
-    if(topo&&topo.tipo==="acessos"&&!$("acessosOverlay").hidden){renderAcessosOverlay();return}
-    navIr({tipo:"acessos"});
+    if(!topo||topo.tipo!=="acessos")navIr({tipo:"acessos"});
+    if(!souOrganizadorApp)await verificarOrganizador();
+    if(!souOrganizadorApp){$("acessosLista").innerHTML='<p class="muted">Só o organizador vê esta tela. Se você é o organizador, confira a internet e toque na engrenagem de novo.</p>';return}
+    renderAcessosOverlay();
   }
   async function renderAcessosOverlay(){
     $("acessosOverlay").hidden=false;
     var box=$("acessosLista");
     if(!souOrganizadorApp){box.innerHTML='<p class="muted">Só o organizador vê esta tela.</p>';return}
-    try{await sb.rpc("reparar_locais_aprovados")}catch(e){}
+    try{await Promise.race([sb.rpc("reparar_locais_aprovados"),new Promise(function(res){setTimeout(res,3000)})])}catch(e){}
     var r=await sb.from("acessos_evento").select("*").order("criado_em",{ascending:false});
     if(r.error){box.innerHTML='<p class="muted">Ative o acesso de bares rodando o SQL de reparo dos eventos no Supabase.</p>';return}
     var rows=r.data||[];
@@ -4214,8 +4233,11 @@ button{max-width:100%;min-width:0}
       return h+'</div></div>';
     }).join("");
   }
-  $("gearOrg").addEventListener("click",abrirAcessos);
-  $("acessosVoltar").addEventListener("click",function(){navVoltar()});
+  $("gearOrg").addEventListener("click",function(e){e.preventDefault();e.stopPropagation();abrirAcessos()});
+  document.addEventListener("click",function(e){
+    if(e.target.closest&&e.target.closest("#gearOrg")){e.preventDefault();abrirAcessos()}
+  },true);
+  $("acessosVoltar").addEventListener("click",function(){$("acessosOverlay").hidden=true;navVoltar()});
   document.addEventListener("click",async function(e){
     var rb=e.target.closest("[data-renomear-id]");
     if(rb){abrirRenomear(rb.getAttribute("data-renomear-id"),rb.getAttribute("data-renomear-nome"));return}
@@ -4235,8 +4257,8 @@ button{max-width:100%;min-width:0}
   });
   setInterval(function(){if(me&&souOrganizadorApp&&!document.hidden)loadAcessosBadge()},15000);
   setInterval(function(){if(me&&!souOrganizadorApp&&!document.hidden)verificarOrganizador()},60000);
-  document.addEventListener("visibilitychange",function(){if(me&&souOrganizadorApp&&!document.hidden)loadAcessosBadge()});
-  window.addEventListener("focus",function(){if(me&&souOrganizadorApp)loadAcessosBadge()});
+  document.addEventListener("visibilitychange",function(){if(me&&!document.hidden){if(souOrganizadorApp)loadAcessosBadge();else verificarOrganizador()}});
+  window.addEventListener("focus",function(){if(me){if(souOrganizadorApp)loadAcessosBadge();else verificarOrganizador()}});
 
   /* ---------- nova publicacao ---------- */
   function pubMsg(t){$("pubMsg").textContent=t}
