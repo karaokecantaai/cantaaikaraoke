@@ -119,6 +119,9 @@ ol small{display:block;color:var(--muted)}
 /* ---------- novidades do telão: QR, próximo cantor, energia e ranking no intervalo ---------- */
 #qrRank{margin-top:8px;flex:0 0 auto;align-self:center;width:min(82%,122px);text-align:center;background:#fff;border:1px solid rgba(255,216,77,.65);border-radius:10px;padding:6px 6px 4px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 #qrRank svg{display:block;width:100%;height:auto}
+#idle .idle-qr{margin:14px auto 4px;width:min(210px,34vh);background:#fff;border:1px solid rgba(255,216,77,.7);border-radius:14px;padding:10px 10px 7px;box-shadow:0 10px 30px rgba(0,0,0,.45);text-align:center}
+#idle .idle-qr svg{display:block;width:100%;height:auto}
+#idle .idle-qr .qr-lbl{color:#1c0007;font-weight:800;font-size:.85rem;margin-top:5px;line-height:1.2}
 #qrRank .qr-lbl{color:#1c0007;font-weight:700;font-size:.62rem;line-height:1.15;margin-top:3px;letter-spacing:.02em}
 @media(max-height:760px){#qrRank{width:min(70%,96px)}}
 #queueCol{gap:4px}
@@ -432,6 +435,8 @@ ol small{display:block;color:var(--muted)}
     if(typeof qrcode==="function"){
       try{var qr=qrcode(0,"M");qr.addData(linkCantor());qr.make();
         var svg=qr.createSvgTag({cellSize:4,margin:8,scalable:true});
+        var iq=document.getElementById("idleQrSvg");if(iq&&iq.innerHTML!==svg)iq.innerHTML=svg;
+        var il=document.getElementById("idleQrLbl");if(il)il.textContent="Aponte a câmera e peça sua música"+(localAtual.codigo!=="principal"?" · "+localAtual.nome:"");
         var old=box.querySelector("svg");if(old)old.outerHTML=svg;
       }catch(e){}
     }
@@ -456,6 +461,8 @@ ol small{display:block;color:var(--muted)}
     if(typeof qrcode==="function"){
       try{var qr=qrcode(0,"M");qr.addData(linkCantor());qr.make();
         var svg=qr.createSvgTag({cellSize:4,margin:8,scalable:true});
+        var iq=document.getElementById("idleQrSvg");if(iq&&iq.innerHTML!==svg)iq.innerHTML=svg;
+        var il=document.getElementById("idleQrLbl");if(il)il.textContent="Aponte a câmera e peça sua música"+(localAtual.codigo!=="principal"?" · "+localAtual.nome:"");
         var old=box.querySelector("svg");if(old)old.outerHTML=svg;
       }catch(e){}
     }
@@ -663,7 +670,7 @@ ol small{display:block;color:var(--muted)}
   function renderIdle(){
     var box=$("idle");if(!box)return;
     var mostrar=started&&!cur()&&!nextWaiting()&&!(gap&&gap.score);
-    $("stage").classList.toggle("idle-mode",!!mostrar); /* intervalo: área de espera limpa, sem QR (QR fica na coluna do ranking durante a música) */
+    $("stage").classList.toggle("idle-mode",!!mostrar); /* intervalo: espera com QR deste evento; durante a música o QR fica na coluna do ranking */
     if(!mostrar){box.hidden=true;return}
     var top=rankData.slice(0,5);
     var h='<img class="idle-logo" src="logo-cantaai.png" alt="CantaAí"><h2>Ranking da noite</h2><div class="idle-sub">'+esc(localAtual.nome)+' · Peça sua música pelo celular e entre na fila</div>';
@@ -674,8 +681,9 @@ ol small{display:block;color:var(--muted)}
     }else{
       h+='<ol><li class="vazio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg><b>Ainda sem notas</b><span>Quem vai ser o primeiro a cantar?</span></li></ol>';
     }
+    h+='<div class="idle-qr"><div id="idleQrSvg" role="img" aria-label="QR code deste evento"></div><div class="qr-lbl" id="idleQrLbl">Aponte a câmera e peça sua música</div></div>';
     h+='<div class="idle-foot">Próximo cantor, <b>prepare-se</b> — a fila chama pelo celular</div>';
-    if(box.innerHTML!==h)box.innerHTML=h;
+    if(box.innerHTML!==h){box.innerHTML=h;pintaQR()}
     box.hidden=false;
   }
 

@@ -74,7 +74,20 @@ h2.sec2 .ic{color:var(--accent)}
 #telaoFrame{width:100%;height:70vh;border:1px solid var(--line);border-radius:18px;background:#0d0207;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .avatar{position:relative;overflow:hidden}.avatar-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.avatar-inicial{display:grid;place-items:center;width:100%;height:100%}
 .acesso{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:18px}.acesso .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 12px;font:inherit}.pill{display:inline-block;padding:1px 10px;border-radius:999px;border:1px solid rgba(255,194,51,.55);color:var(--accent);font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}@media(max-width:520px){body{padding:16px 13px 30px}.topo .logo{width:52px;height:52px}h1{font-size:1.28rem}li .btns button{flex:1}}
-.keybtn{width:48px;height:40px;padding:0;border-radius:12px;background:linear-gradient(135deg,#ffd84d,#ffb300);color:var(--ink);border:1px solid rgba(255,216,77,.7);box-shadow:0 6px 18px rgba(255,179,0,.28)}.keybtn .ic{width:21px;height:21px}.login-acoes{display:flex;align-items:center;gap:10px}.senha-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:18px}.senha-card .btns{display:flex;gap:8px;flex-wrap:wrap}</style>
+.keybtn{width:48px;height:40px;padding:0;border-radius:12px;background:linear-gradient(135deg,#ffd84d,#ffb300);color:var(--ink);border:1px solid rgba(255,216,77,.7);box-shadow:0 6px 18px rgba(255,179,0,.28)}.keybtn .ic{width:21px;height:21px}.login-acoes{display:flex;align-items:center;gap:10px}.senha-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:18px}.senha-card .btns{display:flex;gap:8px;flex-wrap:wrap}
+/* v124: QR de cada bar/evento */
+.qr-modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px;background:rgba(10,0,6,.78)}
+.qr-modal[hidden]{display:none}
+.qr-card{width:min(360px,100%);text-align:center;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04)),#2b0414;border:1px solid rgba(255,213,79,.5);border-radius:22px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.55);color:#fff}
+.qr-card h3{margin:0 0 4px;font-size:1.2rem}
+.qr-card .qr-sub{color:#ffe9a8;font-weight:700;margin:0 0 14px;font-size:.9rem}
+.qr-img{background:#fff;border-radius:14px;padding:12px}
+.qr-img img{display:block;width:100%;height:auto}
+.qr-link{word-break:break-all;font-size:.78rem;color:#f3e3ee;margin:12px 0}
+.qr-acoes{display:flex;gap:8px;flex-wrap:wrap}
+.qr-acoes button,.qr-acoes a{flex:1;min-width:96px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:10px 12px;border-radius:999px;border:1px solid rgba(255,213,79,.5);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));color:#fff;font:inherit;font-weight:800;cursor:pointer;text-decoration:none}
+.qr-acoes .prim{border:0;background:linear-gradient(135deg,#ffd54d,#ff9800);color:#3d0512}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -350,6 +363,21 @@ h2.sec2 .ic{color:var(--accent)}
     setInterval(load,10000);setInterval(pubUpdate,4000);
     document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")load()});
   }
+
+  /* v124: QR de cada bar/evento (existentes e futuros, ao aprovar) */
+  function linkEventoQr(codigo){return new URL("app.html",location.href).href+(codigo&&codigo!=="principal"?"?local="+encodeURIComponent(codigo):"")}
+  function abrirQrEvento(nome,codigo){
+    var link=linkEventoQr(codigo),m=document.getElementById("qrEventoModal");if(!m)return;
+    document.getElementById("qrEventoNome").textContent=nome||"Evento";
+    document.getElementById("qrEventoLink").textContent=link;
+    var img=document.getElementById("qrEventoImg"),baixar=document.getElementById("qrEventoBaixar");
+    if(typeof qrcode==="function"){try{var qr=qrcode(0,"M");qr.addData(link);qr.make();var url=qr.createDataURL(10,16);img.src=url;baixar.href=url;baixar.download="qr-"+(codigo||"evento")+".png"}catch(e){}}
+    m.hidden=false;
+    document.getElementById("qrEventoImprimir").onclick=function(){var w=window.open("","_blank");if(!w)return;w.document.write("<title>QR "+(nome||"Evento")+"</title><body style='font-family:sans-serif;text-align:center;padding:32px'><h1>"+(nome||"Evento")+"</h1><p>Aponte a câmera e peça sua música</p><img src='"+img.src+"' style='width:min(420px,90vw)'><p>"+link+"</p><script>onload=function(){print()}<\/script>");w.document.close()};
+    document.getElementById("qrEventoCopiar").onclick=function(){var b=this;if(navigator.clipboard)navigator.clipboard.writeText(link).then(function(){b.textContent="Copiado!";setTimeout(function(){b.textContent="Copiar link"},1600)})};
+    document.getElementById("qrEventoFechar").onclick=function(){m.hidden=true};
+    m.onclick=function(e){if(e.target===m)m.hidden=true};
+  }
   async function loadAcessos(){
     var r=await sb.from("acessos_evento").select("*").order("criado_em",{ascending:false});
     var ul=$("acessos");if(r.error){ul.innerHTML='<li class="muted">Ative o acesso de bares rodando o SQL acessos-evento.sql no Supabase.</li>';return}
@@ -360,18 +388,20 @@ h2.sec2 .ic{color:var(--accent)}
       var h='<li><div class="t">'+esc(x.nome_local||"Bar / evento")+' <span class="pill">'+esc(rot)+'</span></div><div class="muted">'+esc(x.email||"")+(x.codigo?" · código do evento: "+esc(x.codigo):"")+(x.expira_em?" · válido até "+fmtData(x.expira_em):x.status==="aprovado"?" · sem prazo":"")+'</div><div class="btns">';
       if(x.status!=="aprovado"||vencido)h+='<select id="dias-'+x.user_id+'" aria-label="Validade"><option value="1">1 dia</option><option value="7" selected>7 dias</option><option value="30">30 dias</option><option value="0">Sem prazo</option></select><button data-ac="aprovar" data-id="'+x.user_id+'">Aprovar</button>';
       if(x.status==="pendente")h+='<button class="r" data-ac="recusar" data-id="'+x.user_id+'">Recusar</button>';
-      if(x.status==="aprovado"&&!vencido)h+='<button class="r" data-ac="revogar" data-id="'+x.user_id+'">Revogar</button>';
+      if(x.status==="aprovado"&&!vencido){if(x.codigo)h+='<button data-qr-evento data-qr-nome="'+esc(x.nome_local||"Bar / evento")+'" data-qr-codigo="'+esc(x.codigo)+'">QR do evento</button>';h+='<button class="r" data-ac="revogar" data-id="'+x.user_id+'">Revogar</button>'}
       return h+'</div></li>';
     }).join("");
   }
   document.addEventListener("click",async function(e){
+    var qb=e.target.closest("[data-qr-evento]");if(qb){abrirQrEvento(qb.getAttribute("data-qr-nome"),qb.getAttribute("data-qr-codigo"));return}
     var b=e.target.closest("button[data-ac]");if(!b||b.disabled)return;
     var id=b.getAttribute("data-id"),acao=b.getAttribute("data-ac");
     var sel=$("dias-"+id),dias=sel?Number(sel.value):7;
     b.disabled=true;
     var r=await sb.rpc("decidir_acesso_evento",{p_user:id,p_acao:acao,p_dias:dias});
     msg.textContent=r.error?"Não consegui salvar a decisão. Confira a internet e tente de novo.":(acao==="aprovar"?"Acesso aprovado.":acao==="recusar"?"Pedido recusado.":"Acesso revogado.");
-    loadAcessos();
+    await loadAcessos();
+    if(acao==="aprovar"&&!r.error){try{var q=await sb.from("acessos_evento").select("nome_local,codigo").eq("user_id",id).maybeSingle();if(q.data&&q.data.codigo)abrirQrEvento(q.data.nome_local,q.data.codigo)}catch(e){}}
   });
   $("pedirAcesso").addEventListener("click",async function(){
     var nome=$("nomeLocal").value.trim();
@@ -537,5 +567,7 @@ h2.sec2 .ic{color:var(--accent)}
   show();
 })();
 </script>
+<div class="qr-modal" id="qrEventoModal" hidden role="dialog" aria-label="QR code do evento"><div class="qr-card"><h3 id="qrEventoNome">Evento</h3><p class="qr-sub">Aponte a câmera para entrar neste evento</p><div class="qr-img"><img id="qrEventoImg" alt="QR code deste evento"></div><p class="qr-link" id="qrEventoLink"></p><div class="qr-acoes"><a class="prim" id="qrEventoBaixar" download="qr-evento.png">Baixar</a><button type="button" id="qrEventoImprimir">Imprimir</button><button type="button" id="qrEventoCopiar">Copiar link</button><button type="button" id="qrEventoFechar">Fechar</button></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 </body>
 </html>
