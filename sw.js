@@ -1,4 +1,4 @@
-var C = "cantaai-v111";
+var C = "cantaai-v112";
 var ARQUIVOS = ["app.html", "tv.html", "admin.html", "jurado1.webp", "jurado2.webp", "jurado3.webp", "jurado4.webp", "jurado5.webp", "jurado6.webp", "jurado7.webp", "jurado8.webp", "icon-192.png", "logo-cantaai.png", "stories-btn.png", "tv-192.png", "adm-192.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(C).then(function (c) {

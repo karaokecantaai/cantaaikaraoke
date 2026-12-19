@@ -527,6 +527,14 @@ html{scroll-behavior:auto}
 .conv-previa{display:block;color:#d8c9d4;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .conv-previa.nao-lida{color:#fff;font-weight:700}
 .conv-hora{color:#b9a3b5;font-size:.78rem;flex:0 0 auto}
+/* v112: apagar conversa (so para quem apagou) */
+.conv-item{display:flex;align-items:stretch;gap:8px;margin:0 0 10px}
+.conv-item .conv-linha{flex:1;min-width:0;margin:0}
+.conv-apagar{flex:0 0 auto;width:44px;min-width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:18px;border:1px solid rgba(255,92,138,.4);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));color:#ffb3c6;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.conv-apagar .ico-svg{width:19px;height:19px}
+.conv-apagar:active{background:rgba(255,59,48,.18)}
+.chat-acoes .chat-apagar-conv{min-width:38px;width:38px;height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid rgba(255,92,138,.45);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));color:#ffb3c6}
+.chat-acoes .chat-apagar-conv .ico-svg{width:18px;height:18px}
 .conv-badge{background:#ff3b30;color:#fff;border-radius:999px;min-width:21px;height:21px;display:grid;place-items:center;font-size:.75rem;font-weight:800;padding:0 5px;flex:0 0 auto}
 .chat-topo{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .chat-topo .chat-nome{flex:1;font-weight:800;font-size:1.05rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -736,6 +744,7 @@ html{scroll-behavior:auto}
         <span id="chatAvatar"></span>
         <span class="chat-nome" id="chatNome"></span>
         <span class="chat-acoes">
+          <button type="button" id="chatApagarConversa" class="chat-apagar-conv" aria-label="Apagar conversa" title="Apagar conversa"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-trash"></use></svg></button>
           <button type="button" id="chatDenunciar">Denunciar</button>
           <button type="button" id="chatBloquear">Bloquear</button>
         </span>
@@ -1484,7 +1493,7 @@ html{scroll-behavior:auto}
   var postsPorId={},curtidasPorPost={},comentariosPorPost={},pubPendente=null,postAbertoId=null;
   var VIDEO_MAX_BYTES=4*1024*1024,VIDEO_MAX_SEG=10.5;
   function socialReset(restaurar){
-    seguindo={};meSeguem={};seguindoEm=0;membros={};membrosEm=0;atualizarBadge(0);atualizarDirectBadge(0);directConversas=[];directPremium=null;directPremiumEm=0;conversaAbertaId=null;pararChatPoll();sugestoesLista=[];sugestoesEm=0;sugestoesCarregado=false;estilosCache={};estilosPendentes={};feedEm=0;feedCarregado=false;meuSocialEm=0;postsPorId={};curtidasPorPost={};comentariosPorPost={};pubPendente=null;postAbertoId=null;favoritos=[];favoritosBanco=null;favoritosUid=null;renderFavoritos();
+    seguindo={};meSeguem={};seguindoEm=0;membros={};membrosEm=0;atualizarBadge(0);atualizarDirectBadge(0);directConversas=[];directOcultas={};directOcultasEm=0;directPremium=null;directPremiumEm=0;conversaAbertaId=null;pararChatPoll();sugestoesLista=[];sugestoesEm=0;sugestoesCarregado=false;estilosCache={};estilosPendentes={};feedEm=0;feedCarregado=false;meuSocialEm=0;postsPorId={};curtidasPorPost={};comentariosPorPost={};pubPendente=null;postAbertoId=null;favoritos=[];favoritosBanco=null;favoritosUid=null;renderFavoritos();
     // Recarregou (puxar para atualizar/F5): volta para a mesma tela salva.
     // Login novo apos sair nao restaura: sair limpa o estado salvo.
     var salvo=restaurar&&me&&navFoiRecarregamento()?lerEstadoNav(me.id):null;
@@ -3406,6 +3415,7 @@ html{scroll-behavior:auto}
 
   /* ---------- Direct: conversas 1 a 1 (estilo Instagram) ---------- */
   var directConversas=[],conversaAbertaId=null,chatPollTimer=null,chatUltimaId=null,directSemTabela=false;
+  var directOcultas={},directOcultasEm=0; /* v112: conversas apagadas so para mim: uid -> instante */
   var MSG_SEM_DIRECT="O Direct ainda não foi ativado no banco. Peça ao organizador para rodar o arquivo direct-gratis.sql no Supabase.";
   /* Direct GRATIS para todos (v105): cobranca DESLIGADA.
      O codigo premium/InfinitePay fica dormente abaixo para ligar depois:
@@ -3480,6 +3490,52 @@ html{scroll-behavior:auto}
       },3000);
     }
   }
+  /* v112: apagar conversa = ocultar para mim ate aquele instante.
+     A outra pessoa continua vendo tudo; mensagem nova depois do
+     apagamento faz a conversa voltar (igual Instagram).
+     Banco: tabela direct_conversas_ocultas (direct-apagar-conversa.sql).
+     Sem a tabela, guarda no aparelho (localStorage) e funciona igual. */
+  function ocultasChave(){return "cantaai-direct-ocultas-"+(me?me.id:"")}
+  function ocultasLocais(){
+    try{return JSON.parse(localStorage.getItem(ocultasChave())||"{}")||{}}catch(e){return {}}
+  }
+  function salvarOcultasLocais(){
+    try{localStorage.setItem(ocultasChave(),JSON.stringify(directOcultas))}catch(e){}
+  }
+  async function carregarOcultas(force){
+    if(!me){directOcultas={};return directOcultas}
+    if(!force&&Date.now()-directOcultasEm<30000)return directOcultas;
+    var mapa=ocultasLocais();
+    try{
+      var r=await sb.from("direct_conversas_ocultas").select("outro_id,oculto_ate").eq("user_id",me.id);
+      if(!r.error)(r.data||[]).forEach(function(o){
+        if(!mapa[o.outro_id]||String(o.oculto_ate)>String(mapa[o.outro_id]))mapa[o.outro_id]=o.oculto_ate;
+      });
+    }catch(e){}
+    directOcultas=mapa;directOcultasEm=Date.now();salvarOcultasLocais();
+    return directOcultas;
+  }
+  function msgOcultaParaMim(m){
+    if(!me)return false;
+    var outro=m.remetente_id===me.id?m.destinatario_id:m.remetente_id;
+    var ate=directOcultas[outro];
+    return !!ate&&String(m.criado_em)<=String(ate);
+  }
+  async function apagarConversa(uid,btn){
+    if(!me||!uid)return false;
+    var nome=nomePerfil(autorRow(uid));
+    if(!confirm("Apagar a conversa com "+nome+" para você?\n\nEla some da sua lista, mas "+nome+" continua vendo a conversa. Se chegar mensagem nova, ela volta."))return false;
+    if(btn)btn.disabled=true;
+    var agora=new Date().toISOString();
+    directOcultas[uid]=agora;directOcultasEm=Date.now();salvarOcultasLocais();
+    try{
+      await sb.from("direct_conversas_ocultas")
+        .upsert({user_id:me.id,outro_id:uid,oculto_ate:agora},{onConflict:"user_id,outro_id"});
+    }catch(e){/* sem a tabela ainda: fica salvo no aparelho */}
+    directConversas=directConversas.filter(function(c){return c.uid!==uid});
+    loadDirectBadge();
+    return true;
+  }
   function atualizarDirectBadge(n){
     var b=$("directBadge");if(!b)return;
     b.hidden=!n;b.textContent=n>99?"99+":String(n);
@@ -3488,9 +3544,14 @@ html{scroll-behavior:auto}
     if(!me){atualizarDirectBadge(0);return}
     verificarDirectPremium(false);
     try{
-      var r=await sb.from("mensagens_diretas").select("id",{count:"exact",head:true}).eq("destinatario_id",me.id).eq("lida",false);
+      await carregarOcultas(false);
+      var r=await sb.from("mensagens_diretas").select("remetente_id,criado_em").eq("destinatario_id",me.id).eq("lida",false).limit(500);
       if(r.error){directSemTabela=semTabelaSocial(r.error);atualizarDirectBadge(0);return}
-      atualizarDirectBadge(r.count||0);
+      var n=(r.data||[]).filter(function(m){
+        var ate=directOcultas[m.remetente_id];
+        return !ate||String(m.criado_em)>String(ate);
+      }).length;
+      atualizarDirectBadge(n);
     }catch(e){atualizarDirectBadge(0)}
   }
   function agruparConversas(rows,eu){ // pura: ultima mensagem + nao lidas por pessoa
@@ -3520,14 +3581,14 @@ html{scroll-behavior:auto}
     if(!navRestaurando)$("directOverlay").scrollTop=0;
     $("directLista").innerHTML='<p class="muted">Carregando conversas…</p>';
     try{
-      await Promise.all([loadMembros(false),verificarDirectPremium(false)]);
+      await Promise.all([loadMembros(false),verificarDirectPremium(false),carregarOcultas(true)]);
       var r=await sb.from("mensagens_diretas")
         .select("id,remetente_id,destinatario_id,texto,lida,criado_em")
         .or("remetente_id.eq."+me.id+",destinatario_id.eq."+me.id)
         .order("criado_em",{ascending:false}).limit(300);
       if(r.error)throw r.error;
       directSemTabela=false;
-      directConversas=agruparConversas(r.data||[],me.id);
+      directConversas=agruparConversas((r.data||[]).filter(function(m){return !msgOcultaParaMim(m)}),me.id);
       renderDirectLista();
       loadDirectBadge();
     }catch(e){
@@ -3552,11 +3613,12 @@ html{scroll-behavior:auto}
       h=directConversas.map(function(c){
         var nome=nomePerfil(autorRow(c.uid));
         var previa=(c.ultima.remetente_id===me.id?"Você: ":"")+String(c.ultima.texto||"");
-        return '<button type="button" class="conv-linha" data-conversa="'+esc(c.uid)+'">'+avatarHtml(autorRow(c.uid))
+        return '<div class="conv-item"><button type="button" class="conv-linha" data-conversa="'+esc(c.uid)+'">'+avatarHtml(autorRow(c.uid))
           +'<span class="conv-txt"><span class="conv-nome">'+esc(nome)+'</span>'
           +'<span class="conv-previa'+(c.naoLidas?" nao-lida":"")+'">'+esc(previa)+'</span></span>'
           +(c.naoLidas?'<span class="conv-badge">'+(c.naoLidas>99?"99+":c.naoLidas)+'</span>':"")
-          +'<span class="conv-hora">'+tempoAtras(c.ultima.criado_em)+'</span></button>';
+          +'<span class="conv-hora">'+tempoAtras(c.ultima.criado_em)+'</span></button>'
+          +'<button type="button" class="conv-apagar" data-apagar-conversa="'+esc(c.uid)+'" aria-label="Apagar conversa com '+esc(nome)+'" title="Apagar conversa"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-trash"></use></svg></button></div>';
       }).join("");
     }else{
       h='<section class="card"><p class="muted" style="margin:0">Nenhuma conversa ainda. Busque um cantor aqui em cima ou toque no botão do Direct no perfil de alguém para começar.</p></section>';
@@ -3580,7 +3642,8 @@ html{scroll-behavior:auto}
       .order("criado_em",{ascending:true}).limit(200);
     var r=await q;
     if(r.error)throw r.error;
-    var msgs=r.data||[];
+    await carregarOcultas(false);
+    var msgs=(r.data||[]).filter(function(m){return !msgOcultaParaMim(m)});
     if(conversaAbertaId!==uid)return;
     var pertoFim=$("chatMsgs").scrollHeight-$("chatMsgs").scrollTop-$("chatMsgs").clientHeight<160;
     $("chatMsgs").innerHTML=msgs.length?msgs.map(bolhaHtml).join("")
@@ -3647,6 +3710,10 @@ html{scroll-behavior:auto}
   $("chatTexto").addEventListener("keydown",function(e){
     if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();enviarMensagem()}
   });
+  $("chatApagarConversa").addEventListener("click",async function(){
+    var uid=conversaAbertaId;if(!uid||!me)return;
+    if(await apagarConversa(uid,this))navVoltar();
+  });
   $("chatBloquear").addEventListener("click",async function(){
     var uid=conversaAbertaId;if(!uid||!me)return;
     if(!confirm("Bloquear "+nomePerfil(autorRow(uid))+"? Vocês não vão conseguir trocar mensagens no Direct."))return;
@@ -3667,6 +3734,11 @@ html{scroll-behavior:auto}
       :"Denúncia enviada ao organizador. Obrigado por avisar.";
   });
   document.addEventListener("click",async function(e){
+    var bApagarConv=e.target.closest("[data-apagar-conversa]");
+    if(bApagarConv&&me){
+      if(await apagarConversa(bApagarConv.getAttribute("data-apagar-conversa"),bApagarConv))renderDirectLista();
+      return;
+    }
     var bConv=e.target.closest("[data-conversa]");
     if(bConv&&me){abrirConversa(bConv.getAttribute("data-conversa"));return}
     var bDir=e.target.closest("[data-direct]");
