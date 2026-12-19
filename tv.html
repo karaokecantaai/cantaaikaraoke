@@ -443,41 +443,25 @@ ol small{display:block;color:var(--muted)}
     }
   }
   async function resolveLocalTv(meu){
-    if(meu&&meu.venue_id){localAtual={id:meu.venue_id,nome:meu.nome_local||"Bar / evento",codigo:meu.codigo||slugEvento(meu.nome_local)};localOk=true}
+    /* v126: bar aprovado antes dos locais nao tinha linha em locais/codigo:
+       garantir_meu_local cria/repara e devolve o codigo REAL do QR. */
+    if(meu&&meu.venue_id){
+      try{var g=await sb.rpc("garantir_meu_local");
+        if(!g.error&&g.data&&g.data[0]){localAtual={id:g.data[0].venue_id,nome:g.data[0].nome,codigo:g.data[0].codigo};localOk=true;pintaQR();return}
+      }catch(e){}
+      localAtual={id:meu.venue_id,nome:meu.nome_local||"Bar / evento",codigo:meu.codigo||slugEvento(meu.nome_local)};localOk=true;
+    }
     else if(localParam){
       try{var r=await sb.rpc("info_local",{p_codigo:localParam});
         if(!r.error&&r.data&&r.data[0]){localAtual={id:r.data[0].venue_id,nome:r.data[0].nome,codigo:r.data[0].codigo};localOk=true}
       }catch(e){}
+    }else{
+      /* organizador sem ?local=: telão principal, fila SO do principal */
+      localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"};localOk=true;
     }
     pintaQR();
   }
-  async function filaQueryTv(){var q=sb.from("fila").select("*").order("ordem");if(localOk)q=q.eq("venue_id",localAtual.id);var r=await q;if(r.error&&localOk){localOk=false;r=await sb.from("fila").select("*").order("ordem")}return r}
-  /* v119: local independente deste telão */
-  var localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"},localOk=false;
-  var localParam=(new URLSearchParams(location.search).get("local")||"").trim().toLowerCase();
-  function linkCantor(){return new URL("app.html",location.href).href+(localAtual.codigo&&localAtual.codigo!=="principal"?"?local="+encodeURIComponent(localAtual.codigo):"")}
-  function pintaQR(){
-    var box=$("qrRank");if(!box)return;
-    var lbl=box.querySelector(".qr-lbl");if(lbl)lbl.textContent="Peça sua música"+(localAtual.codigo!=="principal"?" · "+localAtual.nome:"");
-    if(typeof qrcode==="function"){
-      try{var qr=qrcode(0,"M");qr.addData(linkCantor());qr.make();
-        var svg=qr.createSvgTag({cellSize:4,margin:8,scalable:true});
-        var iq=document.getElementById("idleQrSvg");if(iq&&iq.innerHTML!==svg)iq.innerHTML=svg;
-        var il=document.getElementById("idleQrLbl");if(il)il.textContent="Aponte a câmera e peça sua música"+(localAtual.codigo!=="principal"?" · "+localAtual.nome:"");
-        var old=box.querySelector("svg");if(old)old.outerHTML=svg;
-      }catch(e){}
-    }
-  }
-  async function resolveLocalTv(meu){
-    if(meu&&meu.venue_id){localAtual={id:meu.venue_id,nome:meu.nome_local||"Bar / evento",codigo:meu.codigo||slugEvento(meu.nome_local)};localOk=true}
-    else if(localParam){
-      try{var r=await sb.rpc("info_local",{p_codigo:localParam});
-        if(!r.error&&r.data&&r.data[0]){localAtual={id:r.data[0].venue_id,nome:r.data[0].nome,codigo:r.data[0].codigo};localOk=true}
-      }catch(e){}
-    }
-    pintaQR();
-  }
-  async function filaQueryTv(){var q=sb.from("fila").select("*").order("ordem");if(localOk)q=q.eq("venue_id",localAtual.id);var r=await q;if(r.error&&localOk){localOk=false;r=await sb.from("fila").select("*").order("ordem")}return r}
+  async function filaQueryTv(){return await sb.from("fila").select("*").order("ordem").eq("venue_id",localAtual.id)}
   async function boot(){
     if(recuperando){$("loginBox").hidden=false;abrirTrocar(true);return}
     var s=await sb.auth.getSession();
@@ -499,7 +483,6 @@ ol small{display:block;color:var(--muted)}
         return;
       }
     }
-    await resolveLocalTv(typeof meu!=="undefined"?meu:null);
     await resolveLocalTv(typeof meu!=="undefined"?meu:null);
     $("start").hidden=false;$("logoutBtn").hidden=false;$("go").focus();
   }
@@ -600,7 +583,7 @@ ol small{display:block;color:var(--muted)}
   async function loadRank(force){
     if(!force&&Date.now()-rankAt<8000)return;
     rankAt=Date.now();
-    var q=sb.from("ranking").select("*").order("posicao").limit(10);if(localOk)q=q.eq("venue_id",localAtual.id);var r=await q;if(r.error&&localOk){localOk=false;r=await sb.from("ranking").select("*").order("posicao").limit(10)}
+    var r=await sb.from("ranking").select("*").order("posicao").limit(10).eq("venue_id",localAtual.id);
     if(r.error)return;
     var sig=(r.data||[]).map(function(x){return x.posicao+":"+(x.user_id||x.nome)+":"+x.apresentacoes+":"+(x.media==null?"":x.media)}).join("|")+"#"+perfisEm;
     if(sig===rankSig)return;rankSig=sig;
@@ -754,7 +737,7 @@ ol small{display:block;color:var(--muted)}
         upd.nota_publico=pub;upd.nota_final=fin;
         if(fin!=null)score={pid:id,user_id:c.user_id,nome:c.nome,musica:c.musica,tempo:t,afin:a,pub:pub,final:fin};
       }
-      var u=await sb.from("pedidos").update(upd).eq("id",id).eq("status","cantando").select("id");
+      var u=await sb.from("pedidos").update(upd).eq("id",id).eq("status","cantando").eq("venue_id",localAtual.id).select("id");
       gravou=!u.error&&!!(u.data&&u.data.length);
       if(!gravou){
         // já concluída pelo painel conta como ok; senão avisa e não repete a música
@@ -800,7 +783,7 @@ ol small{display:block;color:var(--muted)}
     var id=nx.id;
     safeTimer=setTimeout(closeGap,8000);
     busy=true;
-    sb.from("pedidos").update({status:"cantando",fila_seq:null}).eq("id",id).eq("status","aguardando").select("id").then(function(r){
+    sb.from("pedidos").update({status:"cantando",fila_seq:null}).eq("id",id).eq("status","aguardando").eq("venue_id",localAtual.id).select("id").then(function(r){
       busy=false;
       if(r.error||!r.data||!r.data.length){
         say("Não consegui chamar o próximo automaticamente. Chame pelo painel do organizador.");
