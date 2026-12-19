@@ -143,6 +143,18 @@ h2.sec2 .ic{color:var(--accent)}
 <section id="painel" hidden>
   <div class="bar"><strong id="cont"></strong><span class="acoes"><button class="o" id="teladoBtn" type="button" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-monitor"/></svg>Telão</button><button class="o" id="telaoFullBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>Tela cheia</button><button class="o" id="telaoAbaBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-monitor"/></svg>Abrir em aba</button><button class="keybtn" type="button" data-trocar-senha aria-label="Trocar senha" title="Trocar senha"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg></button><button class="o" id="sair" type="button"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg>Sair</button></span></div>
   <div id="telaoPanel" hidden><iframe id="telaoFrame" data-src="tv.html" title="Telão CantaAí" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <div id="localBar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0">
+    <span class="muted" style="font-size:.82rem;letter-spacing:.06em;text-transform:uppercase">Evento</span>
+    <strong id="localNome">CantaAí Karaokê</strong>
+    <select id="localSel" hidden aria-label="Trocar de evento"></select>
+    <span class="muted" id="localLink"></span>
+  </div>
+  <div id="localBar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0">
+    <span class="muted" style="font-size:.82rem;letter-spacing:.06em;text-transform:uppercase">Evento</span>
+    <strong id="localNome">CantaAí Karaokê</strong>
+    <select id="localSel" hidden aria-label="Trocar de evento"></select>
+    <span class="muted" id="localLink"></span>
+  </div>
   <ul id="lista" aria-label="Fila"></ul>
   <h2 class="sec2"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>Ranking da noite</h2>
   <ol id="rk" class="rk" aria-label="Ranking"></ol>
@@ -213,10 +225,10 @@ h2.sec2 .ic{color:var(--accent)}
   }
   async function load(){
     await loadPerfis(false);
-    var r=await sb.from("fila").select("*").order("ordem");
+    var qf=sb.from("fila").select("*").order("ordem");if(localOk)qf=qf.eq("venue_id",localAtual.id);var r=await qf;if(r.error&&localOk){localOk=false;r=await sb.from("fila").select("*").order("ordem")}
     if(r.error){msg.textContent="Erro ao carregar a fila. Verifique a internet e recarregue a página.";return}
     mainRows=r.data||[];
-    var rv=await sb.from("pedidos").select("*").eq("status","aguardando").is("fila_seq",null).order("id");
+    var qr2=sb.from("pedidos").select("*").eq("status","aguardando").is("fila_seq",null).order("id");if(localOk)qr2=qr2.eq("venue_id",localAtual.id);var rv=await qr2;
     reserveRows=rv.error?[]:(rv.data||[]);
     var wait=mainRows.filter(function(i){return i.status==="aguardando"}).length;
     cont.textContent=wait+" na espera"+(reserveRows.length?" · "+reserveRows.length+" na reserva":"");
@@ -242,7 +254,7 @@ h2.sec2 .ic{color:var(--accent)}
     return !!(a.device_id&&b.device_id&&String(a.device_id)===String(b.device_id));
   }
   async function loadRank(){
-    var r=await sb.from("ranking").select("*").order("posicao").limit(10);
+    var qrk=sb.from("ranking").select("*").order("posicao").limit(10);if(localOk)qrk=qrk.eq("venue_id",localAtual.id);var r=await qrk;if(r.error&&localOk){localOk=false;r=await sb.from("ranking").select("*").order("posicao").limit(10)}
     if(r.error)return;
     $("rk").innerHTML=r.data.length?r.data.map(function(x){return '<li><span class="rp">'+x.posicao+"</span>"+avatarHtml(x,"sm")+'<span class="rn">'+esc(nomePerfil(x))+"<small>"+x.apresentacoes+(x.apresentacoes===1?" música":" músicas")+'</small></span><span class="rm">'+(Number(x.media)>0?fmt(x.media):"—")+"</span></li>"}).join(""):'<li class="muted">Ainda sem notas.</li>';
   }
@@ -253,6 +265,58 @@ h2.sec2 .ic{color:var(--accent)}
     el.innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>'+((r&&r.total>0)?("Público ao vivo: média "+fmt(r.media)+" ("+r.total+(r.total===1?" voto)":" votos)")):"Público ao vivo: sem votos ainda")+'</span>';
   }
   var souOrganizador=false,meuAcesso=null;
+  /* v119: local independente */
+  var localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"},localOk=false,locaisAdmin=[];
+  try{var lcA=JSON.parse(localStorage.getItem("cantaai_local_admin")||"null");if(lcA&&lcA.id)localAtual=lcA}catch(e){}
+  function pintaLocalAdmin(){
+    $("localNome").textContent=localAtual.nome;
+    var link=new URL("app.html",location.href).href+(localAtual.codigo!=="principal"?"?local="+encodeURIComponent(localAtual.codigo):"");
+    $("localLink").textContent="Link/QR dos cantores: "+link;
+    var sel=$("localSel");
+    if(souOrganizador&&locaisAdmin.length>1){sel.hidden=false;sel.innerHTML=locaisAdmin.map(function(l){return '<option value="'+esc(l.venue_id)+'"'+(l.venue_id===localAtual.id?" selected":"")+'>'+esc(l.nome)+'</option>'}).join("")}
+    else sel.hidden=true;
+    var fr=$("telaoFrame");if(fr){var src="tv.html"+(localAtual.codigo!=="principal"?"?local="+encodeURIComponent(localAtual.codigo):"");fr.setAttribute("data-src",src);if(fr.getAttribute("src"))fr.setAttribute("src",src)}
+  }
+  async function carregaLocaisAdmin(){
+    try{var r=await sb.rpc("listar_locais_admin");if(!r.error&&r.data){locaisAdmin=r.data;localOk=true}}catch(e){}
+    if(!souOrganizador&&meuAcesso&&meuAcesso.venue_id){localAtual={id:meuAcesso.venue_id,nome:meuAcesso.nome_local||"Bar / evento",codigo:meuAcesso.codigo||"principal"};localOk=true}
+    else if(souOrganizador&&locaisAdmin.length){var achou=locaisAdmin.find(function(l){return l.venue_id===localAtual.id});if(achou)localAtual={id:achou.venue_id,nome:achou.nome,codigo:achou.codigo};else localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"}}
+    pintaLocalAdmin();
+  }
+  document.addEventListener("change",function(e){
+    if(e.target&&e.target.id==="localSel"){
+      var l=locaisAdmin.find(function(x){return x.venue_id===e.target.value});if(!l)return;
+      localAtual={id:l.venue_id,nome:l.nome,codigo:l.codigo};
+      try{localStorage.setItem("cantaai_local_admin",JSON.stringify(localAtual))}catch(err){}
+      pintaLocalAdmin();load();msg.textContent="Agora você está controlando: "+l.nome+". Fila e ranking são só deste evento.";
+    }
+  });
+  /* v119: local independente */
+  var localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"},localOk=false,locaisAdmin=[];
+  try{var lcA=JSON.parse(localStorage.getItem("cantaai_local_admin")||"null");if(lcA&&lcA.id)localAtual=lcA}catch(e){}
+  function pintaLocalAdmin(){
+    $("localNome").textContent=localAtual.nome;
+    var link=new URL("app.html",location.href).href+(localAtual.codigo!=="principal"?"?local="+encodeURIComponent(localAtual.codigo):"");
+    $("localLink").textContent="Link/QR dos cantores: "+link;
+    var sel=$("localSel");
+    if(souOrganizador&&locaisAdmin.length>1){sel.hidden=false;sel.innerHTML=locaisAdmin.map(function(l){return '<option value="'+esc(l.venue_id)+'"'+(l.venue_id===localAtual.id?" selected":"")+'>'+esc(l.nome)+'</option>'}).join("")}
+    else sel.hidden=true;
+    var fr=$("telaoFrame");if(fr){var src="tv.html"+(localAtual.codigo!=="principal"?"?local="+encodeURIComponent(localAtual.codigo):"");fr.setAttribute("data-src",src);if(fr.getAttribute("src"))fr.setAttribute("src",src)}
+  }
+  async function carregaLocaisAdmin(){
+    try{var r=await sb.rpc("listar_locais_admin");if(!r.error&&r.data){locaisAdmin=r.data;localOk=true}}catch(e){}
+    if(!souOrganizador&&meuAcesso&&meuAcesso.venue_id){localAtual={id:meuAcesso.venue_id,nome:meuAcesso.nome_local||"Bar / evento",codigo:meuAcesso.codigo||"principal"};localOk=true}
+    else if(souOrganizador&&locaisAdmin.length){var achou=locaisAdmin.find(function(l){return l.venue_id===localAtual.id});if(achou)localAtual={id:achou.venue_id,nome:achou.nome,codigo:achou.codigo};else localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"}}
+    pintaLocalAdmin();
+  }
+  document.addEventListener("change",function(e){
+    if(e.target&&e.target.id==="localSel"){
+      var l=locaisAdmin.find(function(x){return x.venue_id===e.target.value});if(!l)return;
+      localAtual={id:l.venue_id,nome:l.nome,codigo:l.codigo};
+      try{localStorage.setItem("cantaai_local_admin",JSON.stringify(localAtual))}catch(err){}
+      pintaLocalAdmin();load();msg.textContent="Agora você está controlando: "+l.nome+". Fila e ranking são só deste evento.";
+    }
+  });
   function fmtData(iso){try{return new Date(iso).toLocaleDateString("pt-BR")}catch(e){return ""}}
   async function show(){
     if(recuperando){abrirTrocar(true);return}
@@ -276,6 +340,8 @@ h2.sec2 .ic{color:var(--accent)}
       msg.textContent="Acesso autorizado"+(meuAcesso.nome_local?" — "+meuAcesso.nome_local:"")+(meuAcesso.expira_em?" (válido até "+fmtData(meuAcesso.expira_em)+")":"")+".";
     }
     login.hidden=true;painel.hidden=false;$("solicitar").hidden=true;
+    await carregaLocaisAdmin();
+    await carregaLocaisAdmin();
     if(!souOrganizador){$("zerar").hidden=true;$("zerarFila").hidden=true}
     else{$("acessosBox").hidden=false;loadAcessos()}
     if(started)return;started=true;
@@ -291,7 +357,7 @@ h2.sec2 .ic{color:var(--accent)}
     ul.innerHTML=r.data.map(function(x){
       var vencido=x.status==="aprovado"&&x.expira_em&&new Date(x.expira_em)<=new Date();
       var rot=vencido?"vencido":x.status;
-      var h='<li><div class="t">'+esc(x.nome_local||"Bar / evento")+' <span class="pill">'+esc(rot)+'</span></div><div class="muted">'+esc(x.email||"")+(x.expira_em?" · válido até "+fmtData(x.expira_em):x.status==="aprovado"?" · sem prazo":"")+'</div><div class="btns">';
+      var h='<li><div class="t">'+esc(x.nome_local||"Bar / evento")+' <span class="pill">'+esc(rot)+'</span></div><div class="muted">'+esc(x.email||"")+(x.codigo?" · código do evento: "+esc(x.codigo):"")+(x.expira_em?" · válido até "+fmtData(x.expira_em):x.status==="aprovado"?" · sem prazo":"")+'</div><div class="btns">';
       if(x.status!=="aprovado"||vencido)h+='<select id="dias-'+x.user_id+'" aria-label="Validade"><option value="1">1 dia</option><option value="7" selected>7 dias</option><option value="30">30 dias</option><option value="0">Sem prazo</option></select><button data-ac="aprovar" data-id="'+x.user_id+'">Aprovar</button>';
       if(x.status==="pendente")h+='<button class="r" data-ac="recusar" data-id="'+x.user_id+'">Recusar</button>';
       if(x.status==="aprovado"&&!vencido)h+='<button class="r" data-ac="revogar" data-id="'+x.user_id+'">Revogar</button>';
@@ -374,7 +440,7 @@ h2.sec2 .ic{color:var(--accent)}
         // 1) conclui quem está no palco (se der erro, não chama ninguém)
         var atual=mainRows.find(function(i){return i.status==="cantando"&&Number(i.id)!==id2});
         if(atual){
-          var c=await sb.from("pedidos").update({status:"concluido",concluido_em:agora}).eq("status","cantando").select("id");
+          var qc=sb.from("pedidos").update({status:"concluido",concluido_em:agora}).eq("status","cantando");if(localOk)qc=qc.eq("venue_id",localAtual.id);var c=await qc.select("id");
           if(c.error)throw new Error("concluir-atual");
         }
         // 2) chamando da reserva: se o cantor já tem música na fila principal,
@@ -412,7 +478,8 @@ h2.sec2 .ic{color:var(--accent)}
     if(!confirmarForte("Zerar o ranking? As músicas e notas já dadas continuam salvas no histórico, mas o ranking recomeça do zero a partir de agora.")){msg.textContent="Zerar ranking cancelado.";return}
     btn.disabled=true;
     try{
-      var r=await sb.from("evento").update({ranking_desde:new Date().toISOString()}).eq("id",1).select("id");
+      var r=localOk?await sb.from("locais").update({ranking_desde:new Date().toISOString()}).eq("id",localAtual.id).select("id"):await sb.from("evento").update({ranking_desde:new Date().toISOString()}).eq("id",1).select("id");
+      if(localOk&&(r.error||!r.data||!r.data.length))r=await sb.rpc("zerar_ranking_local",{p_venue:localAtual.id}).then(function(x){return x.error?x:{data:[{id:1}]}});
       if(r.error||!r.data||!r.data.length)msg.textContent="Não foi possível zerar o ranking. Confira a internet e tente de novo.";
       else msg.textContent="Ranking zerado. O histórico de músicas foi mantido.";
     }catch(e){msg.textContent="Não foi possível zerar o ranking. Confira a internet e tente de novo."}
@@ -424,9 +491,9 @@ h2.sec2 .ic{color:var(--accent)}
     btn.disabled=true;
     try{
       var agora=new Date().toISOString();
-      var c=await sb.from("pedidos").update({status:"concluido",concluido_em:agora,nota_tempo:null,nota_afinacao:null}).eq("status","cantando").select("id");
+      var qz=sb.from("pedidos").update({status:"concluido",concluido_em:agora,nota_tempo:null,nota_afinacao:null}).eq("status","cantando");if(localOk)qz=qz.eq("venue_id",localAtual.id);var c=await qz.select("id");
       if(c.error)throw new Error("encerrar-atual");
-      var d=await sb.from("pedidos").delete().eq("status","aguardando").select("id");
+      var qd=sb.from("pedidos").delete().eq("status","aguardando");if(localOk)qd=qd.eq("venue_id",localAtual.id);var d=await qd.select("id");
       if(d.error)throw new Error("apagar-aguardando");
       var removidos=d.data?d.data.length:0,encerrados=c.data?c.data.length:0;
       msg.textContent="Fila zerada: "+removidos+(removidos===1?" pedido aguardando removido":" pedidos aguardando removidos")+(encerrados?"; cantor no palco encerrado sem nota.":".");
@@ -454,9 +521,10 @@ h2.sec2 .ic{color:var(--accent)}
   }
   if(telaoFullBtn)telaoFullBtn.addEventListener("click",function(){
     var fr=garanteTelao();
-    try{var p=fr&&fr.requestFullscreen&&fr.requestFullscreen();if(p&&p.catch)p.catch(function(){window.open("tv.html","_blank")})}catch(e){window.open("tv.html","_blank")}
+      var tvUrl="tv.html"+(localAtual.codigo!=="principal"?"?local="+encodeURIComponent(localAtual.codigo):"");
+    try{var p=fr&&fr.requestFullscreen&&fr.requestFullscreen();if(p&&p.catch)p.catch(function(){window.open(tvUrl,"_blank")})}catch(e){window.open(tvUrl,"_blank")}
   });
-  if(telaoAbaBtn)telaoAbaBtn.addEventListener("click",function(){window.open("tv.html","_blank")});
+  if(telaoAbaBtn)telaoAbaBtn.addEventListener("click",function(){window.open("tv.html"+(localAtual.codigo!=="principal"?"?local="+encodeURIComponent(localAtual.codigo):""),"_blank")});
   /* ---------- instalar como app ---------- */
   var deferred=null;
   window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;$("install").hidden=false});

@@ -311,6 +311,25 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
 .resultado-acoes{display:flex;flex-direction:column;gap:7px;flex:0 0 auto}
 .btn-favoritar{border:1px solid rgba(255,92,138,.65);background:rgba(255,64,129,.10);color:#ffb3cb;border-radius:999px;padding:7px 13px;font-weight:800;font-size:.9rem;white-space:nowrap}
 .btn-favoritar.favorito{background:linear-gradient(135deg,#ff4081,#ff7a59);color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(255,64,129,.45)}
+/* v121: aba Evento (escolher bar/evento) — botões minimalistas profissionais */
+.navtabs button{font-size:.88rem;gap:5px}
+.navtabs .ico-svg{width:16px;height:16px}
+@media(max-width:374px){.navtabs button{font-size:.78rem}}
+.local-atual{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,rgba(255,196,0,.16),rgba(255,64,129,.12));border:1px solid rgba(255,213,79,.45);border-radius:16px;padding:14px;margin:12px 0}
+.local-atual .ico-svg{width:26px;height:26px;color:var(--accent);flex:0 0 auto}
+.local-atual small{display:block;color:var(--muted)}
+.local-qr{display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:.92rem;margin-top:14px}
+.local-qr .ico-svg{width:20px;height:20px;color:var(--accent);flex:0 0 auto;margin-top:1px}
+#viewLocal .card{content-visibility:visible}
+.local-btn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:rgba(255,255,255,.04);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,213,79,.28);border-radius:999px;padding:10px 16px;margin-top:9px;color:#fff;font-weight:700;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.07);transition:border-color .15s,background .15s}
+.local-btn .ico-svg{width:20px;height:20px;color:var(--accent);flex:0 0 auto}
+.local-btn .local-btn-txt{flex:1;min-width:0;overflow-wrap:anywhere}
+.local-btn small{display:block;color:var(--muted);font-weight:600}
+.local-btn .local-btn-seta{width:18px;height:18px;color:var(--accent);flex:0 0 auto}
+.local-btn:hover{border-color:rgba(255,213,79,.55);background:rgba(255,255,255,.07)}
+#localTrocar{border:1px solid rgba(255,213,79,.35);background:rgba(255,255,255,.04);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:6px 14px;font-weight:700}
+.local-btn.atual{background:linear-gradient(90deg,rgba(255,196,0,.20),rgba(255,64,129,.14));border-color:rgba(255,213,79,.65);cursor:default}
+.local-btn:not(.atual):active{transform:translateY(1px)}
 /* aba Favoritos */
 .fav-card{border-color:rgba(255,92,138,.5);box-shadow:0 18px 42px rgba(0,0,0,.5),0 0 30px rgba(255,64,129,.20)}
 .fav-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -587,7 +606,7 @@ html{scroll-behavior:auto}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></symbol><symbol id="i-comment" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2M6.5 7l.8 12a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8L17.5 7M10 11v6M14 11v6"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.6"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17.5l5-5 3.5 3.5L16 12.5l4.5 4.5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8 21 3z"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11L12 15.5 16.5 11M5 19.5h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-1.8 3h15.6L18 16zM10 21a2.2 2.2 0 0 0 4 0"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16M9.9 6.2A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3 3.7M6.6 8A16.9 16.9 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.2 3.3-.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2L20 3.5M16.5 7l3 3M13.8 9.7l2.4 2.4"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/></symbol><symbol id="i-install" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 7v7M9 11.5L12 14.5l3-3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5V8h-4.5"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M16.8 4.2a2.1 2.1 0 0 1 3 3L8.5 18.5 4 20l1.5-4.5L16.8 4.2z"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10.5 16.5L15 12l-4.5-4.5M15 12H3.5"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol><symbol id="i-news" viewBox="0 0 24 24"><rect x="3.5" y="5" width="15" height="14" rx="2"/><path d="M18.5 9H20a.5.5 0 0 1 .5.5V17a2 2 0 0 1-2 2M7 9.5h8M7 13h8M7 16.5h5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></symbol><symbol id="i-comment" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2M6.5 7l.8 12a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8L17.5 7M10 11v6M14 11v6"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.6"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17.5l5-5 3.5 3.5L16 12.5l4.5 4.5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8 21 3z"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11L12 15.5 16.5 11M5 19.5h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-1.8 3h15.6L18 16zM10 21a2.2 2.2 0 0 0 4 0"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16M9.9 6.2A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3 3.7M6.6 8A16.9 16.9 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.2 3.3-.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2L20 3.5M16.5 7l3 3M13.8 9.7l2.4 2.4"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/></symbol><symbol id="i-install" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 7v7M9 11.5L12 14.5l3-3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5V8h-4.5"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M16.8 4.2a2.1 2.1 0 0 1 3 3L8.5 18.5 4 20l1.5-4.5L16.8 4.2z"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10.5 16.5L15 12l-4.5-4.5M15 12H3.5"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol><symbol id="i-news" viewBox="0 0 24 24"><rect x="3.5" y="5" width="15" height="14" rx="2"/><path d="M18.5 9H20a.5.5 0 0 1 .5.5V17a2 2 0 0 1-2 2M7 9.5h8M7 13h8M7 16.5h5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5S5 15.8 5 10a7 7 0 0 1 14 0c0 5.8-7 11.5-7 11.5z"/><circle cx="12" cy="10" r="2.8"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol></defs></svg>
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <main class="app">
   <header class="top">
@@ -658,6 +677,7 @@ html{scroll-behavior:auto}
       <button type="button" id="tabFavoritos" aria-pressed="false"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-heart"></use></svg>Favoritos</button>
       <button type="button" id="tabInicio" aria-pressed="true"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-mic"></use></svg>Início</button>
       <button type="button" id="tabFeed" aria-pressed="false"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-news"></use></svg>Feed</button>
+      <button type="button" id="tabLocal" aria-pressed="false"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg>Evento</button>
     </nav>
     <div id="viewPerfil" hidden>
     <div id="meuSocial"></div>
@@ -671,7 +691,28 @@ html{scroll-behavior:auto}
         <button class="btn full fav-buscar" id="favBuscar" type="button" aria-label="Buscar música para adicionar" title="Buscar música"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></button>
       </section>
     </div>
+    <div id="viewLocal" hidden>
+      <section class="card glow" aria-labelledby="hLocal">
+        <h2 id="hLocal">Onde você está?</h2>
+        <div class="local-atual">
+          <svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg>
+          <span><small>Você está em</small><strong id="localNomeAtual">CantaAí Karaokê</strong></span>
+        </div>
+        <p class="muted">Escolha o evento onde você está. A fila e o ranking são só desse evento.</p>
+        <input id="localBusca" type="search" placeholder="Buscar evento…" autocomplete="off" aria-label="Buscar evento" style="width:100%">
+        <div id="localLista"></div>
+        <p class="msg" id="localMsg" role="status"></p>
+        <p class="local-qr"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg><span>Apontou a câmera para o <strong>QR code do telão</strong>? Você já entra direto no evento certo, sem precisar escolher aqui.</span></p>
+      </section>
+    </div>
     <div id="viewInicio">
+    <section class="card" id="localCard" aria-label="Evento atual" style="padding:12px 16px">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="muted" style="font-size:.82rem;letter-spacing:.06em;text-transform:uppercase">Você está em</span>
+        <strong id="localNome">CantaAí Karaokê</strong>
+        <button class="link" id="localTrocar" type="button" style="margin-left:auto">Trocar de evento</button>
+      </div>
+    </section>
     <section class="card glow" aria-labelledby="hNow">
       <h2 id="hNow">Cantando agora</h2>
       <div id="now" aria-busy="true"><div class="skel skel-linha" aria-hidden="true"></div><div class="skel skel-curta" aria-hidden="true"></div></div>
@@ -863,6 +904,53 @@ html{scroll-behavior:auto}
   var dev="";try{dev=localStorage.getItem("cantaai_dev")||""}catch(e){}
   if(!dev){dev=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():("d"+Date.now()+Math.random().toString(36).slice(2));try{localStorage.setItem("cantaai_dev",dev)}catch(e){}}
   try{myVote=JSON.parse(localStorage.getItem("cantaai_votos")||"{}")}catch(e){}
+  /* ---------- v119/v120: local (bar/evento) independente + aba Local ---------- */
+  var localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"},localOk=false,locaisCache=null;
+  try{var lc=JSON.parse(localStorage.getItem("cantaai_local")||"null");if(lc&&lc.id)localAtual=lc}catch(e){}
+  var localParam=(new URLSearchParams(location.search).get("local")||"").trim().toLowerCase();
+  function pintaLocal(){var n=localAtual.nome||"CantaAí Karaokê";var el=$("localNome");if(el)el.textContent=n;var el2=$("localNomeAtual");if(el2)el2.textContent=n}
+  function salvaLocal(){try{localStorage.setItem("cantaai_local",JSON.stringify(localAtual))}catch(e){}pintaLocal()}
+  async function resolveLocal(){
+    var codigo=localParam||localAtual.codigo||"principal";
+    try{
+      var r=await sb.rpc("info_local",{p_codigo:codigo});
+      if(!r.error&&r.data&&r.data[0]){localAtual={id:r.data[0].venue_id,nome:r.data[0].nome,codigo:r.data[0].codigo};localOk=true}
+      else if(localParam){localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"};localOk=true;var m=$("localMsg");if(m)m.textContent="Esse evento não está ativo agora. Você entrou no evento principal."}
+    }catch(e){}
+    salvaLocal();reageCanal();
+    if(me){try{rankEm=0}catch(e){}load()}
+  }
+  function filaDoLocal(){var q=sb.from("fila").select("*").order("ordem");return localOk?q.eq("venue_id",localAtual.id):q}
+  async function filaQuery(){var r=await filaDoLocal();if(r.error&&localOk){localOk=false;r=await sb.from("fila").select("*").order("ordem")}return r}
+  async function rankingQuery(lim){var q=sb.from("ranking").select("*").order("posicao").limit(lim);if(localOk)q=q.eq("venue_id",localAtual.id);var r=await q;if(r.error&&localOk){localOk=false;r=await sb.from("ranking").select("*").order("posicao").limit(lim)}return r}
+  async function listaLocais(){
+    if(locaisCache)return locaisCache;
+    try{var r=await sb.rpc("listar_locais_publicos");if(!r.error&&r.data){locaisCache=r.data;return locaisCache}}catch(e){}
+    return [{venue_id:"principal",nome:"CantaAí Karaokê",codigo:"principal"}];
+  }
+  async function pintaLocais(){
+    var termo=norm($("localBusca").value||""),locais=await listaLocais();
+    var vis=locais.filter(function(l){return !termo||norm(l.nome+" "+l.codigo).indexOf(termo)>=0});
+    $("localLista").innerHTML=vis.length?vis.map(function(l){
+      var atual=l.venue_id===localAtual.id;
+      return '<button class="local-btn'+(atual?" atual":"")+'" type="button" data-local="'+esc(l.codigo)+'"'+(atual?' aria-current="true" disabled':"")+'>'+ico("pin")+'<span class="local-btn-txt">'+esc(l.nome)+'<small>'+(atual?"Você está aqui":"código: "+esc(l.codigo))+'</small></span>'+(atual?ico("check"):ico("chevron"))+'</button>';
+    }).join(""):'<p class="muted">Nenhum evento ativo com esse nome. Confira o QR code do telão.</p>';
+  }
+  document.addEventListener("DOMContentLoaded",function(){pintaLocal()});
+  setTimeout(function(){
+    pintaLocal();
+    var bt=$("localTrocar");if(bt)bt.addEventListener("click",function(){showView("local")});
+    var bs=$("localBusca");if(bs)bs.addEventListener("input",pintaLocais);
+    var ll=$("localLista");if(ll)ll.addEventListener("click",async function(e){
+      var b=e.target.closest("button[data-local]");if(!b)return;
+      var locais=await listaLocais(),l=locais.find(function(x){return x.codigo===b.getAttribute("data-local")});
+      if(!l)return;
+      localAtual={id:l.venue_id,nome:l.nome,codigo:l.codigo};localOk=true;salvaLocal();reageCanal();
+      rows=[];reserve=[];rankEm=0;load();loadRank(true);showView("inicio");
+      $("pmsg").textContent="Agora você está em "+l.nome+". A fila e o ranking são deste evento.";
+    });
+  },0);
+  resolveLocal();
   function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
   function ico(n){return '<svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-'+n+'"></use></svg>'}
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -1150,8 +1238,8 @@ html{scroll-behavior:auto}
     }
     loadPromise=(async function(){
       var res=await Promise.all([
-        sb.from("fila").select("*").order("ordem"),
-        sb.from("pedidos").select("id,musica,youtube_id").eq("user_id",me.id).eq("status","aguardando").is("fila_seq",null).order("id")
+        filaQuery(),
+        (function(){var q=sb.from("pedidos").select("id,musica,youtube_id").eq("user_id",me.id).eq("status","aguardando").is("fila_seq",null).order("id");return localOk?q.eq("venue_id",localAtual.id):q})()
       ]);
       if(res[0].error)return;
       rows=res[0].data;
@@ -1165,7 +1253,9 @@ html{scroll-behavior:auto}
   }
   var ELOGIOS=["🔥","👏","😍","🤩","🎉","🙌","💃","🎤","❤️","👑","😂","🥳","💯","⭐","🎶","🕺","😎","🍻","✨","🎸"];
   var FRASES=["Arrasou! 🔥","Estou amando! 😍","Lindo! ❤️","Maravilhoso! ✨","Que voz! 🎤","Bis! 🙌","Emocionante! 😍","Show! ⭐"];
-  var chE=sb.channel("elogios");chE.subscribe();
+  var chE=null;
+  function reageCanal(){try{if(chE)sb.removeChannel(chE)}catch(e){}chE=sb.channel("elogios-"+localAtual.id);chE.subscribe()}
+  reageCanal();
   var lastPraise=0;
   $("now").addEventListener("click",function(e){
     var b=e.target.closest("button[data-e],button[data-f]");if(!b)return;
@@ -1224,7 +1314,7 @@ html{scroll-behavior:auto}
   async function loadRank(force){
     if(rankBusy||(!force&&rankEm&&Date.now()-rankEm<10000))return; // nao repete a mesma consulta em rajada
     rankBusy=true;
-    var r=await sb.from("ranking").select("*").order("posicao").limit(100);
+    var r=await rankingQuery(100);
     rankBusy=false;
     if(r.error)return;
     rankEm=Date.now();$("rank").removeAttribute("aria-busy");
@@ -1479,11 +1569,14 @@ html{scroll-behavior:auto}
     if(!me)return {ok:false,msg:"Entre na sua conta para pedir música."};
     if(favNaFila(vid))return {ok:false,msg:"Essa música já está na sua fila. 🎤"};
     try{ // regra das 2 seguidas: confere a fila fresca antes de inserir (busca, favoritos e link colado passam por aqui)
-      var q=await sb.from("fila").select("*").order("ordem");
+      var q=await filaQuery();
       if(!q.error&&limite2Seguidas(q.data,me.id,dev))return {ok:false,msg:MSG_LIMITE_2,limite2:true};
     }catch(e){}
-    var r=await sb.from("pedidos").insert({nome:nomePerfil(meuRow()).slice(0,20),musica:String(musica||"Música").slice(0,120),artista:String(artista||"").slice(0,120),youtube_id:vid,user_id:me.id,device_id:dev});
-    if(r.error)return /CANTAI_LIMITE_2_SEGUIDAS/.test(r.error.message||"")?{ok:false,msg:MSG_LIMITE_2,limite2:true}:{ok:false,msg:"Não foi possível adicionar. Tente de novo."};
+    var novoPedido={nome:nomePerfil(meuRow()).slice(0,20),musica:String(musica||"Música").slice(0,120),artista:String(artista||"").slice(0,120),youtube_id:vid,user_id:me.id,device_id:dev};
+    if(localOk)novoPedido.venue_id=localAtual.id;
+    var r=await sb.from("pedidos").insert(novoPedido);
+    if(r.error&&localOk&&/venue_id|column|schema/i.test(r.error.message||"")){localOk=false;delete novoPedido.venue_id;r=await sb.from("pedidos").insert(novoPedido)}
+    if(r.error)return /CANTAI_LIMITE_2_SEGUIDAS/.test(r.error.message||"")?{ok:false,msg:MSG_LIMITE_2,limite2:true}:/CANTAI_LOCAL_INATIVO/.test(r.error.message||"")?{ok:false,msg:"Este evento não está ativo agora. Troque de evento na aba Evento."}:{ok:false,msg:"Não foi possível adicionar. Tente de novo."};
     await load();
     var wait=rows.filter(function(i){return i.status==="aguardando"}),pos=0;
     wait.forEach(function(i,k){if(i.user_id===me.id&&i.youtube_id===vid)pos=k+1});
@@ -2296,24 +2389,28 @@ html{scroll-behavior:auto}
     $("viewFavoritos").hidden=nome!=="favoritos";
     $("viewInicio").hidden=nome!=="inicio";
     $("viewFeed").hidden=nome!=="feed";
+    $("viewLocal").hidden=nome!=="local";
     $("viewPerfil").hidden=nome!=="perfil";
     $("tabFavoritos").setAttribute("aria-pressed",nome==="favoritos");
     $("tabInicio").setAttribute("aria-pressed",nome==="inicio");
     $("tabFeed").setAttribute("aria-pressed",nome==="feed");
+    $("tabLocal").setAttribute("aria-pressed",nome==="local");
     $("who").setAttribute("aria-pressed",nome==="perfil");
     if(nome==="favoritos")loadFavoritos(false);
     if(nome==="feed")loadFeed(false)
+    if(nome==="local")pintaLocais();
     if(nome==="perfil")loadMeuSocial(false)
     if(!manterRolagem)window.scrollTo(0,0);
   }
   $("tabFavoritos").addEventListener("click",function(){showView("favoritos")});
   $("tabInicio").addEventListener("click",function(){showView("inicio")});
   $("tabFeed").addEventListener("click",function(){showView("feed")});
+  $("tabLocal").addEventListener("click",function(){showView("local")});
   $("who").addEventListener("click",function(){if(abaAtual!=="perfil")showView("perfil")});
 
-  /* ---------- arrastar para o lado troca de aba (Favoritos <-> Inicio <-> Feed) ---------- */
+  /* ---------- arrastar para o lado troca de aba (Favoritos <-> Inicio <-> Feed <-> Local) ---------- */
   // SWIPE-ABAS-PURA-INICIO
-  var ABAS_ORDEM=["favoritos","inicio","feed"]; // perfil abre pela foto/nome no topo
+  var ABAS_ORDEM=["favoritos","inicio","feed","local"]; // perfil abre pela foto/nome no topo
   function abaVizinha(atual,dx){ // esquerda (dx<0) = proxima; direita = anterior; pontas nao saem
     var i=ABAS_ORDEM.indexOf(atual);
     if(i<0||!dx)return null;
@@ -2349,7 +2446,7 @@ html{scroll-behavior:auto}
     return false;
   }
   function animarEntradaAba(nome,dx){
-    var ids={favoritos:"viewFavoritos",inicio:"viewInicio",feed:"viewFeed",perfil:"viewPerfil"};
+    var ids={favoritos:"viewFavoritos",inicio:"viewInicio",feed:"viewFeed",local:"viewLocal",perfil:"viewPerfil"};
     var el=$(ids[nome]);if(!el)return;
     var classe=dx<0?"aba-anim-proxima":"aba-anim-anterior";
     el.classList.remove("aba-anim-proxima","aba-anim-anterior");
@@ -2431,7 +2528,7 @@ html{scroll-behavior:auto}
   }
   function navCamadaValida(c){
     if(!c||typeof c!=="object")return null;
-    if(c.tipo==="aba"&&(c.nome==="favoritos"||c.nome==="inicio"||c.nome==="feed"||c.nome==="perfil"))return {tipo:"aba",nome:c.nome};
+    if(c.tipo==="aba"&&(c.nome==="favoritos"||c.nome==="inicio"||c.nome==="feed"||c.nome==="local"||c.nome==="perfil"))return {tipo:"aba",nome:c.nome};
     if(c.tipo==="perfil"&&typeof c.uid==="string"&&c.uid)return {tipo:"perfil",uid:c.uid};
     if(c.tipo==="lista"&&typeof c.uid==="string"&&c.uid&&(c.listaTipo==="seguidores"||c.listaTipo==="seguindo"||c.listaTipo==="musicas"))
       return {tipo:"lista",uid:c.uid,listaTipo:c.listaTipo};

@@ -287,6 +287,8 @@ ol small{display:block;color:var(--muted)}
 </div>
 
 
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')}</script>
 <script>
@@ -420,6 +422,54 @@ ol small{display:block;color:var(--muted)}
 
   if(!sb){$("loginBox").hidden=false;$("login").hidden=true;$("loginMsg").textContent=(SUPABASE_URL&&SUPABASE_KEY)?"Não foi possível carregar o sistema de login. Verifique a internet e recarregue a página.":"Preencha SUPABASE_URL e SUPABASE_KEY no início do código deste arquivo.";return}
 
+  /* v119: local independente deste telão */
+  var localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"},localOk=false;
+  var localParam=(new URLSearchParams(location.search).get("local")||"").trim().toLowerCase();
+  function linkCantor(){return new URL("app.html",location.href).href+(localAtual.codigo&&localAtual.codigo!=="principal"?"?local="+encodeURIComponent(localAtual.codigo):"")}
+  function pintaQR(){
+    var box=$("qrRank");if(!box)return;
+    var lbl=box.querySelector(".qr-lbl");if(lbl)lbl.textContent="Peça sua música"+(localAtual.codigo!=="principal"?" · "+localAtual.nome:"");
+    if(typeof qrcode==="function"){
+      try{var qr=qrcode(0,"M");qr.addData(linkCantor());qr.make();
+        var svg=qr.createSvgTag({cellSize:4,margin:8,scalable:true});
+        var old=box.querySelector("svg");if(old)old.outerHTML=svg;
+      }catch(e){}
+    }
+  }
+  async function resolveLocalTv(meu){
+    if(meu&&meu.venue_id){localAtual={id:meu.venue_id,nome:meu.nome_local||"Bar / evento",codigo:meu.codigo||"principal"};localOk=true}
+    else if(localParam){
+      try{var r=await sb.rpc("info_local",{p_codigo:localParam});
+        if(!r.error&&r.data&&r.data[0]){localAtual={id:r.data[0].venue_id,nome:r.data[0].nome,codigo:r.data[0].codigo};localOk=true}
+      }catch(e){}
+    }
+    pintaQR();
+  }
+  async function filaQueryTv(){var q=sb.from("fila").select("*").order("ordem");if(localOk)q=q.eq("venue_id",localAtual.id);var r=await q;if(r.error&&localOk){localOk=false;r=await sb.from("fila").select("*").order("ordem")}return r}
+  /* v119: local independente deste telão */
+  var localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"},localOk=false;
+  var localParam=(new URLSearchParams(location.search).get("local")||"").trim().toLowerCase();
+  function linkCantor(){return new URL("app.html",location.href).href+(localAtual.codigo&&localAtual.codigo!=="principal"?"?local="+encodeURIComponent(localAtual.codigo):"")}
+  function pintaQR(){
+    var box=$("qrRank");if(!box)return;
+    var lbl=box.querySelector(".qr-lbl");if(lbl)lbl.textContent="Peça sua música"+(localAtual.codigo!=="principal"?" · "+localAtual.nome:"");
+    if(typeof qrcode==="function"){
+      try{var qr=qrcode(0,"M");qr.addData(linkCantor());qr.make();
+        var svg=qr.createSvgTag({cellSize:4,margin:8,scalable:true});
+        var old=box.querySelector("svg");if(old)old.outerHTML=svg;
+      }catch(e){}
+    }
+  }
+  async function resolveLocalTv(meu){
+    if(meu&&meu.venue_id){localAtual={id:meu.venue_id,nome:meu.nome_local||"Bar / evento",codigo:meu.codigo||"principal"};localOk=true}
+    else if(localParam){
+      try{var r=await sb.rpc("info_local",{p_codigo:localParam});
+        if(!r.error&&r.data&&r.data[0]){localAtual={id:r.data[0].venue_id,nome:r.data[0].nome,codigo:r.data[0].codigo};localOk=true}
+      }catch(e){}
+    }
+    pintaQR();
+  }
+  async function filaQueryTv(){var q=sb.from("fila").select("*").order("ordem");if(localOk)q=q.eq("venue_id",localAtual.id);var r=await q;if(r.error&&localOk){localOk=false;r=await sb.from("fila").select("*").order("ordem")}return r}
   async function boot(){
     if(recuperando){$("loginBox").hidden=false;abrirTrocar(true);return}
     var s=await sb.auth.getSession();
@@ -441,6 +491,8 @@ ol small{display:block;color:var(--muted)}
         return;
       }
     }
+    await resolveLocalTv(typeof meu!=="undefined"?meu:null);
+    await resolveLocalTv(typeof meu!=="undefined"?meu:null);
     $("start").hidden=false;$("logoutBtn").hidden=false;$("go").focus();
   }
   var login=$("login");
@@ -509,7 +561,7 @@ ol small{display:block;color:var(--muted)}
     try{var p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})}catch(e){}
     loadYt();
     sb.channel("telao").on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},function(){scheduleLoad()}).subscribe();
-    sb.channel("elogios").on("broadcast",{event:"elogio"},function(m){
+    sb.channel("elogios-"+localAtual.id).on("broadcast",{event:"elogio"},function(m){
       if(curId==null)return;
       var p=(m&&m.payload)||{},f=String(p.f||""),e=String(p.e||"");
       if(FRASES.indexOf(f)>=0){bolhaFrase(f);sobeEnergia(10);return}
@@ -526,7 +578,7 @@ ol small{display:block;color:var(--muted)}
     if(loadBusy){loadQueued=true;return}
     loadBusy=true;
     try{
-      var r=await sb.from("fila").select("*").order("ordem");
+      var r=await filaQueryTv();
       if(r.error){say("Erro ao atualizar a fila.");return}
       var sig=(r.data||[]).map(function(i){return i.id+":"+i.status+":"+(i.nota_final==null?"":i.nota_final)}).join("|");
       var mudou=sig!==rowsSig;rowsSig=sig;rows=r.data;
@@ -540,7 +592,7 @@ ol small{display:block;color:var(--muted)}
   async function loadRank(force){
     if(!force&&Date.now()-rankAt<8000)return;
     rankAt=Date.now();
-    var r=await sb.from("ranking").select("*").order("posicao").limit(10);
+    var q=sb.from("ranking").select("*").order("posicao").limit(10);if(localOk)q=q.eq("venue_id",localAtual.id);var r=await q;if(r.error&&localOk){localOk=false;r=await sb.from("ranking").select("*").order("posicao").limit(10)}
     if(r.error)return;
     var sig=(r.data||[]).map(function(x){return x.posicao+":"+(x.user_id||x.nome)+":"+x.apresentacoes+":"+(x.media==null?"":x.media)}).join("|")+"#"+perfisEm;
     if(sig===rankSig)return;rankSig=sig;
@@ -614,7 +666,7 @@ ol small{display:block;color:var(--muted)}
     $("stage").classList.toggle("idle-mode",!!mostrar); /* intervalo: área de espera limpa, sem QR (QR fica na coluna do ranking durante a música) */
     if(!mostrar){box.hidden=true;return}
     var top=rankData.slice(0,5);
-    var h='<img class="idle-logo" src="logo-cantaai.png" alt="CantaAí"><h2>Ranking da noite</h2><div class="idle-sub">Peça sua música pelo celular e entre na fila</div>';
+    var h='<img class="idle-logo" src="logo-cantaai.png" alt="CantaAí"><h2>Ranking da noite</h2><div class="idle-sub">'+esc(localAtual.nome)+' · Peça sua música pelo celular e entre na fila</div>';
     if(top.length){
       h+="<ol>"+top.map(function(x){
         return '<li class="p'+x.posicao+'"><span class="rp">'+x.posicao+'</span>'+avatarHtml(x)+'<span class="rn">'+esc(nomePerfil(x))+'<small>'+x.apresentacoes+(x.apresentacoes===1?" música":" músicas")+'</small></span><span class="rm">'+(Number(x.media)>0?fmt(x.media):'—')+'</span></li>';
