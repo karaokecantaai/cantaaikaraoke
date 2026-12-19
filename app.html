@@ -591,7 +591,7 @@ html{scroll-behavior:auto}
 #gearOrg .badge[hidden],.gear-acessos .badge[hidden]{display:none}
 .gear-acessos{position:relative;display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 4px;padding:12px 16px;border-radius:999px;border:1px solid rgba(255,213,79,.45);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:#ffe9a8;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.14);-webkit-tap-highlight-color:transparent}
 .gear-acessos .badge{position:static;margin-left:auto;border:0}
-#acessosOverlay{position:fixed;inset:0;z-index:96;overflow-y:auto;padding:14px;background:radial-gradient(90% 50% at 15% 0%,rgba(255,64,129,.28),transparent 60%),radial-gradient(80% 45% at 90% 5%,rgba(0,229,255,.18),transparent 60%),linear-gradient(180deg,#4a0a22,#240512)}
+#acessosOverlay{position:fixed;inset:0;z-index:999;overflow-y:auto;padding:14px;background:radial-gradient(90% 50% at 15% 0%,rgba(255,64,129,.28),transparent 60%),radial-gradient(80% 45% at 90% 5%,rgba(0,229,255,.18),transparent 60%),linear-gradient(180deg,#4a0a22,#240512)}
 #acessosOverlay .wrap{max-width:560px;margin:0 auto}
 .acesso-card{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,213,79,.35);border-radius:18px;padding:14px;margin-bottom:12px}
 .acesso-card .t{font-weight:900;font-size:1.05rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -646,6 +646,8 @@ button{max-width:100%;min-width:0}
 @media(max-width:374px){#lupaMembros,#directBtn,#sininho,#gearOrg,#sair{width:35px;height:35px;min-width:35px;min-height:35px}.who-nome{max-width:56px}.navtabs button{font-size:.75rem;padding:8px 1px;gap:3px}.navtabs .ico-svg{width:14px;height:14px}.local-btn{padding:8px 11px;font-size:.9rem}}
 
 /* v132: engrenagem sempre clicavel */
+#acessosOverlay:not([hidden]){display:block!important;visibility:visible!important;opacity:1!important}
+#gearOrg{position:relative;z-index:60!important;pointer-events:auto!important}
 #gearOrg svg,#gearOrg .badge{pointer-events:none}
 #userBox{position:relative;z-index:30}
 /* v128: scanner QR na aba Evento */
@@ -668,7 +670,7 @@ button{max-width:100%;min-width:0}
 <main class="app">
   <header class="top">
     <div class="brand"><img class="brand-logo" src="logo-cantaai.png" alt="" aria-hidden="true" width="560" height="386"><span class="brand-txt"><span class="brand-nome">Canta<span class="brand-ai">Aí</span></span><span class="brand-sub">Karaokê</span></span></div>
-    <div id="userBox" hidden><button id="lupaMembros" type="button" aria-label="Buscar cantores" title="Buscar cantores"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></button><button id="directBtn" type="button" aria-label="Direct — mensagens" title="Direct"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg><span class="badge" id="directBadge" hidden>0</span></button><button id="sininho" type="button" aria-label="Notificações"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg><span class="badge" id="sininhoBadge" hidden>0</span></button><button id="gearOrg" type="button" hidden aria-label="Acessos de bares e eventos" title="Acessos de bares / eventos"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-gear"></use></svg><span class="badge" id="gearBadge" hidden>0</span></button><button id="who" class="muted" type="button" aria-label="Abrir meu perfil" aria-pressed="false" title="Meu perfil"></button> <button class="link" id="sair" type="button" aria-label="Sair" title="Sair"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-logout"></use></svg></button></div>
+    <div id="userBox" hidden><button id="lupaMembros" type="button" aria-label="Buscar cantores" title="Buscar cantores"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></button><button id="directBtn" type="button" aria-label="Direct — mensagens" title="Direct"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg><span class="badge" id="directBadge" hidden>0</span></button><button id="sininho" type="button" aria-label="Notificações"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg><span class="badge" id="sininhoBadge" hidden>0</span></button><button id="gearOrg" type="button" hidden onclick="return window.cantaaiAbrirAcessos?window.cantaaiAbrirAcessos(event):false" aria-label="Acessos de bares e eventos" title="Acessos de bares / eventos"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-gear"></use></svg><span class="badge" id="gearBadge" hidden>0</span></button><button id="who" class="muted" type="button" aria-label="Abrir meu perfil" aria-pressed="false" title="Meu perfil"></button> <button class="link" id="sair" type="button" aria-label="Sair" title="Sair"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-logout"></use></svg></button></div>
   </header>
 
   <button class="btn" id="install" type="button" hidden style="margin-bottom:14px;width:100%" aria-label="Instalar o app no celular" title="Instalar o app"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-install"></use></svg></button>
@@ -755,6 +757,7 @@ button{max-width:100%;min-width:0}
         <div id="localLista"></div>
         <p class="msg" id="localMsg" role="status"></p>
         <button class="scan-qr" id="scanQrBtn" type="button" aria-label="Escanear QR code do evento"><span aria-hidden="true">📷</span> Escanear QR do evento</button>
+      <div id="acessosReservaBox"></div>
       </section>
     </div>
     <div id="viewInicio">
@@ -943,6 +946,16 @@ button{max-width:100%;min-width:0}
   </div>
 </main>
 
+<script>
+/* v135: engrenagem abre a tela mesmo se o script principal demorar/falhar */
+window.cantaaiAbrirAcessos=function(e){if(e){e.preventDefault();e.stopPropagation()}
+ var ov=document.getElementById("acessosOverlay");if(ov){ov.hidden=false;ov.scrollTop=0}
+ var l=document.getElementById("acessosLista");if(l)l.innerHTML='<p class="muted">Carregando pedidos…</p>';
+ window.__acessosPedido=true;return false};
+document.addEventListener("click",function(e){
+ if(e.target.closest&&e.target.closest("#gearOrg")&&window.__acessosReal!==true){window.cantaaiAbrirAcessos(e)}
+},true);
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" fetchpriority="high"></script>
 <script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')}</script>
 <script>
@@ -977,7 +990,7 @@ button{max-width:100%;min-width:0}
     if(!me)return;
     try{var r=await sb.rpc("listar_meus_eventos");if(!r.error&&Array.isArray(r.data))r.data.forEach(desbloqueiaEvento)}catch(e){}
     /* envia para a conta os desbloqueios feitos neste aparelho (ex.: QR antes do login) */
-    for(var i=0;i<eventosDesbloqueados.length;i++){try{await sb.rpc("desbloquear_evento",{p_codigo:eventosDesbloqueados[i].codigo})}catch(e){}}
+    for(var i=0;i<eventosDesbloqueados.length;i++){if(eventosDesbloqueados[i].venue_id==="principal")continue;try{await sb.rpc("desbloquear_evento",{p_codigo:eventosDesbloqueados[i].codigo})}catch(e){}}
   }
   function slugEvento(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
   var localParam=slugEvento(new URLSearchParams(location.search).get("local")||new URLSearchParams((location.hash||"").replace(/^#/,"")).get("local")||"");
@@ -1086,21 +1099,39 @@ button{max-width:100%;min-width:0}
      (desbloqueado). Sem QR = cadeado, nao entra e nao mistura fila. */
   async function listaLocais(){
     if(locaisCache)return locaisCache;
-    await sincronizaDesbloqueio();
-    var todos=null;
-    try{var r=await sb.rpc("listar_eventos_ativos");if(!r.error&&Array.isArray(r.data)&&r.data.length)todos=r.data}catch(e){}
-    if(!todos){try{var r2=await sb.rpc("listar_locais_publicos");if(!r2.error&&Array.isArray(r2.data)&&r2.data.length)todos=r2.data}catch(e){}}
-    if(!todos)todos=eventosDesbloqueados.slice();
+    var todos=null,servidorRespondeu=false;
+    try{var r=await sb.rpc("listar_eventos_ativos");if(!r.error&&Array.isArray(r.data)){todos=r.data;servidorRespondeu=true}}catch(e){}
+    if(!servidorRespondeu){try{var r2=await sb.rpc("listar_locais_publicos");if(!r2.error&&Array.isArray(r2.data)){todos=r2.data;servidorRespondeu=true}}catch(e){}}
+    if(servidorRespondeu){
+      /* v135: o servidor manda. Bar excluido/revogado/vencido NAO volta
+         pelo desbloqueio salvo no aparelho nem pelo evento conectado. */
+      if(!todos.some(function(l){return l.venue_id==="principal"}))
+        todos=[{venue_id:"principal",nome:"CantaAí Karaokê",codigo:"principal",desbloqueado:true,aberto:true}].concat(todos);
+      var idsAtivos={};todos.forEach(function(l){idsAtivos[l.venue_id]=true});
+      eventosDesbloqueados=eventosDesbloqueados.filter(function(l){return l.venue_id==="principal"||idsAtivos[l.venue_id]});
+      salvaDesbloqueados();
+      if(localAtual.id!=="principal"&&!idsAtivos[localAtual.id]){
+        localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"};localOk=true;localParam="";
+        try{localStorage.removeItem("cantaai_qr_pendente")}catch(e){}
+        salvaLocal();reageCanal();rows=[];reserve=[];
+      }
+      await sincronizaDesbloqueio();
+      eventosDesbloqueados=eventosDesbloqueados.filter(function(l){return l.venue_id==="principal"||idsAtivos[l.venue_id]});
+      salvaDesbloqueados();
+    }else{
+      todos=eventosDesbloqueados.slice();
+    }
+    registraContasBar(todos);
     var org=(typeof souOrganizadorApp!=="undefined"&&souOrganizadorApp);
     locaisCache=todos.map(function(l){
       var desb=l.venue_id==="principal"||org||l.desbloqueado===true||eventosDesbloqueados.some(function(x){return x.venue_id===l.venue_id});
       return {venue_id:l.venue_id,nome:l.nome,codigo:l.codigo,desbloqueado:desb,aberto:l.venue_id==="principal"||l.aberto!==false};
     });
-    eventosDesbloqueados.forEach(function(l){if(!locaisCache.some(function(x){return x.venue_id===l.venue_id}))locaisCache.push({venue_id:l.venue_id,nome:l.nome,codigo:l.codigo,desbloqueado:true,aberto:l.aberto!==false})});
-    if(!locaisCache.some(function(l){return l.venue_id===localAtual.id}))locaisCache.push({venue_id:localAtual.id,nome:localAtual.nome,codigo:localAtual.codigo,desbloqueado:true});
     return locaisCache;
   }
   async function pintaLocais(){
+    var rb=$("acessosReservaBox");
+    if(rb)rb.innerHTML=(typeof souOrganizadorApp!=="undefined"&&souOrganizadorApp)?'<button type="button" class="gear-acessos" data-abrir-acessos><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-gear"></use></svg>Acessos de bares / eventos<span class="badge" data-gear-badge hidden>0</span></button>':"";
     var locais=await listaLocais();
     var vis=locais;
     $("localLista").innerHTML=vis.length?vis.map(function(l){
@@ -1152,6 +1183,13 @@ button{max-width:100%;min-width:0}
 
   /* ---------- perfis (nome e foto) ---------- */
   var perfis={},perfisEm=0,perfisBusy=false,perfisPromise=null;
+  /* v134: conta de bar/evento e SO telao/painel. Nao entra no app do cantor
+     nem aparece no publico (membros/busca/feed/sugestoes/ranking).
+     O id do evento de um bar e o id da conta dele: da para filtrar. */
+  var contasBarIds={};
+  function ehContaBarId(uid){return !!(uid&&contasBarIds[uid])}
+  function registraContasBar(lista){(lista||[]).forEach(function(l){if(l&&l.venue_id&&l.venue_id!=="principal")contasBarIds[l.venue_id]=true});
+    Object.keys(contasBarIds).forEach(function(uid){delete perfis[uid];try{delete membros[uid]}catch(e){}})}
   function loadPerfis(force){
     if(perfisBusy&&perfisPromise)return perfisPromise;
     if(!force&&perfisEm&&Date.now()-perfisEm<60000)return Promise.resolve(false);
@@ -1159,8 +1197,9 @@ button{max-width:100%;min-width:0}
     perfisPromise=(async function(){
       var atualizou=false;
       try{
-        var r=await sb.from("perfis").select("user_id,nome,foto");
-        if(!r.error){perfis={};(r.data||[]).forEach(function(p){perfis[p.user_id]=p});perfisEm=Date.now();atualizou=true}
+        var r=await sb.rpc("listar_perfis_cantores"); /* v134: sem contas de bar */
+        if(r.error)r=await sb.from("perfis").select("user_id,nome,foto");
+        if(!r.error){perfis={};(r.data||[]).forEach(function(p){if(!ehContaBarId(p.user_id))perfis[p.user_id]=p});perfisEm=Date.now();atualizou=true}
       }catch(e){}
       perfisBusy=false;perfisPromise=null;
       return atualizou;
@@ -1202,7 +1241,8 @@ button{max-width:100%;min-width:0}
     $("perfilRemoverFoto").hidden=!(fotoNova||(p&&p.foto));
   }
   async function garantirPerfil(){
-    if(!me)return;
+    if(!me||contaBarConfirmada)return;
+    if(me.user_metadata&&me.user_metadata.tipo==="bar_evento")return;
     await loadPerfis(false);
     if(me&&!perfis[me.id]){
       try{
@@ -1359,11 +1399,32 @@ button{max-width:100%;min-width:0}
   var sessaoRestaurando=true;
   function temSessaoSalva(){try{return Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k)})}catch(e){return false}}
   function render(){if(recovering){view("new");return}if(me){view("app");return}if(sessaoRestaurando&&temSessaoSalva()){$("authBox").hidden=true;$("appBox").hidden=true;$("userBox").hidden=true;return}view(viewRec?"rec":"auth")}
+  var contaBarConfirmada=false,verificandoContaBarUid=null;
+  async function bloquearContaBar(nomeLocal){
+    contaBarConfirmada=true;
+    try{await sb.auth.signOut()}catch(e){}
+    me=null;lastUid=null;sessaoRestaurando=false;viewRec=false;render();
+    $("err").textContent="Esta é a conta de um bar/evento"+(nomeLocal?(" ("+nomeLocal+")"):"")+". Ela é só para o telão e o painel — não entra no app do cantor. Para cantar, entre com uma conta de cantor.";
+  }
+  async function verificarContaBar(u){
+    if(!u)return false;
+    if(u.user_metadata&&u.user_metadata.tipo==="bar_evento"){await bloquearContaBar(u.user_metadata.nome_local||u.user_metadata.nome);return true}
+    if(verificandoContaBarUid===u.id)return contaBarConfirmada;
+    verificandoContaBarUid=u.id;
+    try{
+      var org=await sb.rpc("e_organizador");
+      if(org.data===true)return false; /* organizador entra normal */
+      var r=await sb.rpc("meu_acesso_evento");
+      if(!r.error&&r.data&&r.data[0]){await bloquearContaBar(r.data[0].nome_local);return true}
+    }catch(e){}
+    return false;
+  }
   function setUser(u){
     var id=u?u.id:null,anterior=lastUid,changed=id!==lastUid;lastUid=id;me=u||null;
     if(me)viewRec=false;
     render();
-    if(me&&!recovering&&changed){fotoNova=undefined;socialReset(true);renderWho();renderPerfilForm();resolveLocal();load();garantirPerfil();adiar(function(){if(me){loadBadge();if(typeof loadDirectBadge==="function")loadDirectBadge()}},1600);if(typeof verificarOrganizador==="function")verificarOrganizador();adiar(function(){if(me)loadFavoritos(true)},1200)}
+    if(me&&!recovering&&changed){contaBarConfirmada=false;verificandoContaBarUid=null;fotoNova=undefined;socialReset(true);renderWho();renderPerfilForm();resolveLocal();load();
+      verificarContaBar(me).then(function(bar){if(!bar&&me)garantirPerfil()});adiar(function(){if(me){loadBadge();if(typeof loadDirectBadge==="function")loadDirectBadge()}},1600);if(typeof verificarOrganizador==="function")verificarOrganizador();adiar(function(){if(me)loadFavoritos(true)},1200)}
     else if(!me&&changed&&anterior)navSair(); // saiu: voltar nao entra no app de novo
   }
   if(/error_code=|error=access_denied/.test(hashAtStart)){
@@ -1507,7 +1568,7 @@ button{max-width:100%;min-width:0}
     rankBusy=false;
     if(r.error)return;
     rankEm=Date.now();$("rank").removeAttribute("aria-busy");
-    var all=r.data,top=all.slice(0,10);
+    var all=(r.data||[]).filter(function(x){return !ehContaBarId(x.user_id)}),top=all.slice(0,10);
     definirHtml("rank",top.length?top.map(function(x){
       var mine=me&&x.user_id===me.id;
       return '<li class="'+(mine?"me":"")+'"><span class="lead"><span class="pos">'+x.posicao+'</span><button type="button" class="user-link" data-user="'+esc(x.user_id||"")+'">'+avatarHtml(x)+'<span>'+esc(nomePerfil(x))+(mine?'<span class="tag">Você</span>':'')+'<small>'+x.apresentacoes+(x.apresentacoes===1?" música":" músicas")+'</small></span></button></span><strong style="color:var(--accent);font-size:1.2rem">'+(Number(x.media)>0?fmt(x.media):'—')+'</strong></li>';
@@ -2561,7 +2622,8 @@ button{max-width:100%;min-width:0}
           fontes[0].error?[]:(fontes[0].data||[]),
           fontes[1].error?[]:(fontes[1].data||[]),
           fontes[2].error?[]:(fontes[2].data||[]));
-        if(me&&!membros[me.id])membros[me.id]={user_id:me.id,nome:nomeDe(me)};
+        Object.keys(contasBarIds).forEach(function(uid){delete membros[uid]});
+        if(me&&!contaBarConfirmada&&!membros[me.id])membros[me.id]={user_id:me.id,nome:nomeDe(me)};
         membrosEm=Date.now();
       }catch(e){}
       membrosBusy=false;membrosPromise=null;
@@ -3107,13 +3169,14 @@ button{max-width:100%;min-width:0}
     if(feedCarregado&&!force&&Date.now()-feedEm<15000)return;
     if(!feedCarregado&&!$("feedLista").querySelector(".skel-post"))$("feedLista").innerHTML='<div class="post skel-post" aria-hidden="true"><div class="skel skel-avatar"></div><div class="skel skel-midia"></div><div class="skel skel-linha"></div></div>';
     await Promise.all([carregarSeguindo(),loadPerfis(false)]);
-    var ids=[me.id].concat(Object.keys(seguindo));
+    var ids=[me.id].concat(Object.keys(seguindo).filter(function(uid){return !ehContaBarId(uid)}));
     var r=await sb.from("publicacoes").select("id,user_id,tipo,midia,legenda,criado_em").in("user_id",ids).order("criado_em",{ascending:false}).limit(20);
     if(r.error){
       $("feedLista").removeAttribute("aria-busy");
       $("feedLista").innerHTML='<section class="card"><p class="muted" style="margin:0">'+(semTabelaSocial(r.error)?MSG_SEM_SOCIAL:"Não consegui carregar o feed agora. Tente de novo.")+'</p></section>';
       return;
     }
+    r.data=(r.data||[]).filter(function(x){return !ehContaBarId(x.user_id)});
     await carregarInteracoes(r.data||[]);
     feedCarregado=true;feedEm=Date.now();$("feedLista").removeAttribute("aria-busy");
     $("feedLista").innerHTML=(r.data&&r.data.length)?r.data.map(postHtml).join("")
@@ -4122,7 +4185,7 @@ button{max-width:100%;min-width:0}
     var btn=$("renameSalvar");btn.disabled=true;$("renameMsg").textContent="Salvando…";
     var r=await sb.rpc("renomear_evento",{p_user:renameUserId,p_nome:nome});
     btn.disabled=false;
-    if(r.error){$("renameMsg").textContent="Não consegui salvar: "+(r.error.message||"erro")+". Rode as 2 partes do SQL aprovacao-bares-v133.";return}
+    if(r.error){$("renameMsg").textContent="Não consegui salvar: "+(r.error.message||"erro")+". Rode as 2 partes do SQL bar-so-telao-v134.";return}
     var novo=(r.data&&r.data[0]&&r.data[0].nome)||nome;
     $("renameModal").hidden=true;
     locaisCache=null;
@@ -4139,7 +4202,7 @@ button{max-width:100%;min-width:0}
       var r=await sb.rpc("meu_acesso_evento");
       meuEventoAcesso=(!r.error&&r.data&&r.data[0])?r.data[0]:null;
     }catch(e){meuEventoAcesso=null}
-    $("meuEventoBox").hidden=!meuEventoAcesso;
+    $("meuEventoBox").hidden=true; /* v134: bar nao usa o app do cantor */
     if(meuEventoAcesso)$("meuEventoNome").textContent="Evento: "+(meuEventoAcesso.nome_local||"");
   }
   $("meuEventoEditar").addEventListener("click",function(){if(meuEventoAcesso)abrirRenomear(meuEventoAcesso.user_id,meuEventoAcesso.nome_local)});
@@ -4190,16 +4253,17 @@ button{max-width:100%;min-width:0}
   function fmtDataAcesso(iso){try{return new Date(iso).toLocaleDateString("pt-BR")}catch(e){return ""}}
   var acessosAbrindoEm=0;
   async function abrirAcessos(){
-    if(!me)return;
-    if(Date.now()-acessosAbrindoEm<600)return; // clique duplicado (botao + reserva) abre uma vez so
+    if(Date.now()-acessosAbrindoEm<350)return; // clique duplicado (botao + reserva) abre uma vez so
     acessosAbrindoEm=Date.now();
     // v132: abre a tela NA HORA; a confirmacao de organizador roda em seguida.
     // Antes, se a verificacao ainda nao tinha voltado (sessao restaurada/rede lenta),
     // o toque na engrenagem era ignorado em silencio.
-    $("acessosOverlay").hidden=false;
+    var ov=$("acessosOverlay");ov.hidden=false;ov.scrollTop=0;
     $("acessosLista").innerHTML='<p class="muted">Carregando pedidos…</p>';
-    var topo=navPilha[navPilha.length-1];
+    try{var topo=navPilha[navPilha.length-1];
     if(!topo||topo.tipo!=="acessos")navIr({tipo:"acessos"});
+    ov.hidden=false}catch(e){ov.hidden=false}
+    if(!me){$("acessosLista").innerHTML='<p class="muted">Entre com a conta do organizador para aprovar ou revogar bares/eventos.</p>';return}
     if(!souOrganizadorApp)await verificarOrganizador();
     if(!souOrganizadorApp){$("acessosLista").innerHTML='<p class="muted">Só o organizador vê esta tela. Se você é o organizador, confira a internet e toque na engrenagem de novo.</p>';return}
     renderAcessosOverlay();
@@ -4210,7 +4274,7 @@ button{max-width:100%;min-width:0}
     if(!souOrganizadorApp){box.innerHTML='<p class="muted">Só o organizador vê esta tela.</p>';return}
     try{await Promise.race([sb.rpc("reparar_locais_aprovados"),new Promise(function(res){setTimeout(res,3000)})])}catch(e){}
     var r=await sb.rpc("listar_acessos_admin");
-    if(r.error){box.innerHTML='<p class="muted">Não consegui carregar os pedidos. Rode as 2 partes do SQL aprovacao-bares-v133 no Supabase e toque na engrenagem de novo.<br><small>Detalhe: '+esc(r.error.message||r.error.code||"erro")+'</small></p>';return}
+    if(r.error){box.innerHTML='<p class="muted">Não consegui carregar os pedidos. Rode as 2 partes do SQL engrenagem-eventos-v135 no Supabase e toque na engrenagem de novo.<br><small>Detalhe: '+esc(r.error.message||r.error.code||"erro")+'</small></p>';return}
     var rows=r.data||[];
     acessosPendentes=rows.filter(function(x){return x.status==="pendente"}).length;
     atualizarGearBadge();
@@ -4233,7 +4297,9 @@ button{max-width:100%;min-width:0}
       return h+'</div></div>';
     }).join("");
   }
+  window.__acessosReal=true;window.cantaaiAbrirAcessos=function(e){if(e){e.preventDefault();e.stopPropagation()}abrirAcessos();return false};if(window.__acessosPedido){window.__acessosPedido=false;abrirAcessos()}
   $("gearOrg").addEventListener("click",function(e){e.preventDefault();e.stopPropagation();abrirAcessos()});
+  $("gearOrg").addEventListener("pointerup",function(e){e.preventDefault();e.stopPropagation();abrirAcessos()});
   document.addEventListener("click",function(e){
     if(e.target.closest&&e.target.closest("#gearOrg")){e.preventDefault();abrirAcessos()}
   },true);
@@ -4245,13 +4311,15 @@ button{max-width:100%;min-width:0}
     if(qb){abrirQrEvento(qb.getAttribute("data-qr-nome"),qb.getAttribute("data-qr-codigo"));return}
     if(e.target.closest("[data-abrir-acessos]")){abrirAcessos();return}
     var b=e.target.closest("[data-acesso-acao]");
-    if(!b||b.disabled||!souOrganizadorApp)return;
+    if(!b||b.disabled)return;
+    if(!souOrganizadorApp){$("acessosMsg").textContent="Confirmando que você é o organizador…";await verificarOrganizador();
+      if(!souOrganizadorApp){$("acessosMsg").textContent="Não consegui confirmar o organizador nesta conta. Entre no app com a conta do organizador e tente de novo.";return}}
     var id=b.getAttribute("data-acesso-id"),acao=b.getAttribute("data-acesso-acao");
     var sel=$("diasApp-"+id),dias=sel?Number(sel.value):7;
     b.disabled=true;
     var r=await sb.rpc("decidir_acesso_evento",{p_user:id,p_acao:acao,p_dias:dias});
-    $("acessosMsg").textContent=r.error?("Não consegui salvar a decisão: "+(r.error.message||r.error.code||"erro")+". Rode as 2 partes do SQL aprovacao-bares-v133 e tente de novo.")
-      :(acao==="aprovar"?"Acesso aprovado. O bar já pode entrar com o login dele.":acao==="recusar"?"Pedido recusado.":"Acesso revogado.");
+    $("acessosMsg").textContent=r.error?("Não consegui salvar a decisão: "+(r.error.message||r.error.code||"erro")+". Rode as 2 partes do SQL engrenagem-eventos-v135 e tente de novo.")
+      :(acao==="aprovar"?"Acesso aprovado. O bar já pode entrar no telão/painel com o login dele.":acao==="recusar"?"Pedido recusado.":"Acesso revogado.");
     await renderAcessosOverlay();loadAcessosBadge();
     if(acao==="aprovar"&&!r.error){try{var d=r.data&&r.data[0];if(d&&d.codigo)abrirQrEvento(d.nome_local,d.codigo)}catch(e){}}
   });

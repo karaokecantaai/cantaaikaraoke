@@ -379,7 +379,7 @@ h2.sec2 .ic{color:var(--accent)}
   }
   async function loadAcessos(){
     var r=await sb.rpc("listar_acessos_admin");
-    var ul=$("acessos");if(r.error){ul.innerHTML='<li class="muted">Não consegui carregar os pedidos. Rode as 2 partes do SQL aprovacao-bares-v133 no Supabase.<br><small>Detalhe: '+esc(r.error.message||r.error.code||'erro')+'</small></li>';return}
+    var ul=$("acessos");if(r.error){ul.innerHTML='<li class="muted">Não consegui carregar os pedidos. Rode as 2 partes do SQL engrenagem-eventos-v135 no Supabase.<br><small>Detalhe: '+esc(r.error.message||r.error.code||'erro')+'</small></li>';return}
     if(!r.data.length){ul.innerHTML='<li class="muted">Nenhum pedido de acesso ainda.</li>';return}
     ul.innerHTML=r.data.map(function(x){
       var vencido=x.status==="aprovado"&&x.expira_em&&new Date(x.expira_em)<=new Date();
@@ -400,7 +400,7 @@ h2.sec2 .ic{color:var(--accent)}
     var sel=$("dias-"+id),dias=sel?Number(sel.value):7;
     b.disabled=true;
     var r=await sb.rpc("decidir_acesso_evento",{p_user:id,p_acao:acao,p_dias:dias});
-    msg.textContent=r.error?("Não consegui salvar a decisão: "+(r.error.message||r.error.code||"erro")+". Rode as 2 partes do SQL aprovacao-bares-v133."):(acao==="aprovar"?"Acesso aprovado.":acao==="recusar"?"Pedido recusado.":"Acesso revogado.");
+    msg.textContent=r.error?("Não consegui salvar a decisão: "+(r.error.message||r.error.code||"erro")+". Rode as 2 partes do SQL engrenagem-eventos-v135."):(acao==="aprovar"?"Acesso aprovado.":acao==="recusar"?"Pedido recusado.":"Acesso revogado.");
     await loadAcessos();
     if(acao==="aprovar"&&!r.error){try{var d=r.data&&r.data[0];if(d&&d.codigo)abrirQrEvento(d.nome_local,d.codigo)}catch(e){}}
   });
