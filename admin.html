@@ -100,6 +100,19 @@ h2.sec2 .ic{color:var(--accent)}
   <label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
   <label for="pw">Senha</label><input id="pw" type="password" autocomplete="current-password" required>
   <div class="login-acoes"><button type="submit"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Entrar</button><button class="keybtn" id="forgot" type="button" aria-label="Esqueci minha senha" title="Esqueci minha senha"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg></button></div>
+  <p class="muted" style="margin:16px 0 8px">Bar / evento novo?</p>
+  <button class="o" id="abrirCadastro" type="button">Criar perfil do bar / evento</button>
+</form>
+
+<form id="cadastro" class="senha-card" hidden>
+  <h2 class="sec2" style="margin-top:0">Criar perfil do bar / evento</h2>
+  <p class="muted">Crie o login do seu bar ou evento. Depois do cadastro, o organizador precisa autorizar o acesso ao telão e a este painel.</p>
+  <label for="cadNome">Nome do bar / evento</label><input id="cadNome" type="text" placeholder="Ex.: Bar do Zé" maxlength="80" autocomplete="organization" required>
+  <label for="cadEmail">E-mail</label><input id="cadEmail" type="email" placeholder="E-mail do bar / evento" autocomplete="username" required>
+  <label for="cadSenha">Senha (mínimo 6 caracteres)</label><input id="cadSenha" type="password" autocomplete="new-password" required>
+  <label for="cadSenha2">Repita a senha</label><input id="cadSenha2" type="password" autocomplete="new-password" required>
+  <div class="btns"><button type="submit">Criar perfil e pedir autorização</button><button class="o" id="cadVoltar" type="button">Voltar</button></div>
+  <p class="muted" id="cadMsg" role="status"></p>
 </form>
 
 <form id="recuperar" class="senha-card" hidden>
@@ -252,7 +265,7 @@ h2.sec2 .ic{color:var(--accent)}
       meuAcesso=(!ac.error&&ac.data&&ac.data[0])?ac.data[0]:null;
       var aprovado=meuAcesso&&meuAcesso.status==="aprovado"&&(!meuAcesso.expira_em||new Date(meuAcesso.expira_em)>new Date());
       if(!aprovado){
-        login.hidden=true;painel.hidden=true;$("solicitar").hidden=false;
+        login.hidden=true;$("cadastro").hidden=true;painel.hidden=true;$("solicitar").hidden=false;var nomeSalvo=(meuAcesso&&meuAcesso.nome_local)||localStorage.getItem("cantaai_nome_local")||((s.data.session.user.user_metadata||{}).nome_local)||"";if(nomeSalvo)$("nomeLocal").value=nomeSalvo;
         if(meuAcesso&&meuAcesso.status==="pendente"){$("solicitarTxt").textContent="Pedido enviado"+(meuAcesso.nome_local?" ("+meuAcesso.nome_local+")":"")+". Aguarde o organizador aprovar — depois é só recarregar esta página.";$("pedirAcesso").textContent="Reenviar pedido"}
         else if(meuAcesso&&meuAcesso.status==="recusado")$("solicitarTxt").textContent="Seu pedido não foi aprovado pelo organizador. Fale com ele e, se ele autorizar, solicite de novo.";
         else if(meuAcesso&&meuAcesso.status==="revogado")$("solicitarTxt").textContent="Seu acesso foi revogado pelo organizador. Para voltar a usar, solicite uma nova autorização.";
@@ -307,8 +320,8 @@ h2.sec2 .ic{color:var(--accent)}
 
   /* ---------- v115: esqueci / trocar senha (bar, evento e organizador) ---------- */
   var recuperando=/type=recovery/.test(location.hash||"");
-  function abrirRecuperar(){$("recEmail").value=$("em").value||"";login.hidden=true;$("recuperar").hidden=false;$("trocarSenha").hidden=true;$("recEmail").focus()}
-  function abrirTrocar(rec){recuperando=!!rec;$("trocarTitulo").textContent=rec?"Crie uma nova senha":"Trocar senha";$("atualWrap").hidden=!!rec;$("senhaAtual").required=!rec;login.hidden=true;$("recuperar").hidden=true;$("trocarSenha").hidden=false;painel.hidden=true;$("solicitar").hidden=true;$("senhaNova").focus()}
+  function abrirRecuperar(){$("recEmail").value=$("em").value||"";login.hidden=true;$("cadastro").hidden=true;$("recuperar").hidden=false;$("trocarSenha").hidden=true;$("recEmail").focus()}
+  function abrirTrocar(rec){recuperando=!!rec;$("trocarTitulo").textContent=rec?"Crie uma nova senha":"Trocar senha";$("atualWrap").hidden=!!rec;$("senhaAtual").required=!rec;login.hidden=true;$("cadastro").hidden=true;$("recuperar").hidden=true;$("trocarSenha").hidden=false;painel.hidden=true;$("solicitar").hidden=true;$("senhaNova").focus()}
   $("forgot").addEventListener("click",abrirRecuperar);
   $("recVoltar").addEventListener("click",function(){$("recuperar").hidden=true;login.hidden=false});
   $("recuperar").addEventListener("submit",async function(e){e.preventDefault();var em=$("recEmail").value.trim();if(!em){$("recMsg").textContent="Digite o e-mail da conta.";return}var b=this.querySelector("button[type=submit]");b.disabled=true;var r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split("#")[0]});b.disabled=false;$("recMsg").textContent=r.error?"Não consegui enviar agora. Confira o e-mail e tente de novo.":"Se esse e-mail tiver conta, enviamos um link para criar uma nova senha. Veja também a caixa de spam."});
@@ -320,6 +333,29 @@ h2.sec2 .ic{color:var(--accent)}
     if(r.error){$("trocarMsg").textContent=/same|different/i.test(r.error.message||"")?"Escolha uma senha diferente da anterior.":"Não foi possível salvar. Peça um novo link de recuperação.";return}
     $("trocarMsg").textContent="Senha alterada com sucesso!";history.replaceState(null,"",location.pathname+location.search);setTimeout(function(){location.reload()},900)});
   sb.auth.onAuthStateChange(function(ev){if(ev==="PASSWORD_RECOVERY")abrirTrocar(true)});
+  /* v118: criar perfil do bar/evento direto no login do painel */
+  function abrirCadastro(){$("cadEmail").value=$("em").value||"";login.hidden=true;$("recuperar").hidden=true;$("trocarSenha").hidden=true;$("solicitar").hidden=true;$("cadastro").hidden=false;$("cadNome").focus()}
+  function voltarLogin(){$("cadastro").hidden=true;$("recuperar").hidden=true;login.hidden=false;$("em").focus()}
+  $("abrirCadastro").addEventListener("click",abrirCadastro);
+  $("cadVoltar").addEventListener("click",voltarLogin);
+  $("cadastro").addEventListener("submit",async function(e){
+    e.preventDefault();
+    var nome=$("cadNome").value.trim(),em=$("cadEmail").value.trim(),pw=$("cadSenha").value,pw2=$("cadSenha2").value;
+    if(!nome){$("cadMsg").textContent="Escreva o nome do bar ou evento.";return}
+    if(pw.length<6){$("cadMsg").textContent="A senha precisa ter pelo menos 6 caracteres.";return}
+    if(pw!==pw2){$("cadMsg").textContent="As senhas não são iguais.";return}
+    var btn=this.querySelector("button[type=submit]");btn.disabled=true;$("cadMsg").textContent="Criando o perfil...";
+    var r=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.href.split("#")[0],data:{nome:nome.slice(0,20),nome_local:nome,tipo:"bar_evento"}}});
+    if(r.error){btn.disabled=false;$("cadMsg").textContent=/already|registered|exists/i.test(r.error.message||"")?"Esse e-mail já tem conta. Volte e entre com e-mail e senha.":"Não consegui criar o perfil. Confira os dados e a internet e tente de novo.";return}
+    if(r.data&&r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){btn.disabled=false;$("cadMsg").textContent="Esse e-mail já tem conta. Volte e entre com e-mail e senha.";return}
+    try{localStorage.setItem("cantaai_nome_local",nome)}catch(err){}
+    if(r.data&&r.data.session){
+      var p=await sb.rpc("solicitar_acesso_evento",{p_nome_local:nome});
+      $("cadMsg").textContent=p.error?"Perfil criado! Agora solicite a autorização do organizador na próxima tela.":"Perfil criado e pedido enviado! Aguarde o organizador aprovar.";
+      setTimeout(function(){location.reload()},1100);return;
+    }
+    btn.disabled=false;$("em").value=em;$("cadMsg").textContent="Perfil criado! Confirme o e-mail pelo link que enviamos, depois volte aqui, entre com e-mail e senha e solicite a autorização do organizador.";
+  });
   login.addEventListener("submit",async function(e){
     e.preventDefault();
     var r=await sb.auth.signInWithPassword({email:$("em").value,password:$("pw").value});
