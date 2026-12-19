@@ -669,6 +669,10 @@ button{max-width:100%;min-width:0}
 #acessosOverlay .acesso-acoes button{position:relative;z-index:2;min-height:44px}
 .rename-modal{z-index:1002!important}.qr-modal{z-index:1001!important}.scan-modal{z-index:1003!important}
 .pub-input-oculto{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
+/* v147: camera+ do Feed restaurada como era (label nativo) e sempre tocavel */
+.pub-launcher{pointer-events:auto!important}
+#pubAbrir,.pub-nativo{pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;position:relative;z-index:31}
+#pubAbrir svg,#pubAbrir .pub-mais,.pub-nativo svg{pointer-events:none!important}
 </style>
 </head>
 <body>
@@ -807,13 +811,13 @@ button{max-width:100%;min-width:0}
       <div class="pub-launcher" aria-label="Nova publicação">
         <button type="button" id="pubAbrir" aria-label="Nova publicação" aria-expanded="false" title="Nova publicação"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg><span class="pub-mais" aria-hidden="true"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></span></button>
         <div class="pub-menu" id="pubMenu" hidden>
-          <button type="button" class="pub-nativo" data-pub-input="pubFotoInput" aria-label="Tirar foto" title="Tirar foto"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg></button>
-          <button type="button" class="pub-nativo" data-pub-input="pubVideoInput" aria-label="Gravar vídeo" title="Gravar vídeo"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-video"></use></svg></button>
-          <button type="button" class="pub-nativo" data-pub-input="pubArquivo" aria-label="Escolher da galeria" title="Galeria"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-image"></use></svg></button>
+          <label class="pub-nativo" for="pubFotoInput" aria-label="Tirar foto" title="Tirar foto"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg></label>
+          <label class="pub-nativo" for="pubVideoInput" aria-label="Gravar vídeo" title="Gravar vídeo"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-video"></use></svg></label>
+          <label class="pub-nativo" for="pubArquivo" aria-label="Escolher da galeria" title="Galeria"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-image"></use></svg></label>
         </div>
-        <input id="pubFotoInput" type="file" accept="image/*" capture="environment" class="pub-input-oculto" aria-hidden="true" tabindex="-1">
-        <input id="pubVideoInput" type="file" accept="video/mp4,video/webm" capture="environment" class="pub-input-oculto" aria-hidden="true" tabindex="-1">
-        <input id="pubArquivo" type="file" accept="image/*,video/mp4,video/webm" class="pub-input-oculto" aria-hidden="true" tabindex="-1">
+        <input id="pubFotoInput" type="file" accept="image/*" capture="environment" hidden>
+        <input id="pubVideoInput" type="file" accept="video/mp4,video/webm" capture="environment" hidden>
+        <input id="pubArquivo" type="file" accept="image/*,video/mp4,video/webm" hidden>
       </div>
       <section class="card" id="pubForm" hidden aria-label="Publicar">
         <div id="pubPreview"></div>
@@ -866,7 +870,7 @@ button{max-width:100%;min-width:0}
       <h2 style="margin:0 0 6px">Acessos de bares / eventos</h2>
       <p class="muted" style="margin:0 0 14px">Quem você aprovar entra com o login dele no telão e no painel, sem os botões de zerar. Você pode revogar a qualquer momento.</p>
       <p class="msg" id="acessosMsg" role="status"></p>
-      <div id="acessosLista"><p class="muted">Carregando pedidos…</p></div><p class="muted" style="text-align:center;font-size:.75rem;opacity:.6">v143</p>
+      <div id="acessosLista"><p class="muted">Carregando pedidos…</p></div><p class="muted" style="text-align:center;font-size:.75rem;opacity:.6">v147</p>
     </div>
   </div>
   <div id="conversaOverlay" hidden role="dialog" aria-label="Conversa">
@@ -917,8 +921,8 @@ button{max-width:100%;min-width:0}
       <h2 id="hPerfil">Editar perfil</h2>
       <div class="editar-avatar"><span id="perfilFoto"></span></div>
       <div class="editar-foto-acoes">
-        <button type="button" class="btn" data-pub-input="perfilArquivo" aria-label="Escolher foto" title="Escolher foto"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg></button>
-        <input id="perfilArquivo" type="file" accept="image/*" class="pub-input-oculto" aria-hidden="true" tabindex="-1">
+        <label class="btn" for="perfilArquivo" aria-label="Escolher foto" title="Escolher foto"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg></label>
+        <input id="perfilArquivo" type="file" accept="image/*" hidden>
         <button class="sm r" id="perfilRemoverFoto" type="button" aria-label="Remover foto" title="Remover foto"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-trash"></use></svg></button>
       </div>
       <label for="perfilNome">Seu nome (aparece na fila, no ranking e no telão)</label>
@@ -1078,6 +1082,16 @@ button{max-width:100%;min-width:0}
   }
  },true);
  mostrarEngrenagemSeOrganizador();
+ /* v147: camera+ do Feed — abrir/fechar independente do script principal.
+    Tocou: abre Tirar foto / Gravar video / Galeria (labels nativos). */
+ document.addEventListener("click",function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  var b=t.closest("#pubAbrir");if(!b)return;
+  var m=document.getElementById("pubMenu");if(!m)return;
+  m.hidden=!m.hidden;
+  b.setAttribute("aria-expanded",String(!m.hidden));
+ },true);
+
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" fetchpriority="high"></script>
@@ -4689,16 +4703,8 @@ button{max-width:100%;min-width:0}
     inp.addEventListener("change",tratarArquivoPub);
     inp.addEventListener("input",function(){if(inp.files&&inp.files.length)tratarArquivoPub({target:inp})});
   });
-  var pubAbrir=$("pubAbrir"),pubForm=$("pubForm"),pubMenu=$("pubMenu");
-  if(pubAbrir&&pubMenu){pubAbrir.addEventListener("click",function(){pubMenu.hidden=!pubMenu.hidden;pubAbrir.setAttribute("aria-expanded",String(!pubMenu.hidden))})}
-  /* v144: botoes chamam a camera/galeria nativa direto no toque (label+input escondido falhava em alguns aparelhos) */
-  document.querySelectorAll("[data-pub-input]").forEach(function(b){
-    b.addEventListener("click",function(){
-      var inp=$(b.getAttribute("data-pub-input"));if(!inp)return;
-      try{inp.value=""}catch(e){}
-      inp.click();
-    });
-  });
+  var pubAbrir=$("pubAbrir"),pubForm=$("pubForm"),pubMenu=$("pubMenu"); /* v147: abrir/fechar ligado no script inicial, independente */
+  /* v147: Tirar foto/Gravar video/Galeria sao label nativo (for=), como era antes */
   $("pubPublicar").addEventListener("click",async function(){
     if(!me||!pubPendente)return;
     var btn=$("pubPublicar");btn.disabled=true;pubMsg("Publicando…");
