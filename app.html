@@ -584,13 +584,17 @@ html{scroll-behavior:auto}
 .btn-pagar{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:12px 20px;border-radius:999px;border:0;background:linear-gradient(135deg,#ffd54d,#ff9800);color:#3d0512;font-weight:900;cursor:pointer;box-shadow:0 8px 22px rgba(255,152,0,.35);font-size:15px}.btn-pagar[disabled]{opacity:.6}.btn-whats{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:11px 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 8px 22px rgba(18,140,126,.35)}
 @media(max-width:374px){#directBtn{width:36px;height:36px;min-width:36px;min-height:36px}}
 
-/* v114: engrenagem do organizador (acessos de bares/eventos) */
-#gearOrg{position:relative;z-index:30;pointer-events:auto;touch-action:manipulation;flex:0 0 auto;width:38px;height:38px;min-width:38px;min-height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid rgba(255,213,79,.45);background:rgba(16,2,9,.75);color:#ffe9a8;box-shadow:0 0 16px rgba(255,64,129,.25);cursor:pointer;-webkit-tap-highlight-color:transparent}
-#gearOrg[hidden]{display:none}
-#gearOrg .badge,.gear-acessos .badge{position:absolute;top:-7px;right:-7px;z-index:3;background:#ff3b30;color:#fff;border:2px solid #2b0414;border-radius:999px;min-width:21px;height:21px;display:grid;place-items:center;font-size:.75rem;font-weight:800;padding:0 5px;box-shadow:0 4px 12px rgba(0,0,0,.45)}
-#gearOrg .badge[hidden],.gear-acessos .badge[hidden]{display:none}
-.gear-acessos{position:relative;display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 4px;padding:12px 16px;border-radius:999px;border:1px solid rgba(255,213,79,.45);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:#ffe9a8;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.14);-webkit-tap-highlight-color:transparent}
-.gear-acessos .badge{position:static;margin-left:auto;border:0}
+/* v142: engrenagem NOVA do organizador (implementacao nova, sem o codigo antigo) */
+#btnAcessosOrg{position:relative;z-index:60;pointer-events:auto;touch-action:manipulation;flex:0 0 auto;width:38px;height:38px;min-width:38px;min-height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid rgba(255,213,79,.55);background:rgba(16,2,9,.8);color:#ffe9a8;box-shadow:0 0 16px rgba(255,64,129,.25);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#btnAcessosOrg[hidden]{display:none}
+#btnAcessosOrg svg{pointer-events:none}
+#btnAcessosOrg .badge,.btn-acessos-org .badge{background:#ff3b30;color:#fff;border-radius:999px;min-width:21px;height:21px;display:grid;place-items:center;font-size:.75rem;font-weight:800;padding:0 5px;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+#btnAcessosOrg .badge{position:absolute;top:-7px;right:-7px;z-index:3;border:2px solid #2b0414;pointer-events:none}
+#btnAcessosOrg .badge[hidden],.btn-acessos-org .badge[hidden]{display:none}
+.btn-acessos-org{position:relative;display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 4px;padding:13px 16px;border-radius:999px;border:1px solid rgba(255,213,79,.55);background:linear-gradient(135deg,rgba(255,213,79,.22),rgba(255,255,255,.05));color:#ffe9a8;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.14);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn-acessos-org .badge{margin-left:auto}
+.btn-acessos-org small{display:block;font-weight:600;font-size:.78rem;color:#f3e3ee;text-align:left}
+.btn-acessos-org .acessos-txt{text-align:left;line-height:1.2}
 #acessosOverlay{position:fixed;inset:0;z-index:999;overflow-y:auto;padding:14px;background:radial-gradient(90% 50% at 15% 0%,rgba(255,64,129,.28),transparent 60%),radial-gradient(80% 45% at 90% 5%,rgba(0,229,255,.18),transparent 60%),linear-gradient(180deg,#4a0a22,#240512)}
 #acessosOverlay .wrap{max-width:560px;margin:0 auto}
 .acesso-card{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,213,79,.35);border-radius:18px;padding:14px;margin-bottom:12px}
@@ -604,7 +608,7 @@ html{scroll-behavior:auto}
 .acesso-acoes button.aprovar{border:0;background:linear-gradient(135deg,#ffd54d,#ff9800);color:#3d0512}
 .acesso-acoes button.recusar{border-color:rgba(255,138,128,.6);color:#ffb3a7}
 .acesso-acoes button:disabled{opacity:.55}
-@media(max-width:374px){#gearOrg{width:36px;height:36px;min-width:36px;min-height:36px}}
+@media(max-width:374px){#btnAcessosOrg{width:36px;height:36px;min-width:36px;min-height:36px}}
 /* v124: QR de cada bar/evento */
 .rename-modal{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:16px;background:rgba(10,0,6,.78)}.rename-modal[hidden]{display:none}.rename-card{width:min(380px,100%);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04)),#2b0414;border:1px solid rgba(255,213,79,.5);border-radius:22px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.55);color:#fff}.rename-card h3{margin:0 0 4px;font-size:1.15rem}.rename-card p{color:#ffe9a8;font-weight:600;margin:0 0 14px;font-size:.88rem}.rename-card input{width:100%;box-sizing:border-box;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,213,79,.45);border-radius:14px;padding:12px 14px;font:inherit;margin:0 0 12px}.rename-acoes{display:flex;gap:8px}.rename-acoes button{flex:1;min-height:42px;border-radius:999px;border:1px solid rgba(255,213,79,.45);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:800;cursor:pointer}.rename-acoes button.prim{border:0;background:linear-gradient(135deg,#ffd54d,#ff9800);color:#3d0512}.rename-msg{min-height:1.2em;color:#ffb3a7!important}
 .qr-modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px;background:rgba(10,0,6,.78)}
@@ -622,7 +626,7 @@ html{scroll-behavior:auto}
 /* v128: botões compactos e responsivos, sem estourar no celular */
 button{max-width:100%;min-width:0}
 #userBox{gap:5px}
-#lupaMembros,#directBtn,#sininho,#gearOrg,#sair{width:38px;height:38px;min-width:38px;min-height:38px;padding:0;flex:0 0 auto}
+#lupaMembros,#directBtn,#sininho,#btnAcessosOrg,#sair{width:38px;height:38px;min-width:38px;min-height:38px;padding:0;flex:0 0 auto}
 #who{margin-left:auto;max-width:42%;padding:3px 8px 3px 3px}
 #who .avatar{width:32px;height:32px}
 .who-nome{max-width:78px}
@@ -643,12 +647,9 @@ button{max-width:100%;min-width:0}
 .votes{gap:6px}.votes button{min-height:40px;padding:8px 0}
 .perfil-acoes{gap:6px}.perfil-acoes .btn-seguir{min-height:42px;padding:9px 12px}.btn-direct-perfil{width:42px;height:42px;min-width:42px;min-height:42px}
 .card{padding:14px}
-@media(max-width:374px){#lupaMembros,#directBtn,#sininho,#gearOrg,#sair{width:35px;height:35px;min-width:35px;min-height:35px}.who-nome{max-width:56px}.navtabs button{font-size:.75rem;padding:8px 1px;gap:3px}.navtabs .ico-svg{width:14px;height:14px}.local-btn{padding:8px 11px;font-size:.9rem}}
+@media(max-width:374px){#lupaMembros,#directBtn,#sininho,#btnAcessosOrg,#sair{width:35px;height:35px;min-width:35px;min-height:35px}.who-nome{max-width:56px}.navtabs button{font-size:.75rem;padding:8px 1px;gap:3px}.navtabs .ico-svg{width:14px;height:14px}.local-btn{padding:8px 11px;font-size:.9rem}}
 
-/* v132: engrenagem sempre clicavel */
 #acessosOverlay:not([hidden]){display:block!important;visibility:visible!important;opacity:1!important}
-#gearOrg{position:relative;z-index:60!important;pointer-events:auto!important}
-#gearOrg svg,#gearOrg .badge{pointer-events:none}
 #userBox{position:relative;z-index:30}
 /* v128: scanner QR na aba Evento */
 .scan-qr{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:7px 14px;margin:10px 0 0;border:0;border-radius:999px;background:linear-gradient(135deg,#ffd54d,#ff9800);color:#2a1500;font:inherit;font-size:.92rem;font-weight:900;box-shadow:0 8px 22px rgba(255,152,0,.32);cursor:pointer}
@@ -662,12 +663,11 @@ button{max-width:100%;min-width:0}
 .scan-frame{position:absolute;inset:16%;border:3px solid #ffd54d;border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.28);pointer-events:none}
 .scan-msg{min-height:1.3em;margin:10px 0!important;color:#ffe9a8!important;font-weight:700}
 .scan-fechar{min-height:40px;padding:8px 18px;border-radius:999px;border:1px solid rgba(255,213,79,.5);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-weight:800;cursor:pointer}
-/* v139: botoes da engrenagem sempre tocaveis; modais acima da tela de acessos */
+/* botoes da tela de acessos sempre tocaveis; modais acima dela */
 #acessosOverlay{z-index:999;pointer-events:auto;touch-action:pan-y}
 #acessosOverlay button,#acessosOverlay select{pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
 #acessosOverlay .acesso-acoes button{position:relative;z-index:2;min-height:44px}
 .rename-modal{z-index:1002!important}.qr-modal{z-index:1001!important}.scan-modal{z-index:1003!important}
-#gearOrg{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body>
@@ -676,7 +676,7 @@ button{max-width:100%;min-width:0}
 <main class="app">
   <header class="top">
     <div class="brand"><img class="brand-logo" src="logo-cantaai.png" alt="" aria-hidden="true" width="560" height="386"><span class="brand-txt"><span class="brand-nome">Canta<span class="brand-ai">Aí</span></span><span class="brand-sub">Karaokê</span></span></div>
-    <div id="userBox" hidden><button id="lupaMembros" type="button" aria-label="Buscar cantores" title="Buscar cantores"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></button><button id="directBtn" type="button" aria-label="Direct — mensagens" title="Direct"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg><span class="badge" id="directBadge" hidden>0</span></button><button id="sininho" type="button" aria-label="Notificações"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg><span class="badge" id="sininhoBadge" hidden>0</span></button><button id="gearOrg" type="button" hidden aria-label="Acessos de bares e eventos" title="Acessos de bares / eventos"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-gear"></use></svg><span class="badge" id="gearBadge" hidden>0</span></button><button id="who" class="muted" type="button" aria-label="Abrir meu perfil" aria-pressed="false" title="Meu perfil"></button> <button class="link" id="sair" type="button" aria-label="Sair" title="Sair"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-logout"></use></svg></button></div>
+    <div id="userBox" hidden><button id="lupaMembros" type="button" aria-label="Buscar cantores" title="Buscar cantores"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></button><button id="directBtn" type="button" aria-label="Direct — mensagens" title="Direct"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg><span class="badge" id="directBadge" hidden>0</span></button><button id="sininho" type="button" aria-label="Notificações"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg><span class="badge" id="sininhoBadge" hidden>0</span></button><button id="btnAcessosOrg" type="button" hidden aria-label="Acessos de bares e eventos" title="Acessos de bares / eventos"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-gear"></use></svg><span class="badge" id="acessosBadgeTopo" hidden>0</span></button><button id="who" class="muted" type="button" aria-label="Abrir meu perfil" aria-pressed="false" title="Meu perfil"></button> <button class="link" id="sair" type="button" aria-label="Sair" title="Sair"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-logout"></use></svg></button></div>
   </header>
 
   <button class="btn" id="install" type="button" hidden style="margin-bottom:14px;width:100%" aria-label="Instalar o app no celular" title="Instalar o app"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-install"></use></svg></button>
@@ -865,7 +865,7 @@ button{max-width:100%;min-width:0}
       <h2 style="margin:0 0 6px">Acessos de bares / eventos</h2>
       <p class="muted" style="margin:0 0 14px">Quem você aprovar entra com o login dele no telão e no painel, sem os botões de zerar. Você pode revogar a qualquer momento.</p>
       <p class="msg" id="acessosMsg" role="status"></p>
-      <div id="acessosLista"><p class="muted">Carregando pedidos…</p></div><p class="muted" style="text-align:center;font-size:.75rem;opacity:.6">v140</p>
+      <div id="acessosLista"><p class="muted">Carregando pedidos…</p></div><p class="muted" style="text-align:center;font-size:.75rem;opacity:.6">v142</p>
     </div>
   </div>
   <div id="conversaOverlay" hidden role="dialog" aria-label="Conversa">
@@ -953,26 +953,131 @@ button{max-width:100%;min-width:0}
 </main>
 
 <script>
-/* v135: engrenagem abre a tela mesmo se o script principal demorar/falhar */
-window.cantaaiAbrirAcessos=function(e){if(e){e.preventDefault();e.stopPropagation()}
- var ov=document.getElementById("acessosOverlay");if(ov){ov.hidden=false;ov.scrollTop=0}
- var l=document.getElementById("acessosLista");if(l)l.innerHTML='<p class="muted">Carregando pedidos…</p>';
- window.__acessosPedido=true;
- clearTimeout(window.__acessosWatchdog);
- window.__acessosWatchdog=setTimeout(function(){
-  var o=document.getElementById("acessosOverlay"),l=document.getElementById("acessosLista");
-  if(o&&!o.hidden&&l&&l.textContent.indexOf("Carregando pedidos")>=0&&window.__acessosReal!==true){
-   l.innerHTML='<p class="muted">Não consegui carregar os pedidos. Feche e reabra o app 2 vezes para pegar a versão nova e toque na engrenagem de novo.</p>';
-  }
- },12000);
- return false};
-document.addEventListener("click",function(e){
- if(e.target.closest&&e.target.closest("#gearOrg")&&window.__acessosReal!==true){window.cantaaiAbrirAcessos(e)}
- if(e.target.closest&&e.target.closest("#acessosVoltar")&&window.__acessosReal!==true){
-  e.preventDefault();e.stopPropagation();
-  var o=document.getElementById("acessosOverlay");if(o)o.hidden=true;
+/* v142: engrenagem NOVA do organizador — implementacao nova e direta.
+   Um caminho so: tocar na engrenagem (ou no botao Acessos) abre a tela e
+   busca os pedidos direto no banco. Aprovar/recusar/revogar idem.
+   Sem os ouvintes duplicados e vigias das versoes anteriores. */
+(function(){
+ var URL_="https://kslruxyvunrqemydcypm.supabase.co";
+ var KEY_="sb_publishable_a_NNO4c1SjRIlt5arTEKQA_JCsMVtld";
+ function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ function token(){
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+   if(k&&k.indexOf("sb-")===0&&k.indexOf("-auth-token")>0){
+    var v=JSON.parse(localStorage.getItem(k)||"null");
+    if(v&&v.access_token)return v.access_token;
+    if(v&&v.currentSession&&v.currentSession.access_token)return v.currentSession.access_token;
+   }}}catch(e){}
+  return null}
+ function mostrarEngrenagemSeOrganizador(){
+  var b=document.getElementById("btnAcessosOrg");if(!b)return;
+  try{var t=token();if(!t)return;
+   var payload=JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));
+   if(payload&&payload.sub&&localStorage.getItem("cantaai_organizador_"+payload.sub)==="1")b.hidden=false;
+  }catch(e){}}
+ function atualizarSelos(n){
+  var txt=n>99?"99+":String(n);
+  var topo=document.getElementById("acessosBadgeTopo");
+  if(topo){topo.hidden=!n;topo.textContent=txt}
+  document.querySelectorAll("[data-acessos-badge]").forEach(function(x){x.hidden=!n;x.textContent=txt});
+  var b=document.getElementById("btnAcessosOrg");
+  if(b)b.setAttribute("aria-label","Acessos de bares e eventos"+(n?(" — "+n+(n===1?" pedido pendente":" pedidos pendentes")):""));
  }
-},true);
+ window.cantaaiAtualizarSelosAcessos=atualizarSelos;
+ async function rest(caminho,opcoes){
+  var t=token();if(!t)throw new Error("SEM_SESSAO: entre com a conta do organizador e toque na engrenagem de novo.");
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},10000):null;
+  try{
+   var r=await fetch(URL_+caminho,Object.assign({headers:{apikey:KEY_,Authorization:"Bearer "+t,"Content-Type":"application/json"}},opcoes||{},{signal:ctrl?ctrl.signal:undefined}));
+   var txt=await r.text(),dados=null;try{dados=txt?JSON.parse(txt):null}catch(e){}
+   if(!r.ok){var msg=(dados&&(dados.message||dados.msg||dados.hint))||txt||("HTTP "+r.status);
+    var cod=(dados&&dados.code)||("HTTP "+r.status);throw new Error(cod+": "+msg)}
+   return dados;
+  }catch(e){if(e&&e.name==="AbortError")throw new Error("TEMPO_ESGOTADO: o banco demorou mais de 10 segundos. Confira a internet e toque em Tentar de novo.");throw e}
+  finally{if(timer)clearTimeout(timer)}}
+ function erroHtml(titulo,detalhe){
+  return '<p class="muted">'+esc(titulo)+'<br><small>Detalhe: '+esc(detalhe)+'</small></p>'
+   +'<button type="button" class="btn-acessos-org" data-acessos-tentar>Tentar de novo</button>'
+   +'<p class="muted"><small>Se o detalhe falar de função, tabela ou permissão, rode o SQL acessos-v142-reparo.sql no Supabase e toque em Tentar de novo.</small></p>'}
+ async function carregar(){
+  var l=document.getElementById("acessosLista");if(!l)return;
+  l.innerHTML='<p class="muted">Carregando pedidos…</p>';
+  try{
+   var org=await rest("/rest/v1/rpc/e_organizador",{method:"POST",body:"{}"});
+   if(org!==true)throw new Error("NAO_ORGANIZADOR: esta conta não foi confirmada como organizador pelo banco.");
+   var b=document.getElementById("btnAcessosOrg");if(b)b.hidden=false;
+   var rows=await rest("/rest/v1/acessos_evento?select=user_id,nome_local,email,status,expira_em,codigo,criado_em&order=criado_em.desc");
+   rows=(rows||[]).sort(function(a,b){return (a.status==="pendente"?0:1)-(b.status==="pendente"?0:1)});
+   atualizarSelos(rows.filter(function(x){return x.status==="pendente"}).length);
+   if(!rows.length){l.innerHTML='<p class="muted">Nenhum pedido de acesso ainda. Quando um bar ou evento pedir o login do telão, o pedido aparece aqui e o número vermelho acende na engrenagem.</p>';return}
+   l.innerHTML=rows.map(function(x){
+    var vencido=x.status==="aprovado"&&x.expira_em&&new Date(x.expira_em)<=new Date();
+    var rot=vencido?"vencido":x.status;
+    var h='<div class="acesso-card"><div class="t">'+esc(x.nome_local||"Bar / evento")+' <span class="acesso-pill '+esc(rot)+'">'+esc(rot)+'</span></div>'
+     +'<div class="muted">'+esc(x.email||"")+(x.codigo?(" · código: "+esc(x.codigo)):"")
+     +(x.expira_em?(" · válido até "+new Date(x.expira_em).toLocaleDateString("pt-BR")):(x.status==="aprovado"?" · sem prazo":""))
+     +'</div><div class="acesso-acoes">';
+    if(x.status!=="aprovado"||vencido)h+='<select id="dias142-'+x.user_id+'" aria-label="Validade do acesso"><option value="1">1 dia</option><option value="7" selected>7 dias</option><option value="30">30 dias</option><option value="0">Sem prazo</option></select>'
+     +'<button type="button" class="aprovar" data-acessos-acao="aprovar" data-acessos-id="'+x.user_id+'">'+(vencido?"Renovar":"Aprovar")+'</button>';
+    if(x.status==="pendente")h+='<button type="button" class="recusar" data-acessos-acao="recusar" data-acessos-id="'+x.user_id+'">Recusar</button>';
+    h+='<button type="button" data-acessos-renomear="'+x.user_id+'" data-acessos-nome="'+esc(x.nome_local||"")+'">Editar nome</button>';
+    if(x.status==="aprovado"&&!vencido){
+     h+='<button type="button" data-acessos-qr="'+esc(x.codigo||"")+'" data-acessos-nome="'+esc(x.nome_local||"Bar / evento")+'">QR do evento</button>';
+     h+='<button type="button" class="recusar" data-acessos-acao="revogar" data-acessos-id="'+x.user_id+'">Revogar</button>';
+    }
+    return h+'</div></div>'}).join("");
+  }catch(e){
+   l.innerHTML=erroHtml("Não consegui carregar os pedidos.",(e&&e.message)||"erro desconhecido");
+  }}
+ window.cantaaiRecarregarAcessos=carregar;
+ window.cantaaiAbrirAcessos=function(e){
+  if(e){e.preventDefault();e.stopPropagation()}
+  var ov=document.getElementById("acessosOverlay");
+  if(ov){ov.hidden=false;ov.scrollTop=0}
+  carregar();
+  return false};
+ document.addEventListener("click",function(e){
+  var t=e.target;if(!t.closest)return;
+  if(t.closest("#btnAcessosOrg")||t.closest("[data-abrir-acessos]")){window.cantaaiAbrirAcessos(e);return}
+  if(t.closest("[data-acessos-tentar]")){e.preventDefault();carregar();return}
+  var ren=t.closest("[data-acessos-renomear]");
+  if(ren){e.preventDefault();
+   if(typeof window.cantaaiRenomearEvento==="function")window.cantaaiRenomearEvento(ren.getAttribute("data-acessos-renomear"),ren.getAttribute("data-acessos-nome"));
+   return}
+  var qr=t.closest("[data-acessos-qr]");
+  if(qr){e.preventDefault();
+   if(typeof window.cantaaiQrEvento==="function")window.cantaaiQrEvento(qr.getAttribute("data-acessos-nome"),qr.getAttribute("data-acessos-qr"));
+   return}
+  var b=t.closest("[data-acessos-acao]");
+  if(b){e.preventDefault();e.stopPropagation();
+   if(b.disabled)return;
+   var id=b.getAttribute("data-acessos-id"),acao=b.getAttribute("data-acessos-acao");
+   var sel=document.getElementById("dias142-"+id),dias=sel?Number(sel.value):7;
+   var card=b.closest(".acesso-card");
+   if(card)card.querySelectorAll("button,select").forEach(function(x){x.disabled=true});
+   b.textContent=acao==="aprovar"?"Aprovando…":acao==="recusar"?"Recusando…":"Revogando…";
+   rest("/rest/v1/rpc/decidir_acesso_evento",{method:"POST",body:JSON.stringify({p_user:id,p_acao:acao,p_dias:dias})})
+    .then(function(dados){
+     var m=document.getElementById("acessosMsg");
+     if(m)m.textContent=acao==="aprovar"?"Acesso aprovado. No telão do bar aparece “Pedido autorizado pelo administrador”.":acao==="recusar"?"Pedido recusado.":"Acesso revogado.";
+     carregar();
+     var d=dados&&dados[0];
+     if(acao==="aprovar"&&d&&d.codigo&&typeof window.cantaaiQrEvento==="function")window.cantaaiQrEvento(d.nome_local,d.codigo);
+    })
+    .catch(function(err){
+     if(card)card.querySelectorAll("button,select").forEach(function(x){x.disabled=false});
+     b.textContent=acao==="aprovar"?"Aprovar":acao==="recusar"?"Recusar":"Revogar";
+     var m=document.getElementById("acessosMsg");
+     if(m)m.textContent="Não consegui salvar: "+((err&&err.message)||"erro")+" — rode o SQL acessos-v142-reparo.sql e tente de novo.";
+    });
+   return}
+  if(t.closest("#acessosVoltar")){
+   var o=document.getElementById("acessosOverlay");if(o)o.hidden=true;
+  }
+ },true);
+ mostrarEngrenagemSeOrganizador();
+})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" fetchpriority="high"></script>
 <script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')}</script>
@@ -1149,7 +1254,8 @@ document.addEventListener("click",function(e){
   }
   async function pintaLocais(){
     var rb=$("acessosReservaBox");
-    if(rb)rb.innerHTML=(typeof souOrganizadorApp!=="undefined"&&souOrganizadorApp)?'<button type="button" class="gear-acessos" data-abrir-acessos><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-gear"></use></svg>Acessos de bares / eventos<span class="badge" data-gear-badge hidden>0</span></button>':"";
+    if(rb)rb.innerHTML=((typeof souOrganizadorApp!=="undefined"&&souOrganizadorApp)||(me&&typeof organizadorCache==="function"&&organizadorCache(me.id)))?'<button type="button" class="btn-acessos-org" data-abrir-acessos aria-label="Acessos de bares e eventos"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-gear"></use></svg><span class="acessos-txt">Acessos de bares / eventos<small>Aprovar, recusar ou revogar pedidos</small></span><span class="badge" data-acessos-badge hidden>0</span></button>':"";
+    if(typeof atualizarBadgeAcessos==="function")atualizarBadgeAcessos();
     var locais=await listaLocais();
     var vis=locais;
     $("localLista").innerHTML=vis.length?vis.map(function(l){
@@ -1887,7 +1993,7 @@ document.addEventListener("click",function(e){
   var postsPorId={},curtidasPorPost={},comentariosPorPost={},pubPendente=null,postAbertoId=null;
   var VIDEO_MAX_BYTES=4*1024*1024,VIDEO_MAX_SEG=10.5;
   function socialReset(restaurar){
-    souOrganizadorApp=false;acessosPendentes=0;atualizarGearBadge();
+    souOrganizadorApp=false;acessosPendentes=0;atualizarBadgeAcessos();
     seguindo={};meSeguem={};seguindoEm=0;membros={};membrosEm=0;atualizarBadge(0);atualizarDirectBadge(0);directConversas=[];directOcultas={};directOcultasEm=0;directPremium=null;directPremiumEm=0;conversaAbertaId=null;pararChatPoll();sugestoesLista=[];sugestoesEm=0;sugestoesCarregado=false;estilosCache={};estilosPendentes={};feedEm=0;feedCarregado=false;meuSocialEm=0;postsPorId={};curtidasPorPost={};comentariosPorPost={};pubPendente=null;postAbertoId=null;favoritos=[];favoritosBanco=null;favoritosUid=null;renderFavoritos();
     // Recarregou (puxar para atualizar/F5): volta para a mesma tela salva.
     // Login novo apos sair nao restaura: sair limpa o estado salvo.
@@ -2887,7 +2993,7 @@ document.addEventListener("click",function(e){
         if($("directOverlay").hidden)renderDirectOverlay();
       }else if(!r.direct)$("directOverlay").hidden=true;
       if(r.acessos){
-        if($("acessosOverlay").hidden)renderAcessosOverlay();
+        if($("acessosOverlay").hidden&&typeof window.cantaaiAbrirAcessos==="function")window.cantaaiAbrirAcessos();
       }else $("acessosOverlay").hidden=true;
       if(r.conversaUid){
         $("directOverlay").hidden=true;
@@ -3331,7 +3437,7 @@ document.addEventListener("click",function(e){
       +'<div class="social-nome">'+esc(nomePerfil(autorRow(uid)))+'</div>'
       +(meu?'<div class="editar-dica">Toque na foto para editar ✏️</div>':"")
       +estiloPillHtml(d.estilo)
-      +(meu&&souOrganizadorApp?'<button type="button" class="gear-acessos" data-abrir-acessos aria-label="Acessos de bares e eventos"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-gear"></use></svg>Acessos de bares / eventos<span class="badge" data-gear-badge hidden>0</span></button>':"");
+      +(meu&&(souOrganizadorApp||organizadorCache(uid))?'<button type="button" class="btn-acessos-org" data-abrir-acessos aria-label="Acessos de bares e eventos"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-gear"></use></svg><span class="acessos-txt">Acessos de bares / eventos<small>Aprovar, recusar ou revogar pedidos</small></span><span class="badge" data-acessos-badge hidden>0</span></button>':"");
     if(!meu)h+='<div class="perfil-acoes">'+botaoSeguirHtml(uid)
       +'<button type="button" class="btn-direct-perfil" data-direct="'+esc(uid)+'" aria-label="Direct — enviar mensagem" title="Direct"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg>'
       +(directPremium===false?'<span class="cadeado" aria-hidden="true"><svg class="ico-svg" focusable="false"><use href="#i-lock"></use></svg></span>':"")
@@ -3398,7 +3504,7 @@ document.addEventListener("click",function(e){
       await Promise.all([loadPerfis(false),carregarSeguindo()]);
       var d=await dadosSociais(me.id);
       meuSocialEm=Date.now();
-      $("meuSocial").innerHTML=socialHeadHtml(me.id,d);atualizarGearBadge();
+      $("meuSocial").innerHTML=socialHeadHtml(me.id,d);atualizarBadgeAcessos();
       observarMidias($("meuSocial"));
       aplicarRolagemRestaurada("janela");
     }catch(e){
@@ -4191,6 +4297,7 @@ document.addEventListener("click",function(e){
     m.onclick=function(e){if(e.target===m)m.hidden=true};
   }
 
+  window.cantaaiQrEvento=abrirQrEvento;
   /* ---------- v129: editar nome do bar/evento (QR/link nao mudam) ---------- */
   var renameUserId=null,meuEventoAcesso=null;
   function abrirRenomear(userId,nome){renameUserId=userId;$("renameNome").value=nome||"";$("renameMsg").textContent="";$("renameModal").hidden=false;setTimeout(function(){$("renameNome").focus();$("renameNome").select()},50)}
@@ -4211,7 +4318,7 @@ document.addEventListener("click",function(e){
     eventosDesbloqueados.forEach(function(l){if(l.venue_id===renameUserId)l.nome=novo});salvaDesbloqueados();
     if(meuEventoAcesso&&meuEventoAcesso.user_id===renameUserId){meuEventoAcesso.nome_local=novo;$("meuEventoNome").textContent="Evento: "+novo}
     $("acessosMsg").textContent="Nome atualizado para "+novo+". O QR e o link continuam os mesmos.";
-    if(!$("acessosOverlay").hidden)renderAcessosOverlay();
+    if(!$("acessosOverlay").hidden&&typeof window.cantaaiRecarregarAcessos==="function")window.cantaaiRecarregarAcessos();
     pintaLocais();
   });
   async function verificarMeuEvento(){
@@ -4223,10 +4330,12 @@ document.addEventListener("click",function(e){
     $("meuEventoBox").hidden=true; /* v134: bar nao usa o app do cantor */
     if(meuEventoAcesso)$("meuEventoNome").textContent="Evento: "+(meuEventoAcesso.nome_local||"");
   }
+  window.cantaaiRenomearEvento=abrirRenomear;
   $("meuEventoEditar").addEventListener("click",function(){if(meuEventoAcesso)abrirRenomear(meuEventoAcesso.user_id,meuEventoAcesso.nome_local)});
-  /* ---------- v114: engrenagem do organizador (acessos de bares/eventos) ---------- */
+  /* ---------- v142: engrenagem nova do organizador — aqui so visibilidade e selo;
+     abrir/listar/aprovar fica no caminho direto unico (script da engrenagem). ---------- */
   var souOrganizadorApp=false,acessosPendentes=0,acessosRealtimeCanal=null;
-  /* v136: nenhuma chamada da engrenagem pode travar a tela para sempre */
+  /* nenhuma chamada pode travar a tela para sempre */
   function acessosTimeout(p,ms,rotulo){
     var t=null;
     return Promise.race([Promise.resolve(p),new Promise(function(_,rej){
@@ -4237,28 +4346,25 @@ document.addEventListener("click",function(e){
     try{return await acessosTimeout(sb.rpc(nome,args),ms||8000,"tempo esgotado")}
     catch(e){return {data:null,error:{message:(e&&e.message)||"tempo esgotado"}}}
   }
-  function atualizarGearBadge(){
-    var n=acessosPendentes||0,txt=n>99?"99+":String(n);
-    var b=$("gearBadge");if(b){b.hidden=!n;b.textContent=txt}
-    document.querySelectorAll("[data-gear-badge]").forEach(function(x){x.hidden=!n;x.textContent=txt});
-    var g=$("gearOrg");
-    if(g)g.setAttribute("aria-label","Acessos de bares e eventos"+(n?(" — "+n+(n===1?" pedido pendente":" pedidos pendentes")):""));
+  function atualizarBadgeAcessos(){
+    if(typeof window.cantaaiAtualizarSelosAcessos==="function")window.cantaaiAtualizarSelosAcessos(acessosPendentes||0);
   }
-  function gearCache(uid){try{return localStorage.getItem("cantaai_organizador_"+uid)==="1"}catch(e){return false}}
+  function organizadorCache(uid){try{return localStorage.getItem("cantaai_organizador_"+uid)==="1"}catch(e){return false}}
   async function verificarOrganizador(){
-    if(!me){souOrganizadorApp=false;$("gearOrg").hidden=true;return false}
+    if(!me){souOrganizadorApp=false;$("btnAcessosOrg").hidden=true;return false}
     var uid=me.id;
-    if(gearCache(uid)){souOrganizadorApp=true;$("gearOrg").hidden=false}
+    if(organizadorCache(uid)){souOrganizadorApp=true;$("btnAcessosOrg").hidden=false}
     try{
       var r=await acessosRpc("e_organizador",undefined,6000);
       if(r.error)throw r.error;
       souOrganizadorApp=(r.data===true);locaisCache=null;
       try{if(souOrganizadorApp)localStorage.setItem("cantaai_organizador_"+uid,"1");else localStorage.removeItem("cantaai_organizador_"+uid)}catch(e){}
-    }catch(e){if(!gearCache(uid))souOrganizadorApp=false}
-    if(me&&me.id===uid)$("gearOrg").hidden=!souOrganizadorApp;
+    }catch(e){if(!organizadorCache(uid))souOrganizadorApp=false}
+    if(me&&me.id===uid)$("btnAcessosOrg").hidden=!souOrganizadorApp;
     verificarMeuEvento();
     if(souOrganizadorApp){loadAcessosBadge();ligarAcessosRealtime()}
-    else{acessosPendentes=0;atualizarGearBadge()}
+    else{acessosPendentes=0;atualizarBadgeAcessos()}
+    try{pintaLocais()}catch(e){}
     return souOrganizadorApp;
   }
   var acessosRowsCache=null,acessosBuscaEmAndamento=null;
@@ -4276,7 +4382,7 @@ document.addEventListener("click",function(e){
         if(pa!==pb)return pa-pb;
         return String(b.criado_em||"").localeCompare(String(a.criado_em||""))});
       acessosRowsCache=rows;
-      acessosPendentes=rows.filter(function(x){return x.status==="pendente"}).length;atualizarGearBadge();
+      acessosPendentes=rows.filter(function(x){return x.status==="pendente"}).length;atualizarBadgeAcessos();
       return rows;
     })();
     acessosBuscaEmAndamento.then(function(){acessosBuscaEmAndamento=null},function(){acessosBuscaEmAndamento=null});
@@ -4292,136 +4398,22 @@ document.addEventListener("click",function(e){
       acessosRealtimeCanal=sb.channel("acessos-evento-org")
         .on("postgres_changes",{event:"*",schema:"public",table:"acessos_evento"},function(){
           loadAcessosBadge();
-          if(!$("acessosOverlay").hidden)renderAcessosOverlay();
+          if(!$("acessosOverlay").hidden&&typeof window.cantaaiRecarregarAcessos==="function")window.cantaaiRecarregarAcessos();
         }).subscribe();
     }catch(e){acessosRealtimeCanal=null}
   }
   function fmtDataAcesso(iso){try{return new Date(iso).toLocaleDateString("pt-BR")}catch(e){return ""}}
-  var acessosAbrindoEm=0;
-  async function abrirAcessos(){
-    if(!$("acessosOverlay").hidden&&Date.now()-acessosAbrindoEm<2500)return; // toque/clique duplicado nao apaga a lista ja carregada
-    if(Date.now()-acessosAbrindoEm<500)return;
-    acessosAbrindoEm=Date.now();
-    // v132: abre a tela NA HORA; a confirmacao de organizador roda em seguida.
-    // Antes, se a verificacao ainda nao tinha voltado (sessao restaurada/rede lenta),
-    // o toque na engrenagem era ignorado em silencio.
-    var ov=$("acessosOverlay");ov.hidden=false;ov.scrollTop=0;
-    $("acessosLista").innerHTML='<p class="muted">Carregando pedidos…</p>';
-    try{var topo=navPilha[navPilha.length-1];
-    if(!topo||topo.tipo!=="acessos")navIr({tipo:"acessos"});
-    ov.hidden=false}catch(e){ov.hidden=false}
-    try{
-      if(!me){$("acessosLista").innerHTML='<p class="muted">Entre com a conta do organizador para aprovar ou revogar bares/eventos.</p>';return}
-      if(!souOrganizadorApp){try{await acessosTimeout(verificarOrganizador(),4000,"tempo esgotado")}catch(e){}}
-      if(!souOrganizadorApp){$("acessosLista").innerHTML='<p class="muted">Não consegui confirmar o organizador agora. Confira a internet e toque em Tentar de novo.</p><button type="button" class="gear-acessos" data-acessos-retry>Tentar de novo</button>';return}
-      await renderAcessosOverlay();
-    }catch(e){
-      $("acessosLista").innerHTML='<p class="muted">Não consegui carregar os pedidos agora. Confira a internet e toque em Tentar de novo.<br><small>Detalhe: '+esc((e&&e.message)||"erro")+'</small></p><button type="button" class="gear-acessos" data-acessos-retry>Tentar de novo</button>';
-    }
-  }
-  var acessosRenderSeq=0;
-  async function renderAcessosOverlay(){
-    $("acessosOverlay").hidden=false;
-    var box=$("acessosLista");
-    if(!souOrganizadorApp){box.innerHTML='<p class="muted">Só o organizador vê esta tela.</p>';return}
-    var seq=++acessosRenderSeq;
-    if(!(acessosRowsCache&&acessosRowsCache.length))box.innerHTML='<p class="muted">Carregando pedidos…</p>';
-    setTimeout(function(){
-      if(seq===acessosRenderSeq&&!$("acessosOverlay").hidden&&box.textContent.indexOf("Carregando pedidos")>=0){
-        box.innerHTML='<p class="muted">Demorou demais para carregar os pedidos. Confira a internet e toque em Tentar de novo.</p><button type="button" class="gear-acessos" data-acessos-retry>Tentar de novo</button>';
-      }
-    },9000);
-    var rows;
-    try{rows=await buscarAcessosRows()}
-    catch(e){
-      if(acessosRowsCache&&acessosRowsCache.length){rows=acessosRowsCache}
-      else{box.innerHTML='<p class="muted">Não consegui carregar os pedidos agora. Confira a internet e toque em Tentar de novo.<br><small>Detalhe: '+esc((e&&e.message)||"erro")+'</small></p><button type="button" class="gear-acessos" data-acessos-retry>Tentar de novo</button>';return}
-    }
-    if(seq!==acessosRenderSeq)return;
-    acessosPendentes=rows.filter(function(x){return x.status==="pendente"}).length;
-    atualizarGearBadge();
-    if(!rows.length){box.innerHTML='<p class="muted">Nenhum pedido de acesso ainda. Quando um bar solicitar, aparece aqui e o número vermelho acende na engrenagem.</p>';return}
-    box.innerHTML=rows.map(function(x){
-      var vencido=x.status==="aprovado"&&x.expira_em&&new Date(x.expira_em)<=new Date();
-      var rot=vencido?"vencido":x.status;
-      var h='<div class="acesso-card"><div class="t">'+esc(x.nome_local||"Bar / evento")+' <span class="acesso-pill '+esc(rot)+'">'+esc(rot)+'</span></div>'
-        +'<div class="muted">'+esc(x.email||"")+(x.codigo?(" · código: "+esc(x.codigo)):"")+(x.expira_em?(" · válido até "+fmtDataAcesso(x.expira_em)):(x.status==="aprovado"?" · sem prazo":""))+'</div><div class="acesso-acoes">';
-      if(x.status!=="aprovado"||vencido)
-        h+='<select id="diasApp-'+x.user_id+'" aria-label="Validade do acesso"><option value="1">1 dia</option><option value="7" selected>7 dias</option><option value="30">30 dias</option><option value="0">Sem prazo</option></select>'
-          +'<button type="button" class="aprovar" data-acesso-acao="aprovar" data-acesso-id="'+x.user_id+'">'+(vencido?"Renovar":"Aprovar")+'</button>';
-      if(x.status==="pendente")
-        h+='<button type="button" class="recusar" data-acesso-acao="recusar" data-acesso-id="'+x.user_id+'">Recusar</button>';
-      h+='<button type="button" data-renomear-id="'+x.user_id+'" data-renomear-nome="'+esc(x.nome_local||"")+'">Editar nome</button>';
-      if(x.status==="aprovado"&&!vencido){
-        h+='<button type="button" data-qr-evento data-qr-nome="'+esc(x.nome_local||"Bar / evento")+'" data-qr-codigo="'+esc(x.codigo||slugEvento(x.nome_local))+'">QR do evento</button>';
-        h+='<button type="button" class="recusar" data-acesso-acao="revogar" data-acesso-id="'+x.user_id+'">Revogar</button>';
-      }
-      return h+'</div></div>';
-    }).join("");
-  }
-  window.__acessosReal=true;window.cantaaiAbrirAcessos=function(e){if(e){e.preventDefault();e.stopPropagation()}abrirAcessos();return false};if(window.__acessosPedido){window.__acessosPedido=false;abrirAcessos()}
-  $("gearOrg").addEventListener("click",function(e){e.preventDefault();e.stopPropagation();abrirAcessos()});
+  /* v142: voltar fecha a tela; abrir/listar/decidir = caminho direto da engrenagem nova */
   function fecharAcessos(){
-    acessosRenderSeq++; // cancela watchdog/render pendente
     $("acessosOverlay").hidden=true;
     try{
       navPilha=navPilha.filter(function(c){return c.tipo!=="acessos"});
       if(!navPilha.length)navPilha=[{tipo:"aba",nome:abaAtual||"inicio"}];
-      navMarcarHistorico(true); // historico nao reabre a tela ao voltar
+      navMarcarHistorico(true);
       salvarEstadoNav();
     }catch(e){}
   }
   $("acessosVoltar").addEventListener("click",function(e){e.preventDefault();e.stopPropagation();fecharAcessos()});
-  $("acessosVoltar").addEventListener("pointerup",function(e){e.preventDefault();e.stopPropagation();fecharAcessos()});
-  var acessosAcaoEm={};
-  async function acessosAcaoHandler(e){
-    var alvo=e.target.closest&&e.target.closest("[data-renomear-id],[data-qr-evento],[data-acessos-retry],[data-abrir-acessos],[data-acesso-acao]");
-    if(!alvo)return;
-    e.preventDefault();e.stopPropagation();
-    var chave=(alvo.getAttribute("data-acesso-acao")||alvo.getAttribute("data-renomear-id")||alvo.getAttribute("data-qr-codigo")||alvo.className)+":"+(alvo.getAttribute("data-acesso-id")||"");
-    var agora=Date.now();
-    if(acessosAcaoEm[chave]&&agora-acessosAcaoEm[chave]<1200)return; // pointerup + click do mesmo toque = uma acao so
-    acessosAcaoEm[chave]=agora;
-    if(alvo.hasAttribute("data-renomear-id")){abrirRenomear(alvo.getAttribute("data-renomear-id"),alvo.getAttribute("data-renomear-nome"));return}
-    if(alvo.hasAttribute("data-qr-evento")){abrirQrEvento(alvo.getAttribute("data-qr-nome"),alvo.getAttribute("data-qr-codigo"));return}
-    if(alvo.hasAttribute("data-acessos-retry")){acessosAbrindoEm=0;$("acessosOverlay").hidden=true;abrirAcessos();return}
-    if(alvo.hasAttribute("data-abrir-acessos")){abrirAcessos();return}
-    var b=alvo;if(b.disabled)return;
-    var id=b.getAttribute("data-acesso-id"),acao=b.getAttribute("data-acesso-acao");
-    var rotulo=acao==="aprovar"?"Aprovando…":acao==="recusar"?"Recusando…":"Revogando…";
-    var textoAntes=b.textContent;
-    $("acessosMsg").textContent=rotulo;
-    var card=b.closest(".acesso-card");
-    if(card)card.querySelectorAll("button,select").forEach(function(x){x.disabled=true});
-    b.textContent=rotulo;
-    try{
-      if(!souOrganizadorApp){await verificarOrganizador();
-        if(!souOrganizadorApp)throw new Error("Não consegui confirmar o organizador nesta conta.")}
-      var sel=$("diasApp-"+id),dias=sel?Number(sel.value):7;
-      var r=await acessosRpc("decidir_acesso_evento",{p_user:id,p_acao:acao,p_dias:dias},12000);
-      if(r.error){
-        /* reserva: atualiza direto (organizador tem permissao na tabela) */
-        var patch=acao==="aprovar"?{status:"aprovado",expira_em:dias>0?new Date(Date.now()+dias*864e5).toISOString():null}
-          :{status:acao==="recusar"?"recusado":"revogado"};
-        var r2=null;
-        try{r2=await acessosTimeout(sb.from("acessos_evento").update(patch).eq("user_id",id).select("user_id,nome_local,codigo,status"),8000,"tempo esgotado")}catch(e2){r2={error:e2}}
-        if(r2&&!r2.error&&r2.data&&r2.data.length)r={data:r2.data,error:null};
-        else throw new Error((r.error.message||r.error.code||"erro")+". Rode as 3 partes do SQL acessos-v136 e tente de novo.");
-      }
-      $("acessosMsg").textContent=acao==="aprovar"?"Acesso aprovado. O bar já pode entrar no telão/painel com o login dele.":acao==="recusar"?"Pedido recusado.":"Acesso revogado.";
-      await renderAcessosOverlay();loadAcessosBadge();
-      if(acao==="aprovar"){try{var d=r.data&&r.data[0];if(d&&d.codigo)abrirQrEvento(d.nome_local,d.codigo)}catch(e){}}
-    }catch(err){
-      $("acessosMsg").textContent="Não consegui salvar a decisão: "+((err&&err.message)||"erro");
-      if(card)card.querySelectorAll("button,select").forEach(function(x){x.disabled=false});
-      b.textContent=textoAntes;
-    }
-  }
-  $("acessosOverlay").addEventListener("pointerup",acessosAcaoHandler,true);
-  $("acessosOverlay").addEventListener("click",acessosAcaoHandler,true);
-  document.addEventListener("click",function(e){
-    if(e.target.closest&&e.target.closest("[data-abrir-acessos]")){e.preventDefault();abrirAcessos()}
-  });
   setInterval(function(){if(me&&souOrganizadorApp&&!document.hidden)loadAcessosBadge()},10000);
   setInterval(function(){if(me&&!souOrganizadorApp&&!document.hidden)verificarOrganizador()},60000);
   document.addEventListener("visibilitychange",function(){if(me&&!document.hidden){if(souOrganizadorApp)loadAcessosBadge();else verificarOrganizador()}});
