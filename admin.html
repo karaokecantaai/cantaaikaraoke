@@ -279,6 +279,7 @@ h2.sec2 .ic{color:var(--accent)}
   }
   var souOrganizador=false,meuAcesso=null;
   /* v119: local independente */
+  function slugEvento(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"principal"}
   var localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"},localOk=false,locaisAdmin=[];
   try{var lcA=JSON.parse(localStorage.getItem("cantaai_local_admin")||"null");if(lcA&&lcA.id)localAtual=lcA}catch(e){}
   function pintaLocalAdmin(){
@@ -292,7 +293,7 @@ h2.sec2 .ic{color:var(--accent)}
   }
   async function carregaLocaisAdmin(){
     try{var r=await sb.rpc("listar_locais_admin");if(!r.error&&r.data){locaisAdmin=r.data;localOk=true}}catch(e){}
-    if(!souOrganizador&&meuAcesso&&meuAcesso.venue_id){localAtual={id:meuAcesso.venue_id,nome:meuAcesso.nome_local||"Bar / evento",codigo:meuAcesso.codigo||"principal"};localOk=true}
+    if(!souOrganizador&&meuAcesso&&meuAcesso.venue_id){localAtual={id:meuAcesso.venue_id,nome:meuAcesso.nome_local||"Bar / evento",codigo:meuAcesso.codigo||slugEvento(meuAcesso.nome_local)};localOk=true}
     else if(souOrganizador&&locaisAdmin.length){var achou=locaisAdmin.find(function(l){return l.venue_id===localAtual.id});if(achou)localAtual={id:achou.venue_id,nome:achou.nome,codigo:achou.codigo};else localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"}}
     pintaLocalAdmin();
   }
@@ -318,7 +319,7 @@ h2.sec2 .ic{color:var(--accent)}
   }
   async function carregaLocaisAdmin(){
     try{var r=await sb.rpc("listar_locais_admin");if(!r.error&&r.data){locaisAdmin=r.data;localOk=true}}catch(e){}
-    if(!souOrganizador&&meuAcesso&&meuAcesso.venue_id){localAtual={id:meuAcesso.venue_id,nome:meuAcesso.nome_local||"Bar / evento",codigo:meuAcesso.codigo||"principal"};localOk=true}
+    if(!souOrganizador&&meuAcesso&&meuAcesso.venue_id){localAtual={id:meuAcesso.venue_id,nome:meuAcesso.nome_local||"Bar / evento",codigo:meuAcesso.codigo||slugEvento(meuAcesso.nome_local)};localOk=true}
     else if(souOrganizador&&locaisAdmin.length){var achou=locaisAdmin.find(function(l){return l.venue_id===localAtual.id});if(achou)localAtual={id:achou.venue_id,nome:achou.nome,codigo:achou.codigo};else localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"}}
     pintaLocalAdmin();
   }
@@ -388,7 +389,7 @@ h2.sec2 .ic{color:var(--accent)}
       var h='<li><div class="t">'+esc(x.nome_local||"Bar / evento")+' <span class="pill">'+esc(rot)+'</span></div><div class="muted">'+esc(x.email||"")+(x.codigo?" · código do evento: "+esc(x.codigo):"")+(x.expira_em?" · válido até "+fmtData(x.expira_em):x.status==="aprovado"?" · sem prazo":"")+'</div><div class="btns">';
       if(x.status!=="aprovado"||vencido)h+='<select id="dias-'+x.user_id+'" aria-label="Validade"><option value="1">1 dia</option><option value="7" selected>7 dias</option><option value="30">30 dias</option><option value="0">Sem prazo</option></select><button data-ac="aprovar" data-id="'+x.user_id+'">Aprovar</button>';
       if(x.status==="pendente")h+='<button class="r" data-ac="recusar" data-id="'+x.user_id+'">Recusar</button>';
-      if(x.status==="aprovado"&&!vencido){if(x.codigo)h+='<button data-qr-evento data-qr-nome="'+esc(x.nome_local||"Bar / evento")+'" data-qr-codigo="'+esc(x.codigo)+'">QR do evento</button>';h+='<button class="r" data-ac="revogar" data-id="'+x.user_id+'">Revogar</button>'}
+      if(x.status==="aprovado"&&!vencido){h+='<button data-qr-evento data-qr-nome="'+esc(x.nome_local||"Bar / evento")+'" data-qr-codigo="'+esc(x.codigo||slugEvento(x.nome_local))+'">QR do evento</button>';h+='<button class="r" data-ac="revogar" data-id="'+x.user_id+'">Revogar</button>'}
       return h+'</div></li>';
     }).join("");
   }

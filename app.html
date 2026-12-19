@@ -925,19 +925,43 @@ html{scroll-behavior:auto}
     /* envia para a conta os desbloqueios feitos neste aparelho (ex.: QR antes do login) */
     for(var i=0;i<eventosDesbloqueados.length;i++){try{await sb.rpc("desbloquear_evento",{p_codigo:eventosDesbloqueados[i].codigo})}catch(e){}}
   }
-  var localParam=(new URLSearchParams(location.search).get("local")||"").trim().toLowerCase();
+  function slugEvento(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+  var localParam=slugEvento(new URLSearchParams(location.search).get("local")||new URLSearchParams((location.hash||"").replace(/^#/,"")).get("local")||"");
+  /* v125: QR manda mais que o cache/principal. Guarda pendente ANTES do login e ja troca o local. */
+  if(localParam&&localParam!=="principal"){
+    try{localStorage.setItem("cantaai_qr_pendente",localParam)}catch(e){}
+    var jaDesb=eventosDesbloqueados.find(function(x){return x.codigo===localParam});
+    localAtual=jaDesb?{id:jaDesb.venue_id,nome:jaDesb.nome,codigo:jaDesb.codigo}:{id:localParam,nome:"Entrando no evento…",codigo:localParam};
+    locaisCache=null;
+  }else{
+    try{var qp=localStorage.getItem("cantaai_qr_pendente")||"";if(qp&&qp!=="principal"&&localAtual.codigo!==qp){localParam=qp;localAtual={id:qp,nome:"Entrando no evento…",codigo:qp}}}catch(e){}
+  }
   function semEvento(){return !localAtual.id||localAtual.id==="principal"}
   function pintaLocal(){var n=localAtual.nome||"CantaAí Karaokê";var el=$("localNome");if(el)el.textContent=n;var box=$("eventoConectado");if(box)box.hidden=semEvento()}
   function salvaLocal(){try{localStorage.setItem("cantaai_local",JSON.stringify(localAtual))}catch(e){}pintaLocal()}
+  var qrTentativas=0;
+  function avisoQr(txt){["localMsg","pmsg","err"].forEach(function(id){var m=$(id);if(m)m.textContent=txt})}
   async function resolveLocal(){
     var codigo=localParam||localAtual.codigo||"principal";
     try{
       var r=await sb.rpc("info_local",{p_codigo:codigo});
-      if(!r.error&&r.data&&r.data[0]){localAtual={id:r.data[0].venue_id,nome:r.data[0].nome,codigo:r.data[0].codigo};localOk=true;if(localParam)desbloqueiaEvento(r.data[0])}
-      else if(localParam){localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"};localOk=true;var m=$("localMsg");if(m)m.textContent="Esse evento não está ativo agora. Você ficou sem evento — busque suas músicas normalmente."}
-    }catch(e){}
+      if(r.error)throw r.error;
+      if(r.data&&r.data[0]){
+        localAtual={id:r.data[0].venue_id,nome:r.data[0].nome,codigo:r.data[0].codigo};localOk=true;qrTentativas=0;
+        if(localParam){desbloqueiaEvento(r.data[0]);try{localStorage.removeItem("cantaai_qr_pendente")}catch(e){}avisoQr("Você entrou em "+r.data[0].nome+". A fila e o ranking são deste evento.")}
+      }else if(localParam){
+        /* QR existe mas evento inativo/nao aprovado/codigo errado: avisa visivel, nao finge principal em silencio */
+        try{localStorage.removeItem("cantaai_qr_pendente")}catch(e){}
+        localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"};localOk=true;
+        avisoQr("Não consegui entrar nesse evento: ele não está ativo ou ainda não foi aprovado pelo organizador. Você ficou sem evento — busque suas músicas normalmente ou aponte a câmera para o QR do telão de novo.");
+      }
+    }catch(e){
+      /* SQL dos locais ainda nao rodado / sem rede: NAO volta pro principal; mantem o QR pendente e tenta de novo */
+      localOk=false;
+      if(localParam){avisoQr("Recebi o QR do evento, mas ainda não consegui confirmar no sistema. Confira a internet e reabra o app — o evento ficou guardado e entra sozinho.");if(qrTentativas<5){qrTentativas++;setTimeout(resolveLocal,3000*qrTentativas)}}
+    }
     salvaLocal();reageCanal();sincronizaDesbloqueio();
-    if(me){try{rankEm=0}catch(e){}load()}
+    if(me){try{rankEm=0}catch(e){}load();if(typeof loadRank==="function")loadRank(true)}
   }
   function filaDoLocal(){var q=sb.from("fila").select("*").order("ordem");return localOk?q.eq("venue_id",localAtual.id):q}
   async function filaQuery(){var r=await filaDoLocal();if(r.error&&localOk){localOk=false;r=await sb.from("fila").select("*").order("ordem")}return r}
@@ -1210,7 +1234,7 @@ html{scroll-behavior:auto}
     var id=u?u.id:null,anterior=lastUid,changed=id!==lastUid;lastUid=id;me=u||null;
     if(me)viewRec=false;
     render();
-    if(me&&!recovering&&changed){fotoNova=undefined;socialReset(true);renderWho();renderPerfilForm();load();garantirPerfil();adiar(function(){if(me){loadBadge();if(typeof loadDirectBadge==="function")loadDirectBadge();if(typeof verificarOrganizador==="function")verificarOrganizador()}},1600);adiar(function(){if(me)loadFavoritos(true)},1200)}
+    if(me&&!recovering&&changed){fotoNova=undefined;socialReset(true);renderWho();renderPerfilForm();resolveLocal();load();garantirPerfil();adiar(function(){if(me){loadBadge();if(typeof loadDirectBadge==="function")loadDirectBadge();if(typeof verificarOrganizador==="function")verificarOrganizador()}},1600);adiar(function(){if(me)loadFavoritos(true)},1200)}
     else if(!me&&changed&&anterior)navSair(); // saiu: voltar nao entra no app de novo
   }
   if(/error_code=|error=access_denied/.test(hashAtStart)){
@@ -4008,7 +4032,7 @@ html{scroll-behavior:auto}
       if(x.status==="pendente")
         h+='<button type="button" class="recusar" data-acesso-acao="recusar" data-acesso-id="'+x.user_id+'">Recusar</button>';
       if(x.status==="aprovado"&&!vencido){
-        if(x.codigo)h+='<button type="button" data-qr-evento data-qr-nome="'+esc(x.nome_local||"Bar / evento")+'" data-qr-codigo="'+esc(x.codigo)+'">QR do evento</button>';
+        h+='<button type="button" data-qr-evento data-qr-nome="'+esc(x.nome_local||"Bar / evento")+'" data-qr-codigo="'+esc(x.codigo||slugEvento(x.nome_local))+'">QR do evento</button>';
         h+='<button type="button" class="recusar" data-acesso-acao="revogar" data-acesso-id="'+x.user_id+'">Revogar</button>';
       }
       return h+'</div></div>';

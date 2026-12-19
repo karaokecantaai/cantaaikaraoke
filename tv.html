@@ -426,6 +426,7 @@ ol small{display:block;color:var(--muted)}
   if(!sb){$("loginBox").hidden=false;$("login").hidden=true;$("loginMsg").textContent=(SUPABASE_URL&&SUPABASE_KEY)?"Não foi possível carregar o sistema de login. Verifique a internet e recarregue a página.":"Preencha SUPABASE_URL e SUPABASE_KEY no início do código deste arquivo.";return}
 
   /* v119: local independente deste telão */
+  function slugEvento(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"principal"}
   var localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"},localOk=false;
   var localParam=(new URLSearchParams(location.search).get("local")||"").trim().toLowerCase();
   function linkCantor(){return new URL("app.html",location.href).href+(localAtual.codigo&&localAtual.codigo!=="principal"?"?local="+encodeURIComponent(localAtual.codigo):"")}
@@ -442,7 +443,7 @@ ol small{display:block;color:var(--muted)}
     }
   }
   async function resolveLocalTv(meu){
-    if(meu&&meu.venue_id){localAtual={id:meu.venue_id,nome:meu.nome_local||"Bar / evento",codigo:meu.codigo||"principal"};localOk=true}
+    if(meu&&meu.venue_id){localAtual={id:meu.venue_id,nome:meu.nome_local||"Bar / evento",codigo:meu.codigo||slugEvento(meu.nome_local)};localOk=true}
     else if(localParam){
       try{var r=await sb.rpc("info_local",{p_codigo:localParam});
         if(!r.error&&r.data&&r.data[0]){localAtual={id:r.data[0].venue_id,nome:r.data[0].nome,codigo:r.data[0].codigo};localOk=true}
@@ -468,7 +469,7 @@ ol small{display:block;color:var(--muted)}
     }
   }
   async function resolveLocalTv(meu){
-    if(meu&&meu.venue_id){localAtual={id:meu.venue_id,nome:meu.nome_local||"Bar / evento",codigo:meu.codigo||"principal"};localOk=true}
+    if(meu&&meu.venue_id){localAtual={id:meu.venue_id,nome:meu.nome_local||"Bar / evento",codigo:meu.codigo||slugEvento(meu.nome_local)};localOk=true}
     else if(localParam){
       try{var r=await sb.rpc("info_local",{p_codigo:localParam});
         if(!r.error&&r.data&&r.data[0]){localAtual={id:r.data[0].venue_id,nome:r.data[0].nome,codigo:r.data[0].codigo};localOk=true}
