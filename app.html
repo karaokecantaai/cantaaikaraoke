@@ -315,6 +315,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
 .navtabs button{font-size:.88rem;gap:5px}
 .navtabs .ico-svg{width:16px;height:16px}
 @media(max-width:374px){.navtabs button{font-size:.78rem}}
+.evento-conectado{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,rgba(255,196,0,.18),rgba(255,64,129,.12));border:1px solid rgba(255,213,79,.55);border-radius:16px;padding:12px 14px;margin:10px 0 14px}.evento-conectado .ico-svg{width:26px;height:26px;color:var(--accent);flex:0 0 auto}.evento-conectado small{display:block;color:var(--muted);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:800}.evento-conectado strong{display:block;font-size:1.25rem;line-height:1.15;color:#ffe9a8;overflow-wrap:anywhere}.evento-conectado .link{flex:0 0 auto}.evento-conectado #localTrocar{margin-left:auto}
 .local-atual{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,rgba(255,196,0,.16),rgba(255,64,129,.12));border:1px solid rgba(255,213,79,.45);border-radius:16px;padding:14px;margin:12px 0}
 .local-atual .ico-svg{width:26px;height:26px;color:var(--accent);flex:0 0 auto}
 .local-atual small{display:block;color:var(--muted)}
@@ -327,7 +328,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
 .local-btn small{display:block;color:var(--muted);font-weight:600}
 .local-btn .local-btn-seta{width:18px;height:18px;color:var(--accent);flex:0 0 auto}
 .local-btn:hover{border-color:rgba(255,213,79,.55);background:rgba(255,255,255,.07)}
-#localTrocar{border:1px solid rgba(255,213,79,.35);background:rgba(255,255,255,.04);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:6px 14px;font-weight:700}
+#localTrocar,#localSair{border:1px solid rgba(255,213,79,.35);background:rgba(255,255,255,.04);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:6px 14px;font-weight:700}
 .local-btn.atual{background:linear-gradient(90deg,rgba(255,196,0,.20),rgba(255,64,129,.14));border-color:rgba(255,213,79,.65);cursor:default}
 .local-btn:not(.atual):active{transform:translateY(1px)}
 /* aba Favoritos */
@@ -693,28 +694,21 @@ html{scroll-behavior:auto}
     </div>
     <div id="viewLocal" hidden>
       <section class="card glow" aria-labelledby="hLocal">
-        <h2 id="hLocal">Onde você está?</h2>
-        <div class="local-atual">
-          <svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg>
-          <span><small>Você está em</small><strong id="localNomeAtual">CantaAí Karaokê</strong></span>
-        </div>
-        <p class="muted">Escolha o evento onde você está. A fila e o ranking são só desse evento.</p>
-        <input id="localBusca" type="search" placeholder="Buscar evento…" autocomplete="off" aria-label="Buscar evento" style="width:100%">
+        <h2 id="hLocal">Eventos</h2>
+        <p class="muted">Aqui aparecem só os eventos que você já acessou pelo <strong>QR code do telão</strong>. Sem evento acontecendo, fique no <strong>CantaAí Karaokê</strong> e busque suas músicas e favoritos normalmente. Quando tiver evento, aponte a câmera para o QR code de lá para entrar — a fila e o ranking passam a ser só daquele evento.</p>
         <div id="localLista"></div>
         <p class="msg" id="localMsg" role="status"></p>
-        <p class="local-qr"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg><span>Apontou a câmera para o <strong>QR code do telão</strong>? Você já entra direto no evento certo, sem precisar escolher aqui.</span></p>
+        <p class="local-qr"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg><span>Está em outro bar ou evento? Aponte a câmera para o <strong>QR code do telão de lá</strong> — o evento é desbloqueado e fica salvo aqui para você voltar quando quiser.</span></p>
       </section>
     </div>
     <div id="viewInicio">
-    <section class="card" id="localCard" aria-label="Evento atual" style="padding:12px 16px">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <span class="muted" style="font-size:.82rem;letter-spacing:.06em;text-transform:uppercase">Você está em</span>
-        <strong id="localNome">CantaAí Karaokê</strong>
-        <button class="link" id="localTrocar" type="button" style="margin-left:auto">Trocar de evento</button>
-      </div>
-    </section>
     <section class="card glow" aria-labelledby="hNow">
       <h2 id="hNow">Cantando agora</h2>
+      <div class="evento-conectado" id="eventoConectado" aria-label="Evento conectado" hidden>
+        <svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg>
+        <span><small>Evento conectado</small><strong id="localNome">CantaAí Karaokê</strong></span>
+        <button class="link" id="localTrocar" type="button">Trocar</button><button class="link" id="localSair" type="button">Sair do evento</button>
+      </div>
       <div id="now" aria-busy="true"><div class="skel skel-linha" aria-hidden="true"></div><div class="skel skel-curta" aria-hidden="true"></div></div>
       <p class="msg" id="pmsg" role="status"></p>
     </section>
@@ -907,17 +901,30 @@ html{scroll-behavior:auto}
   /* ---------- v119/v120: local (bar/evento) independente + aba Local ---------- */
   var localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"},localOk=false,locaisCache=null;
   try{var lc=JSON.parse(localStorage.getItem("cantaai_local")||"null");if(lc&&lc.id)localAtual=lc}catch(e){}
+  /* v122: evento só aparece depois de acessar o QR/link dele (desbloqueio salvo no aparelho e na conta) */
+  var eventosDesbloqueados=[{venue_id:"principal",nome:"CantaAí Karaokê",codigo:"principal"}];
+  try{var ed=JSON.parse(localStorage.getItem("cantaai_eventos_desbloqueados")||"[]");if(Array.isArray(ed))ed.forEach(function(l){if(l&&l.venue_id&&!eventosDesbloqueados.some(function(x){return x.venue_id===l.venue_id}))eventosDesbloqueados.push(l)})}catch(e){}
+  if(localAtual.id&&!eventosDesbloqueados.some(function(x){return x.venue_id===localAtual.id}))eventosDesbloqueados.push({venue_id:localAtual.id,nome:localAtual.nome,codigo:localAtual.codigo});
+  function salvaDesbloqueados(){try{localStorage.setItem("cantaai_eventos_desbloqueados",JSON.stringify(eventosDesbloqueados))}catch(e){}}
+  function desbloqueiaEvento(l){if(!l||!l.venue_id)return;var ex=eventosDesbloqueados.find(function(x){return x.venue_id===l.venue_id});if(ex){ex.nome=l.nome;ex.codigo=l.codigo}else eventosDesbloqueados.push({venue_id:l.venue_id,nome:l.nome,codigo:l.codigo});salvaDesbloqueados();locaisCache=null}
+  async function sincronizaDesbloqueio(){
+    if(!me)return;
+    try{var r=await sb.rpc("listar_meus_eventos");if(!r.error&&Array.isArray(r.data))r.data.forEach(desbloqueiaEvento)}catch(e){}
+    /* envia para a conta os desbloqueios feitos neste aparelho (ex.: QR antes do login) */
+    for(var i=0;i<eventosDesbloqueados.length;i++){try{await sb.rpc("desbloquear_evento",{p_codigo:eventosDesbloqueados[i].codigo})}catch(e){}}
+  }
   var localParam=(new URLSearchParams(location.search).get("local")||"").trim().toLowerCase();
-  function pintaLocal(){var n=localAtual.nome||"CantaAí Karaokê";var el=$("localNome");if(el)el.textContent=n;var el2=$("localNomeAtual");if(el2)el2.textContent=n}
+  function semEvento(){return !localAtual.id||localAtual.id==="principal"}
+  function pintaLocal(){var n=localAtual.nome||"CantaAí Karaokê";var el=$("localNome");if(el)el.textContent=n;var box=$("eventoConectado");if(box)box.hidden=semEvento()}
   function salvaLocal(){try{localStorage.setItem("cantaai_local",JSON.stringify(localAtual))}catch(e){}pintaLocal()}
   async function resolveLocal(){
     var codigo=localParam||localAtual.codigo||"principal";
     try{
       var r=await sb.rpc("info_local",{p_codigo:codigo});
-      if(!r.error&&r.data&&r.data[0]){localAtual={id:r.data[0].venue_id,nome:r.data[0].nome,codigo:r.data[0].codigo};localOk=true}
-      else if(localParam){localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"};localOk=true;var m=$("localMsg");if(m)m.textContent="Esse evento não está ativo agora. Você entrou no evento principal."}
+      if(!r.error&&r.data&&r.data[0]){localAtual={id:r.data[0].venue_id,nome:r.data[0].nome,codigo:r.data[0].codigo};localOk=true;if(localParam)desbloqueiaEvento(r.data[0])}
+      else if(localParam){localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"};localOk=true;var m=$("localMsg");if(m)m.textContent="Esse evento não está ativo agora. Você ficou sem evento — busque suas músicas normalmente."}
     }catch(e){}
-    salvaLocal();reageCanal();
+    salvaLocal();reageCanal();sincronizaDesbloqueio();
     if(me){try{rankEm=0}catch(e){}load()}
   }
   function filaDoLocal(){var q=sb.from("fila").select("*").order("ordem");return localOk?q.eq("venue_id",localAtual.id):q}
@@ -925,29 +932,35 @@ html{scroll-behavior:auto}
   async function rankingQuery(lim){var q=sb.from("ranking").select("*").order("posicao").limit(lim);if(localOk)q=q.eq("venue_id",localAtual.id);var r=await q;if(r.error&&localOk){localOk=false;r=await sb.from("ranking").select("*").order("posicao").limit(lim)}return r}
   async function listaLocais(){
     if(locaisCache)return locaisCache;
-    try{var r=await sb.rpc("listar_locais_publicos");if(!r.error&&r.data){locaisCache=r.data;return locaisCache}}catch(e){}
-    return [{venue_id:"principal",nome:"CantaAí Karaokê",codigo:"principal"}];
+    if(typeof souOrganizadorApp!=="undefined"&&souOrganizadorApp){
+      try{var r=await sb.rpc("listar_locais_publicos");if(!r.error&&r.data&&r.data.length){locaisCache=r.data;return locaisCache}}catch(e){}
+    }
+    await sincronizaDesbloqueio();
+    locaisCache=eventosDesbloqueados.slice();
+    if(!locaisCache.some(function(l){return l.venue_id===localAtual.id}))locaisCache.push({venue_id:localAtual.id,nome:localAtual.nome,codigo:localAtual.codigo});
+    return locaisCache;
   }
   async function pintaLocais(){
-    var termo=norm($("localBusca").value||""),locais=await listaLocais();
-    var vis=locais.filter(function(l){return !termo||norm(l.nome+" "+l.codigo).indexOf(termo)>=0});
+    var locais=await listaLocais();
+    var vis=locais;
     $("localLista").innerHTML=vis.length?vis.map(function(l){
       var atual=l.venue_id===localAtual.id;
-      return '<button class="local-btn'+(atual?" atual":"")+'" type="button" data-local="'+esc(l.codigo)+'"'+(atual?' aria-current="true" disabled':"")+'>'+ico("pin")+'<span class="local-btn-txt">'+esc(l.nome)+'<small>'+(atual?"Você está aqui":"código: "+esc(l.codigo))+'</small></span>'+(atual?ico("check"):ico("chevron"))+'</button>';
-    }).join(""):'<p class="muted">Nenhum evento ativo com esse nome. Confira o QR code do telão.</p>';
+      return '<button class="local-btn'+(atual?" atual":"")+'" type="button" data-local="'+esc(l.codigo)+'"'+(atual?' aria-current="true" disabled':"")+'>'+ico("pin")+'<span class="local-btn-txt">'+esc(l.nome)+ '<small>'+(l.venue_id==="principal"?"Sem evento — buscar músicas e favoritos":atual?"Você está aqui":"código: "+esc(l.codigo))+'</small></span>'+(atual?ico("check"):ico("chevron"))+'</button>';
+    }).join(""):'<p class="muted">Nenhum evento desbloqueado ainda. Aponte a câmera para o QR code do telão do evento onde você está.</p>';
   }
   document.addEventListener("DOMContentLoaded",function(){pintaLocal()});
   setTimeout(function(){
     pintaLocal();
     var bt=$("localTrocar");if(bt)bt.addEventListener("click",function(){showView("local")});
-    var bs=$("localBusca");if(bs)bs.addEventListener("input",pintaLocais);
+    var bs=$("localSair");if(bs)bs.addEventListener("click",function(){localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"};localOk=true;salvaLocal();reageCanal();rows=[];reserve=[];rankEm=0;load();loadRank(true);$("pmsg").textContent="Você saiu do evento. Busque suas músicas e favoritos normalmente; para entrar num evento, aponte a câmera para o QR code do telão."});
+    
     var ll=$("localLista");if(ll)ll.addEventListener("click",async function(e){
       var b=e.target.closest("button[data-local]");if(!b)return;
       var locais=await listaLocais(),l=locais.find(function(x){return x.codigo===b.getAttribute("data-local")});
       if(!l)return;
       localAtual={id:l.venue_id,nome:l.nome,codigo:l.codigo};localOk=true;salvaLocal();reageCanal();
       rows=[];reserve=[];rankEm=0;load();loadRank(true);showView("inicio");
-      $("pmsg").textContent="Agora você está em "+l.nome+". A fila e o ranking são deste evento.";
+      $("pmsg").textContent=l.venue_id==="principal"?"Sem evento agora: busque suas músicas e favoritos normalmente.":"Agora você está em "+l.nome+". A fila e o ranking são deste evento.";
     });
   },0);
   resolveLocal();
@@ -3916,7 +3929,7 @@ html{scroll-behavior:auto}
     if(!me){souOrganizadorApp=false;$("gearOrg").hidden=true;return}
     try{
       var r=await sb.rpc("e_organizador");
-      souOrganizadorApp=(r.data===true);
+      souOrganizadorApp=(r.data===true);locaisCache=null;
     }catch(e){souOrganizadorApp=false}
     $("gearOrg").hidden=!souOrganizadorApp;
     if(souOrganizadorApp){loadAcessosBadge();ligarAcessosRealtime()}
