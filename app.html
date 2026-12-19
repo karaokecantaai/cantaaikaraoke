@@ -4122,7 +4122,7 @@ button{max-width:100%;min-width:0}
     var btn=$("renameSalvar");btn.disabled=true;$("renameMsg").textContent="Salvando…";
     var r=await sb.rpc("renomear_evento",{p_user:renameUserId,p_nome:nome});
     btn.disabled=false;
-    if(r.error){$("renameMsg").textContent="Não consegui salvar. Rode o SQL editar-nome-evento.sql no Supabase e tente de novo.";return}
+    if(r.error){$("renameMsg").textContent="Não consegui salvar: "+(r.error.message||"erro")+". Rode as 2 partes do SQL aprovacao-bares-v133.";return}
     var novo=(r.data&&r.data[0]&&r.data[0].nome)||nome;
     $("renameModal").hidden=true;
     locaisCache=null;
@@ -4172,9 +4172,9 @@ button{max-width:100%;min-width:0}
   async function loadAcessosBadge(){
     if(!me||!souOrganizadorApp)return;
     try{
-      var r=await sb.from("acessos_evento").select("user_id",{count:"exact",head:true}).eq("status","pendente");
+      var r=await sb.rpc("listar_acessos_admin");
       if(r.error)return; // SQL ainda nao rodado: engrenagem fica, sem numero
-      acessosPendentes=r.count||0;atualizarGearBadge();
+      acessosPendentes=(r.data||[]).filter(function(x){return x.status==="pendente"}).length;atualizarGearBadge();
     }catch(e){}
   }
   function ligarAcessosRealtime(){
@@ -4209,8 +4209,8 @@ button{max-width:100%;min-width:0}
     var box=$("acessosLista");
     if(!souOrganizadorApp){box.innerHTML='<p class="muted">Só o organizador vê esta tela.</p>';return}
     try{await Promise.race([sb.rpc("reparar_locais_aprovados"),new Promise(function(res){setTimeout(res,3000)})])}catch(e){}
-    var r=await sb.from("acessos_evento").select("*").order("criado_em",{ascending:false});
-    if(r.error){box.innerHTML='<p class="muted">Ative o acesso de bares rodando o SQL de reparo dos eventos no Supabase.</p>';return}
+    var r=await sb.rpc("listar_acessos_admin");
+    if(r.error){box.innerHTML='<p class="muted">Não consegui carregar os pedidos. Rode as 2 partes do SQL aprovacao-bares-v133 no Supabase e toque na engrenagem de novo.<br><small>Detalhe: '+esc(r.error.message||r.error.code||"erro")+'</small></p>';return}
     var rows=r.data||[];
     acessosPendentes=rows.filter(function(x){return x.status==="pendente"}).length;
     atualizarGearBadge();
@@ -4250,10 +4250,10 @@ button{max-width:100%;min-width:0}
     var sel=$("diasApp-"+id),dias=sel?Number(sel.value):7;
     b.disabled=true;
     var r=await sb.rpc("decidir_acesso_evento",{p_user:id,p_acao:acao,p_dias:dias});
-    $("acessosMsg").textContent=r.error?"Não consegui salvar a decisão. Confira a internet e tente de novo."
+    $("acessosMsg").textContent=r.error?("Não consegui salvar a decisão: "+(r.error.message||r.error.code||"erro")+". Rode as 2 partes do SQL aprovacao-bares-v133 e tente de novo.")
       :(acao==="aprovar"?"Acesso aprovado. O bar já pode entrar com o login dele.":acao==="recusar"?"Pedido recusado.":"Acesso revogado.");
     await renderAcessosOverlay();loadAcessosBadge();
-    if(acao==="aprovar"&&!r.error){try{var q=await sb.from("acessos_evento").select("nome_local,codigo").eq("user_id",id).maybeSingle();if(q.data&&q.data.codigo)abrirQrEvento(q.data.nome_local,q.data.codigo)}catch(e){}}
+    if(acao==="aprovar"&&!r.error){try{var d=r.data&&r.data[0];if(d&&d.codigo)abrirQrEvento(d.nome_local,d.codigo)}catch(e){}}
   });
   setInterval(function(){if(me&&souOrganizadorApp&&!document.hidden)loadAcessosBadge()},15000);
   setInterval(function(){if(me&&!souOrganizadorApp&&!document.hidden)verificarOrganizador()},60000);
