@@ -1308,6 +1308,7 @@ button{max-width:100%;min-width:0}
 
   /* ---------- perfis (nome e foto) ---------- */
   var perfis={},perfisEm=0,perfisBusy=false,perfisPromise=null;
+  try{var pc=JSON.parse(localStorage.getItem("cantaai_perfis")||"null");if(pc&&pc.d&&Date.now()-pc.em<86400000){perfis=pc.d}}catch(e){} /* v145 cache-first */
   /* v134: conta de bar/evento e SO telao/painel. Nao entra no app do cantor
      nem aparece no publico (membros/busca/feed/sugestoes/ranking).
      O id do evento de um bar e o id da conta dele: da para filtrar. */
@@ -1324,7 +1325,7 @@ button{max-width:100%;min-width:0}
       try{
         var r=await sb.rpc("listar_perfis_cantores"); /* v134: sem contas de bar */
         if(r.error)r=await sb.from("perfis").select("user_id,nome,foto");
-        if(!r.error){perfis={};(r.data||[]).forEach(function(p){if(!ehContaBarId(p.user_id))perfis[p.user_id]=p});perfisEm=Date.now();atualizou=true}
+        if(!r.error){perfis={};(r.data||[]).forEach(function(p){if(!ehContaBarId(p.user_id))perfis[p.user_id]=p});perfisEm=Date.now();atualizou=true;try{localStorage.setItem("cantaai_perfis",JSON.stringify({em:perfisEm,d:perfis}))}catch(e){}}
       }catch(e){}
       perfisBusy=false;perfisPromise=null;
       return atualizou;
@@ -1549,7 +1550,7 @@ button{max-width:100%;min-width:0}
     if(me)viewRec=false;
     render();
     if(me&&!recovering&&changed){contaBarConfirmada=false;verificandoContaBarUid=null;fotoNova=undefined;socialReset(true);renderWho();renderPerfilForm();resolveLocal();load();
-      verificarContaBar(me).then(function(bar){if(!bar&&me)garantirPerfil()});adiar(function(){if(me){loadBadge();if(typeof loadDirectBadge==="function")loadDirectBadge()}},1600);if(typeof verificarOrganizador==="function")verificarOrganizador();adiar(function(){if(me)loadFavoritos(true)},1200)}
+      verificarContaBar(me).then(function(bar){if(!bar&&me)garantirPerfil()});adiar(function(){if(me){loadBadge();if(typeof loadDirectBadge==="function")loadDirectBadge()}},1600);if(typeof verificarOrganizador==="function")verificarOrganizador();adiar(function(){if(me)loadFavoritos(true)},1200);adiar(function(){if(me&&typeof loadFeed==="function")loadFeed(false)},3500)}
     else if(!me&&changed&&anterior)navSair(); // saiu: voltar nao entra no app de novo
   }
   if(/error_code=|error=access_denied/.test(hashAtStart)){
@@ -1985,7 +1986,7 @@ button{max-width:100%;min-width:0}
     setTimeout(function(){$("busca").focus()},60);
   });
 
-  setInterval(function(){if(me&&!document.hidden)load()},15000);
+  setInterval(function(){if(me&&!document.hidden&&(typeof abaAtual==="undefined"||abaAtual==="inicio"||abaAtual==="local"))load()},20000);
 
 
   /* ---------- perfil social (seguir, publicacoes, curtidas, comentarios) ---------- */
@@ -2776,7 +2777,7 @@ button{max-width:100%;min-width:0}
     $("who").setAttribute("aria-pressed",nome==="perfil");
     if(nome==="favoritos")loadFavoritos(false);
     if(nome==="feed")loadFeed(false)
-    if(nome==="local"){locaisCache=null;pintaLocais()}
+    if(nome==="local"){pintaLocais()}
     if(nome==="perfil")loadMeuSocial(false)
     if(!manterRolagem)window.scrollTo(0,0);
   }
@@ -3291,7 +3292,9 @@ button{max-width:100%;min-width:0}
 
   async function loadFeed(force){
     if(!me)return;
-    if(feedCarregado&&!force&&Date.now()-feedEm<15000)return;
+    if(feedCarregado&&!force&&Date.now()-feedEm<30000)return;
+    /* v145: feed guardado no aparelho aparece na hora; rede atualiza atras */
+    if(!feedCarregado){try{var fc=localStorage.getItem("cantaai_feed_"+me.id);if(fc&&fc.length>50){$("feedLista").innerHTML=fc;observarMidias($("feedLista"))}}catch(e){}}
     if(!feedCarregado&&!$("feedLista").querySelector(".skel-post"))$("feedLista").innerHTML='<div class="post skel-post" aria-hidden="true"><div class="skel skel-avatar"></div><div class="skel skel-midia"></div><div class="skel skel-linha"></div></div>';
     await Promise.all([carregarSeguindo(),loadPerfis(false)]);
     var ids=[me.id].concat(Object.keys(seguindo).filter(function(uid){return !ehContaBarId(uid)}));
@@ -3304,8 +3307,9 @@ button{max-width:100%;min-width:0}
     r.data=(r.data||[]).filter(function(x){return !ehContaBarId(x.user_id)});
     await carregarInteracoes(r.data||[]);
     feedCarregado=true;feedEm=Date.now();$("feedLista").removeAttribute("aria-busy");
-    $("feedLista").innerHTML=(r.data&&r.data.length)?r.data.map(postHtml).join("")
-      :'<section class="card"><p class="muted" style="margin:0">Ainda não há publicações por aqui. Siga outros cantores tocando no nome deles na fila ou no ranking, ou poste a primeira foto ou vídeo acima! 📸</p></section>';
+    var feedHtml=(r.data&&r.data.length)?r.data.map(postHtml).join(""):null;
+    if(feedHtml){$("feedLista").innerHTML=feedHtml;try{if(feedHtml.length<400000)localStorage.setItem("cantaai_feed_"+me.id,feedHtml)}catch(e){}}
+    else $("feedLista").innerHTML='<section class="card"><p class="muted" style="margin:0">Ainda não há publicações por aqui. Siga outros cantores tocando no nome deles na fila ou no ranking, ou poste a primeira foto ou vídeo acima! 📸</p></section>';
     observarMidias($("feedLista"));
     aplicarRolagemRestaurada("janela");
   }
@@ -4265,7 +4269,7 @@ button{max-width:100%;min-width:0}
       if(!r.error)carregarMensagens(conversaAbertaId,true).catch(function(){});
     }
   });
-  setInterval(function(){if(me&&!document.hidden)loadDirectBadge()},8000);
+  setInterval(function(){if(me&&!document.hidden)loadDirectBadge()},15000);
   document.addEventListener("visibilitychange",function(){if(me&&!document.hidden)loadDirectBadge()});
   window.addEventListener("focus",function(){if(me)loadDirectBadge()});
   /* v111: tempo real (se a tabela estiver na publicacao realtime; senao vale o polling de 8s) */
@@ -4415,7 +4419,7 @@ button{max-width:100%;min-width:0}
     }catch(e){}
   }
   $("acessosVoltar").addEventListener("click",function(e){e.preventDefault();e.stopPropagation();fecharAcessos()});
-  setInterval(function(){if(me&&souOrganizadorApp&&!document.hidden)loadAcessosBadge()},10000);
+  setInterval(function(){if(me&&souOrganizadorApp&&!document.hidden)loadAcessosBadge()},20000);
   setInterval(function(){if(me&&!souOrganizadorApp&&!document.hidden)verificarOrganizador()},60000);
   document.addEventListener("visibilitychange",function(){if(me&&!document.hidden){if(souOrganizadorApp)loadAcessosBadge();else verificarOrganizador()}});
   window.addEventListener("focus",function(){if(me){if(souOrganizadorApp)loadAcessosBadge();else verificarOrganizador()}});

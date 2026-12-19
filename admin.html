@@ -111,6 +111,21 @@ h2.sec2 .ic{color:var(--accent)}
   <p class="muted" id="instHint" hidden style="margin-top:0">Para instalar no Android: toque nos três pontinhos do Chrome e escolha “Instalar app” ou “Adicionar à tela inicial”. Se você abriu por um link do WhatsApp, abra no Chrome.</p>
 <div class="topo"><img class="logo" src="logo-cantaai.png" alt="CantaAí Karaokê"><div><h1>Painel do organizador</h1><p class="muted">CantaAí · controle da fila ao vivo</p></div></div>
 <p id="msg" role="status">Carregando painel…</p>
+<p id="painelRetry" hidden><button class="o" type="button" onclick="location.reload()">Tentar de novo</button></p>
+<script>
+/* v145: vigia independente — roda antes da biblioteca do banco.
+   Se algo travar (rede, biblioteca, sessao), mostra o login com o
+   motivo em vez de ficar em "Carregando painel..." para sempre. */
+window.__painelVigia=setTimeout(function(){
+  var m=document.getElementById("msg"),l=document.getElementById("login"),
+      pn=document.getElementById("painel"),so=document.getElementById("solicitar"),
+      rt=document.getElementById("painelRetry");
+  if(!m||!/Carregando painel/.test(m.textContent))return;
+  if(pn&&!pn.hidden)return; if(so&&!so.hidden)return;
+  if(l)l.hidden=false; if(rt)rt.hidden=false;
+  m.textContent="O painel demorou para carregar (rede ou sessão). Entre de novo abaixo ou toque em Tentar de novo. Se já estava logado, recarregar costuma resolver.";
+},7000);
+</script>
 
 <form id="login" hidden>
   <label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
@@ -183,7 +198,7 @@ h2.sec2 .ic{color:var(--accent)}
     <button class="r" id="zerar" type="button"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg>Zerar ranking (novo evento)</button>
     <button class="r" id="zerarFila" type="button"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Zerar fila de cantores</button>
   </div>
-<p class="versao">v144</p>
+<p class="versao">v145</p>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -242,8 +257,8 @@ h2.sec2 .ic{color:var(--accent)}
   }
   async function load(){
     await loadPerfis(false);
-    var r=await sb.from("fila").select("*").order("ordem").eq("venue_id",localAtual.id);
-    if(r.error){msg.textContent="Erro ao carregar a fila. Verifique a internet e recarregue a página.";return}
+    var r;try{r=await comPrazo(sb.from("fila").select("*").order("ordem").eq("venue_id",localAtual.id),8000)}catch(e){r={error:{message:(e&&e.message)||"tempo esgotado"}}}
+    if(r.error){msg.textContent="Erro ao carregar a fila: "+(r.error.message||r.error.code||"erro")+". Verifique a internet e recarregue a página.";$("painelRetry").hidden=false;return}
     mainRows=r.data||[];
     var rv=await sb.from("pedidos").select("*").eq("status","aguardando").is("fila_seq",null).order("id").eq("venue_id",localAtual.id);
     reserveRows=rv.error?[]:(rv.data||[]);
@@ -316,13 +331,18 @@ h2.sec2 .ic{color:var(--accent)}
     if(recuperando){abrirTrocar(true);return}
     msg.textContent="Carregando painel…";
     var s;
-    try{s=await comPrazo(sb.auth.getSession(),8000)}catch(e){login.hidden=false;painel.hidden=true;$("solicitar").hidden=true;msg.textContent="Demorou para carregar. Confira a internet e recarregue a página — ou entre de novo abaixo.";return}
+    try{s=await comPrazo(sb.auth.getSession(),5000)}catch(e){login.hidden=false;painel.hidden=true;$("solicitar").hidden=true;$("painelRetry").hidden=false;msg.textContent="Demorou para confirmar sua sessão ("+((e&&e.message)||"tempo esgotado")+"). Confira a internet e toque em Tentar de novo — ou entre de novo abaixo.";return}
     if(!(s.data&&s.data.session)){login.hidden=false;painel.hidden=true;$("solicitar").hidden=true;msg.textContent="";return}
-    var o;
-    try{o=await comPrazo(sb.rpc("e_organizador"),8000)}catch(e){o={data:false,error:{message:"tempo esgotado"}}}
+    /* v145: organizador e acesso de bar conferidos AO MESMO TEMPO
+       (antes era um depois do outro: ate 16s so nisso) */
+    var par=await Promise.all([
+      comPrazo(sb.rpc("e_organizador"),5000).catch(function(e){return{data:false,error:{message:(e&&e.message)||"tempo esgotado"}}}),
+      comPrazo(sb.rpc("meu_acesso_evento"),5000).catch(function(e){return{data:null,error:{message:(e&&e.message)||"tempo esgotado"}}})
+    ]);
+    var o=par[0];
     souOrganizador=(o.data===true);
     if(!souOrganizador){
-      var ac;try{ac=await comPrazo(sb.rpc("meu_acesso_evento"),8000)}catch(e){ac={data:null,error:{message:"tempo esgotado"}}}
+      var ac=par[1];
       meuAcesso=(!ac.error&&ac.data&&ac.data[0])?ac.data[0]:null;
       var aprovado=meuAcesso&&meuAcesso.status==="aprovado"&&(!meuAcesso.expira_em||new Date(meuAcesso.expira_em)>new Date());
       if(!aprovado){
@@ -336,12 +356,15 @@ h2.sec2 .ic{color:var(--accent)}
       }
       msg.textContent="Acesso autorizado"+(meuAcesso.nome_local?" — "+meuAcesso.nome_local:"")+(meuAcesso.expira_em?" (válido até "+fmtData(meuAcesso.expira_em)+")":"")+".";
     }
-    login.hidden=true;painel.hidden=false;$("solicitar").hidden=true;
-    try{await comPrazo(carregaLocaisAdmin(),10000)}catch(e){pintaLocalAdmin()}
+    login.hidden=true;painel.hidden=false;$("solicitar").hidden=true;$("painelRetry").hidden=true;
+    if(msg.textContent.indexOf("Carregando painel")===0)msg.textContent=souOrganizador?"Painel do organizador carregado.":"";
     if(!souOrganizador){$("zerar").hidden=true;$("zerarFila").hidden=true}
     else{$("acessosBox").hidden=false;$("dashBox").hidden=false;loadAcessos();loadDashboard()}
-    if(started)return;started=true;
+    if(started){comPrazo(carregaLocaisAdmin(),6000).then(function(){load()}).catch(function(){pintaLocalAdmin()});return}
+    started=true;
+    /* v145: fila aparece ja com o evento guardado; locais atualizam atras */
     load();
+    comPrazo(carregaLocaisAdmin(),6000).then(function(){load()}).catch(function(){pintaLocalAdmin()});
     sb.channel("admin").on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},load).subscribe();
     setInterval(load,10000);setInterval(pubUpdate,4000);setInterval(function(){if(souOrganizador)loadDashboard(true)},20000);
     document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")load()});
