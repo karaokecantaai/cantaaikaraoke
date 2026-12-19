@@ -531,7 +531,7 @@ body::before{transform:translateZ(0)}
 /* abas fixas opacas: nada aparece atrás delas ao rolar */
 .navtabs{background:rgba(22,2,10,.97)}
 /* câmera+ em linha própria, abaixo das abas, sem sobrepor */
-.pub-launcher{position:relative;z-index:1;margin:14px 0 12px;min-height:48px}
+.pub-launcher{position:relative;z-index:30;margin:14px 0 12px;min-height:48px}
 .avatar img{width:100%;height:100%}
 html{scroll-behavior:auto}
 
@@ -668,6 +668,7 @@ button{max-width:100%;min-width:0}
 #acessosOverlay button,#acessosOverlay select{pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
 #acessosOverlay .acesso-acoes button{position:relative;z-index:2;min-height:44px}
 .rename-modal{z-index:1002!important}.qr-modal{z-index:1001!important}.scan-modal{z-index:1003!important}
+.pub-input-oculto{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
 </style>
 </head>
 <body>
@@ -806,13 +807,13 @@ button{max-width:100%;min-width:0}
       <div class="pub-launcher" aria-label="Nova publicação">
         <button type="button" id="pubAbrir" aria-label="Nova publicação" aria-expanded="false" title="Nova publicação"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg><span class="pub-mais" aria-hidden="true"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></span></button>
         <div class="pub-menu" id="pubMenu" hidden>
-          <label class="pub-nativo" for="pubFotoInput" aria-label="Tirar foto" title="Tirar foto"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg></label>
-          <label class="pub-nativo" for="pubVideoInput" aria-label="Gravar vídeo" title="Gravar vídeo"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-video"></use></svg></label>
-          <label class="pub-nativo" for="pubArquivo" aria-label="Escolher da galeria" title="Galeria"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-image"></use></svg></label>
+          <button type="button" class="pub-nativo" data-pub-input="pubFotoInput" aria-label="Tirar foto" title="Tirar foto"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg></button>
+          <button type="button" class="pub-nativo" data-pub-input="pubVideoInput" aria-label="Gravar vídeo" title="Gravar vídeo"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-video"></use></svg></button>
+          <button type="button" class="pub-nativo" data-pub-input="pubArquivo" aria-label="Escolher da galeria" title="Galeria"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-image"></use></svg></button>
         </div>
-        <input id="pubFotoInput" type="file" accept="image/*" capture="environment" hidden>
-        <input id="pubVideoInput" type="file" accept="video/mp4,video/webm" capture="environment" hidden>
-        <input id="pubArquivo" type="file" accept="image/*,video/mp4,video/webm" hidden>
+        <input id="pubFotoInput" type="file" accept="image/*" capture="environment" class="pub-input-oculto" aria-hidden="true" tabindex="-1">
+        <input id="pubVideoInput" type="file" accept="video/mp4,video/webm" capture="environment" class="pub-input-oculto" aria-hidden="true" tabindex="-1">
+        <input id="pubArquivo" type="file" accept="image/*,video/mp4,video/webm" class="pub-input-oculto" aria-hidden="true" tabindex="-1">
       </div>
       <section class="card" id="pubForm" hidden aria-label="Publicar">
         <div id="pubPreview"></div>
@@ -916,8 +917,8 @@ button{max-width:100%;min-width:0}
       <h2 id="hPerfil">Editar perfil</h2>
       <div class="editar-avatar"><span id="perfilFoto"></span></div>
       <div class="editar-foto-acoes">
-        <label class="btn" for="perfilArquivo" aria-label="Escolher foto" title="Escolher foto"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg></label>
-        <input id="perfilArquivo" type="file" accept="image/*" hidden>
+        <button type="button" class="btn" data-pub-input="perfilArquivo" aria-label="Escolher foto" title="Escolher foto"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg></button>
+        <input id="perfilArquivo" type="file" accept="image/*" class="pub-input-oculto" aria-hidden="true" tabindex="-1">
         <button class="sm r" id="perfilRemoverFoto" type="button" aria-label="Remover foto" title="Remover foto"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-trash"></use></svg></button>
       </div>
       <label for="perfilNome">Seu nome (aparece na fila, no ranking e no telão)</label>
@@ -4679,11 +4680,21 @@ button{max-width:100%;min-width:0}
       $("pubMenu").hidden=false;$("pubAbrir").setAttribute("aria-expanded","true");
     }
   }
-  $("pubFotoInput").addEventListener("change",tratarArquivoPub);
-  $("pubVideoInput").addEventListener("change",tratarArquivoPub);
-  $("pubArquivo").addEventListener("change",tratarArquivoPub);
+  ["pubFotoInput","pubVideoInput","pubArquivo"].forEach(function(id){
+    var inp=$(id);if(!inp)return;
+    inp.addEventListener("change",tratarArquivoPub);
+    inp.addEventListener("input",function(){if(inp.files&&inp.files.length)tratarArquivoPub({target:inp})});
+  });
   var pubAbrir=$("pubAbrir"),pubForm=$("pubForm"),pubMenu=$("pubMenu");
   if(pubAbrir&&pubMenu){pubAbrir.addEventListener("click",function(){pubMenu.hidden=!pubMenu.hidden;pubAbrir.setAttribute("aria-expanded",String(!pubMenu.hidden))})}
+  /* v144: botoes chamam a camera/galeria nativa direto no toque (label+input escondido falhava em alguns aparelhos) */
+  document.querySelectorAll("[data-pub-input]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var inp=$(b.getAttribute("data-pub-input"));if(!inp)return;
+      try{inp.value=""}catch(e){}
+      inp.click();
+    });
+  });
   $("pubPublicar").addEventListener("click",async function(){
     if(!me||!pubPendente)return;
     var btn=$("pubPublicar");btn.disabled=true;pubMsg("Publicando…");

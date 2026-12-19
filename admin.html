@@ -88,6 +88,8 @@ h2.sec2 .ic{color:var(--accent)}
 .qr-acoes{display:flex;gap:8px;flex-wrap:wrap}
 .qr-acoes button,.qr-acoes a{flex:1;min-width:96px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:10px 12px;border-radius:999px;border:1px solid rgba(255,213,79,.5);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));color:#fff;font:inherit;font-weight:800;cursor:pointer;text-decoration:none}
 .qr-acoes .prim{border:0;background:linear-gradient(135deg,#ffd54d,#ff9800);color:#3d0512}
+/* v144 painel organizador */
+.dash-grid{display:grid;gap:10px;margin-top:10px}.dash-card{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:15px 16px}.dash-card.trabalhando{border-color:rgba(80,220,140,.55)}.dash-card .t{font-weight:750;font-size:1.05rem}.dash-meta{color:var(--muted);font-size:.92rem;margin-top:3px;overflow-wrap:anywhere}.dash-nums{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.dash-nums span{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:.88rem}.pill.ok{color:#7be495;border-color:rgba(80,220,140,.6)}.pill.off{color:var(--muted);border-color:var(--line)}.pill.pend{color:var(--accent)}.pill.rev{color:var(--danger);border-color:rgba(255,138,122,.5)}.dash-card .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.dash-card .btns button{padding:8px 14px;font-size:.92rem}.versao{text-align:center;color:var(--muted);font-size:.8rem;margin-top:22px}
 </style>
 </head>
 <body>
@@ -108,7 +110,7 @@ h2.sec2 .ic{color:var(--accent)}
 <p class="muted" id="iosHint" hidden style="margin:0 0 8px">No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p>
   <p class="muted" id="instHint" hidden style="margin-top:0">Para instalar no Android: toque nos três pontinhos do Chrome e escolha “Instalar app” ou “Adicionar à tela inicial”. Se você abriu por um link do WhatsApp, abra no Chrome.</p>
 <div class="topo"><img class="logo" src="logo-cantaai.png" alt="CantaAí Karaokê"><div><h1>Painel do organizador</h1><p class="muted">CantaAí · controle da fila ao vivo</p></div></div>
-<p id="msg" role="status"></p>
+<p id="msg" role="status">Carregando painel…</p>
 
 <form id="login" hidden>
   <label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
@@ -163,17 +165,17 @@ h2.sec2 .ic{color:var(--accent)}
     <select id="localSel" hidden aria-label="Trocar de evento"></select>
     <button class="o" id="editarNomeBtn" type="button" hidden>Editar nome</button><span class="muted" id="localLink"></span>
   </div>
-  <div id="localBar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0">
-    <span class="muted" style="font-size:.82rem;letter-spacing:.06em;text-transform:uppercase">Evento</span>
-    <strong id="localNome">CantaAí Karaokê</strong>
-    <select id="localSel" hidden aria-label="Trocar de evento"></select>
-    <span class="muted" id="localLink"></span>
-  </div>
   <ul id="lista" aria-label="Fila"></ul>
   <h2 class="sec2"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>Ranking da noite</h2>
   <ol id="rk" class="rk" aria-label="Ranking"></ol>
+  <div id="dashBox" hidden>
+    <h2 class="sec2">Bares e eventos</h2>
+    <p class="muted">Quem está trabalhando agora, fila de cada evento e ações do organizador. Revogar corta o acesso na hora (inadimplência); excluir apaga o perfil do bar de vez.</p>
+    <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="o" id="dashAtualizar" type="button">Atualizar lista</button></div>
+    <div id="dashLista" class="dash-grid"><p class="muted">Carregando bares e eventos…</p></div>
+  </div>
   <div id="acessosBox" hidden>
-    <h2 class="sec2">Acessos de bares / eventos</h2>
+    <h2 class="sec2">Pedidos de acesso</h2>
     <p class="muted">Quem você aprovar entra com o login dele no telão e neste painel, sem ver os botões de zerar. Você pode revogar a qualquer momento.</p>
     <ul id="acessos"></ul>
   </div>
@@ -181,6 +183,7 @@ h2.sec2 .ic{color:var(--accent)}
     <button class="r" id="zerar" type="button"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg>Zerar ranking (novo evento)</button>
     <button class="r" id="zerarFila" type="button"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Zerar fila de cantores</button>
   </div>
+<p class="versao">v144</p>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -308,14 +311,18 @@ h2.sec2 .ic{color:var(--accent)}
     }
   });
   function fmtData(iso){try{return new Date(iso).toLocaleDateString("pt-BR")}catch(e){return ""}}
+  function comPrazo(p,ms){return Promise.race([Promise.resolve(p),new Promise(function(_,rej){setTimeout(function(){rej(new Error("tempo esgotado"))},ms)})])}
   async function show(){
     if(recuperando){abrirTrocar(true);return}
-    var s=await sb.auth.getSession();
-    if(!(s.data&&s.data.session)){login.hidden=false;painel.hidden=true;$("solicitar").hidden=true;return}
-    var o=await sb.rpc("e_organizador");
+    msg.textContent="Carregando painel…";
+    var s;
+    try{s=await comPrazo(sb.auth.getSession(),8000)}catch(e){login.hidden=false;painel.hidden=true;$("solicitar").hidden=true;msg.textContent="Demorou para carregar. Confira a internet e recarregue a página — ou entre de novo abaixo.";return}
+    if(!(s.data&&s.data.session)){login.hidden=false;painel.hidden=true;$("solicitar").hidden=true;msg.textContent="";return}
+    var o;
+    try{o=await comPrazo(sb.rpc("e_organizador"),8000)}catch(e){o={data:false,error:{message:"tempo esgotado"}}}
     souOrganizador=(o.data===true);
     if(!souOrganizador){
-      var ac=await sb.rpc("meu_acesso_evento");
+      var ac;try{ac=await comPrazo(sb.rpc("meu_acesso_evento"),8000)}catch(e){ac={data:null,error:{message:"tempo esgotado"}}}
       meuAcesso=(!ac.error&&ac.data&&ac.data[0])?ac.data[0]:null;
       var aprovado=meuAcesso&&meuAcesso.status==="aprovado"&&(!meuAcesso.expira_em||new Date(meuAcesso.expira_em)>new Date());
       if(!aprovado){
@@ -330,13 +337,13 @@ h2.sec2 .ic{color:var(--accent)}
       msg.textContent="Acesso autorizado"+(meuAcesso.nome_local?" — "+meuAcesso.nome_local:"")+(meuAcesso.expira_em?" (válido até "+fmtData(meuAcesso.expira_em)+")":"")+".";
     }
     login.hidden=true;painel.hidden=false;$("solicitar").hidden=true;
-    await carregaLocaisAdmin();
+    try{await comPrazo(carregaLocaisAdmin(),10000)}catch(e){pintaLocalAdmin()}
     if(!souOrganizador){$("zerar").hidden=true;$("zerarFila").hidden=true}
-    else{$("acessosBox").hidden=false;loadAcessos()}
+    else{$("acessosBox").hidden=false;$("dashBox").hidden=false;loadAcessos();loadDashboard()}
     if(started)return;started=true;
     load();
     sb.channel("admin").on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},load).subscribe();
-    setInterval(load,10000);setInterval(pubUpdate,4000);
+    setInterval(load,10000);setInterval(pubUpdate,4000);setInterval(function(){if(souOrganizador)loadDashboard(true)},20000);
     document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")load()});
   }
 
@@ -407,9 +414,110 @@ h2.sec2 .ic{color:var(--accent)}
     b.disabled=true;
     var r=await acessosRpc("decidir_acesso_evento",{p_user:id,p_acao:acao,p_dias:dias},12000);
     msg.textContent=r.error?("Não consegui salvar a decisão: "+(r.error.message||r.error.code||"erro")+". Rode as 3 partes do SQL acessos-v136."):(acao==="aprovar"?"Acesso aprovado.":acao==="recusar"?"Pedido recusado.":"Acesso revogado.");
-    await loadAcessos();
+    await loadAcessos();if(souOrganizador)loadDashboard(true);
     if(acao==="aprovar"&&!r.error){try{var d=r.data&&r.data[0];if(d&&d.codigo)abrirQrEvento(d.nome_local,d.codigo)}catch(e){}}
   });
+
+  /* v144: dashboard do organizador — todos os bares/eventos */
+  var dashDados=[];
+  function dashStatus(x){
+    var vencido=x.status==="aprovado"&&x.expira_em&&new Date(x.expira_em)<=new Date();
+    var trabalhando=x.venue_id==="principal"||(x.aberto&&x.ultimo_visto&&(Date.now()-new Date(x.ultimo_visto).getTime())<90000);
+    if(x.venue_id==="principal")return{rot:"seu telão principal",cls:"ok",trab:trabalhando};
+    if(vencido)return{rot:"vencido",cls:"rev",trab:false};
+    if(x.status==="pendente")return{rot:"aguardando aprovação",cls:"pend",trab:false};
+    if(x.status==="revogado")return{rot:"revogado",cls:"rev",trab:false};
+    if(x.status==="recusado")return{rot:"recusado",cls:"off",trab:false};
+    if(trabalhando)return{rot:"trabalhando agora",cls:"ok",trab:true};
+    return{rot:"aprovado · telão fechado",cls:"off",trab:false};
+  }
+  async function loadDashboard(silencioso){
+    if(!souOrganizador)return;
+    var box=$("dashLista");if(!box)return;
+    if(!silencioso)box.innerHTML='<p class="muted">Carregando bares e eventos…</p>';
+    var r=await acessosRpc("painel_organizador_eventos",undefined,10000);
+    if(r.error||!r.data){
+      /* reserva sem o SQL novo: monta da lista de acessos + locais */
+      var a=await acessosRpc("listar_acessos_admin",undefined,8000);
+      var base=[{venue_id:"principal",user_id:null,nome:"CantaAí Karaokê (principal)",email:"",codigo:"principal",status:"aprovado",expira_em:null,aberto:true,ultimo_visto:new Date().toISOString(),aguardando:0,cantando:0}];
+      if(!a.error&&a.data)a.data.forEach(function(x){base.push({venue_id:x.user_id,user_id:x.user_id,nome:x.nome_local,email:x.email,codigo:x.codigo,status:x.status,expira_em:x.expira_em,aberto:false,ultimo_visto:null,aguardando:0,cantando:0})});
+      dashDados=base;
+      if(r.error)msg.textContent="Lista parcial: rode o SQL painel-v144-parte-1-de-2.sql para ver quem está trabalhando e a fila de cada evento.";
+    }else dashDados=r.data;
+    /* garante o principal no topo e locais conhecidos */
+    locaisAdmin=dashDados.filter(function(x){return x.status==="aprovado"&&(!x.expira_em||new Date(x.expira_em)>new Date())}).map(function(x){return{venue_id:x.venue_id,nome:x.nome,codigo:x.codigo||"principal"}});
+    pintaLocalAdmin();
+    box.innerHTML=dashDados.map(function(x){
+      var st=dashStatus(x),principal=x.venue_id==="principal";
+      var h='<div class="dash-card'+(st.trab?" trabalhando":"")+'"><div class="t">'+esc(x.nome||"Bar / evento")+' <span class="pill '+st.cls+'">'+esc(st.rot)+'</span></div>';
+      h+='<div class="dash-meta">'+esc(x.email||"")+(x.codigo?" · código: "+esc(x.codigo):"")+(principal?"":(x.expira_em?" · válido até "+fmtData(x.expira_em):x.status==="aprovado"?" · sem prazo":""))+(x.ultimo_visto&&!principal?" · telão visto "+new Date(x.ultimo_visto).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"")+'</div>';
+      h+='<div class="dash-nums"><span>'+(x.aguardando||0)+' na fila</span><span>'+(x.cantando||0)+' no palco</span>'+(x.concluidas_hoje!=null?'<span>'+x.concluidas_hoje+' cantadas hoje</span>':"")+'</div>';
+      h+='<div class="btns">';
+      h+='<button data-dash="controlar" data-venue="'+esc(x.venue_id)+'">Controlar este evento</button>';
+      if(!principal)h+='<button class="o" data-qr-evento data-qr-nome="'+esc(x.nome||"")+'" data-qr-codigo="'+esc(x.codigo||slugEvento(x.nome))+'">QR</button>';
+      if(!principal&&x.user_id)h+='<button class="o" data-renomear-id="'+x.user_id+'" data-renomear-nome="'+esc(x.nome||"")+'">Editar nome</button>';
+      h+='<button class="o" data-dash="zerar-fila" data-venue="'+esc(x.venue_id)+'" data-nome="'+esc(x.nome||"")+'">Zerar fila deste evento</button>';
+      h+='<button class="o" data-dash="zerar-ranking" data-venue="'+esc(x.venue_id)+'" data-nome="'+esc(x.nome||"")+'">Zerar ranking</button>';
+      if(!principal&&x.user_id&&x.status==="aprovado")h+='<button class="r" data-dash="revogar" data-id="'+x.user_id+'" data-nome="'+esc(x.nome||"")+'">Revogar acesso</button>';
+      if(!principal&&x.user_id)h+='<button class="r" data-dash="excluir" data-id="'+x.user_id+'" data-nome="'+esc(x.nome||"")+'">Excluir perfil do bar</button>';
+      return h+'</div></div>';
+    }).join("")||'<p class="muted">Nenhum bar ou evento ainda.</p>';
+  }
+  function confirmarPalavra(palavra,texto){
+    var d=prompt(texto+"\n\nPara confirmar, digite "+palavra+":");
+    return d!=null&&d.trim().toUpperCase()===palavra;
+  }
+  document.addEventListener("click",async function(e){
+    var b=e.target.closest("button[data-dash]");if(!b||b.disabled)return;
+    var acao=b.getAttribute("data-dash"),venue=b.getAttribute("data-venue"),id=b.getAttribute("data-id"),nome=b.getAttribute("data-nome")||"este evento";
+    if(acao==="controlar"){
+      var x=dashDados.find(function(d){return d.venue_id===venue});if(!x)return;
+      localAtual={id:x.venue_id,nome:x.nome,codigo:x.codigo||"principal"};
+      try{localStorage.setItem("cantaai_local_admin",JSON.stringify(localAtual))}catch(err){}
+      pintaLocalAdmin();load();msg.textContent="Agora você está controlando: "+x.nome+". Fila, ranking e telão são só deste evento — o público dos outros não mistura.";
+      window.scrollTo({top:0,behavior:"smooth"});return;
+    }
+    if(acao==="revogar"){
+      if(!confirmarPalavra("REVOGAR","Revogar o acesso de "+nome+"? Use em caso de inadimplência: o telão e o painel dele param na hora, o evento sai da lista dos cantores e o QR para de entrar. Conta, fila e histórico ficam guardados e você pode aprovar de novo depois.")){msg.textContent="Revogação cancelada.";return}
+      b.disabled=true;
+      var r1=await acessosRpc("decidir_acesso_evento",{p_user:id,p_acao:"revogar",p_dias:0},12000);
+      msg.textContent=r1.error?("Não consegui revogar: "+(r1.error.message||"erro")+". Rode o SQL acessos-v143-reparo.sql e tente de novo."):("Acesso de "+nome+" revogado. Telão e painel dele estão bloqueados.");
+      loadAcessos();loadDashboard(true);return;
+    }
+    if(acao==="excluir"){
+      if(!confirmarPalavra("EXCLUIR","Excluir de vez o perfil de "+nome+"? Apaga o acesso, o evento, o QR, a fila e o histórico DESTE bar. O login dele deixa de existir como bar e o mesmo e-mail só volta pedindo autorização do zero. Não tem como desfazer.")){msg.textContent="Exclusão cancelada.";return}
+      b.disabled=true;msg.textContent="Excluindo o perfil de "+nome+"…";
+      var r2=await acessosRpc("excluir_perfil_bar",{p_user:id},15000);
+      if(r2.error){msg.textContent="Não consegui excluir: "+(r2.error.message||"erro")+". Rode o SQL painel-v144-parte-2-de-2.sql e tente de novo.";b.disabled=false;return}
+      if(localAtual.id===id){localAtual={id:"principal",nome:"CantaAí Karaokê",codigo:"principal"};try{localStorage.setItem("cantaai_local_admin",JSON.stringify(localAtual))}catch(err){}pintaLocalAdmin();load()}
+      msg.textContent="Perfil de "+nome+" excluído de vez.";
+      loadAcessos();loadDashboard(true);return;
+    }
+    if(acao==="zerar-fila"){
+      if(!confirmarPalavra("ZERAR","Zerar a lista de espera de "+nome+"? Remove só os pedidos aguardando DESTE evento e encerra quem está no palco dele sem nota. Os outros eventos e o público deles não são tocados. Histórico de músicas concluídas fica.")){msg.textContent="Zerar fila cancelado.";return}
+      b.disabled=true;
+      var r3=await acessosRpc("zerar_fila_evento",{p_venue:venue},15000);
+      if(r3.error){
+        /* reserva: apaga direto, só deste venue */
+        var agora=new Date().toISOString();
+        var c=await sb.from("pedidos").update({status:"concluido",concluido_em:agora}).eq("status","cantando").eq("venue_id",venue).select("id");
+        var d=await sb.from("pedidos").delete().eq("status","aguardando").eq("venue_id",venue).select("id");
+        msg.textContent=(c.error||d.error)?"Não consegui zerar a fila. Rode o SQL painel-v144-parte-2-de-2.sql e tente de novo.":("Fila de "+nome+" zerada: "+(d.data?d.data.length:0)+" aguardando removidos.");
+      }else{
+        var q=r3.data&&r3.data[0];
+        msg.textContent="Fila de "+nome+" zerada: "+(q?q.removidos:0)+" aguardando removidos"+(q&&q.encerrados?"; cantor no palco encerrado sem nota":"")+".";
+      }
+      b.disabled=false;load();loadDashboard(true);return;
+    }
+    if(acao==="zerar-ranking"){
+      if(!confirmarPalavra("ZERAR","Zerar o ranking de "+nome+"? As músicas e notas continuam no histórico, mas o ranking DESTE evento recomeça do zero. Os outros eventos não mudam.")){msg.textContent="Zerar ranking cancelado.";return}
+      b.disabled=true;
+      var r4=await acessosRpc("zerar_ranking_local",{p_venue:venue},12000);
+      msg.textContent=r4.error?"Não consegui zerar o ranking. Confira a internet e tente de novo.":("Ranking de "+nome+" zerado.");
+      b.disabled=false;loadRank();loadDashboard(true);return;
+    }
+  });
+  var dashBtn=$("dashAtualizar");if(dashBtn)dashBtn.addEventListener("click",function(){loadDashboard();loadAcessos()});
   $("pedirAcesso").addEventListener("click",async function(){
     var nome=$("nomeLocal").value.trim();
     if(!nome){$("solicitarMsg").textContent="Escreva o nome do bar ou evento.";return}
