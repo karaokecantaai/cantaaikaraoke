@@ -176,9 +176,10 @@ ol small{display:block;color:var(--muted)}
 #fsBtn{position:fixed;left:12px;top:12px;z-index:30;padding:8px 16px;font-size:.95rem;background:rgba(22,0,7,.72);border:1px solid rgba(255,216,77,.65);box-shadow:0 6px 22px rgba(0,0,0,.45);opacity:.92}
 #fsBtn:hover{opacity:1}
 .avatar{position:relative;overflow:hidden}.avatar-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.avatar-inicial{display:grid;place-items:center;width:100%;height:100%}
-</style>
+.keybtn{justify-self:end;width:52px;height:42px;padding:0;border-radius:12px;background:linear-gradient(135deg,#ffd84d,#ffb300);color:#1c0007;border:1px solid rgba(255,216,77,.75);box-shadow:0 6px 18px rgba(255,179,0,.3)}.keybtn svg{width:22px;height:22px}.senha-acoes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3M16.5 7l3 3M13.8 9.7l2.2 2.2"/></symbol></defs></svg>
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
 <button class="o" id="install" type="button" hidden style="position:fixed;top:12px;right:12px;z-index:20">Instalar como app</button>
@@ -186,20 +187,40 @@ ol small{display:block;color:var(--muted)}
 
 <main class="center" id="loginBox" hidden>
   <h1>Telão CantaAí</h1>
-  <p class="lbl">Entre com o login do organizador.</p>
+  <p class="lbl">Entre com o login do organizador ou com o login do seu bar/evento autorizado.</p>
   <form id="login" style="display:grid;gap:10px">
     <input id="em" type="email" placeholder="E-mail" autocomplete="username" required aria-label="E-mail">
     <input id="pw" type="password" placeholder="Senha" autocomplete="current-password" required aria-label="Senha">
-    <button type="submit">Entrar</button>
+    <button type="submit">Entrar</button><button class="keybtn" id="forgot" type="button" aria-label="Esqueci minha senha" title="Esqueci minha senha"><svg aria-hidden="true"><use href="#i-key"/></svg></button>
   </form>
   <p id="loginMsg" class="lbl" role="status"></p>
-  <button class="o" id="sair" type="button" hidden>Sair</button>
+  <form id="solicitar" style="display:grid;gap:10px" hidden>
+    <input id="nomeLocal" type="text" placeholder="Nome do bar / evento" maxlength="80" aria-label="Nome do bar ou evento">
+    <button type="submit">Solicitar autorização ao organizador</button>
+  </form>
+  
+<form id="recuperar" style="display:grid;gap:10px;text-align:left" hidden>
+  <h2 style="margin:0;text-align:center">Recuperar senha</h2>
+  <p class="lbl">Digite o e-mail da conta do bar/evento. Enviaremos um link para criar uma nova senha.</p>
+  <label for="recEmail">E-mail</label><input id="recEmail" type="email" autocomplete="username" required>
+  <div class="senha-acoes"><button type="submit">Enviar link</button><button class="o" id="recVoltar" type="button">Voltar</button></div>
+  <p class="lbl" id="recMsg" role="status"></p>
+</form>
+<form id="trocarSenha" style="display:grid;gap:10px;text-align:left" hidden>
+  <h2 style="margin:0;text-align:center" id="trocarTitulo">Trocar senha</h2>
+  <div id="atualWrap"><label for="senhaAtual">Senha atual</label><input id="senhaAtual" type="password" autocomplete="current-password"></div>
+  <label for="senhaNova">Nova senha (mínimo 6 caracteres)</label><input id="senhaNova" type="password" autocomplete="new-password" required>
+  <label for="senhaNova2">Repita a nova senha</label><input id="senhaNova2" type="password" autocomplete="new-password" required>
+  <div class="senha-acoes"><button type="submit">Salvar nova senha</button><button class="o" id="trocarCancelar" type="button">Cancelar</button></div>
+  <p class="lbl" id="trocarMsg" role="status"></p>
+</form>
+  <div class="senha-acoes"><button class="keybtn" id="trocarSenhaBtn" type="button" data-trocar-senha hidden aria-label="Trocar senha" title="Trocar senha"><svg aria-hidden="true"><use href="#i-key"/></svg></button><button class="o" id="sair" type="button" hidden>Sair</button></div>
 </main>
 
 <main class="center" id="start" hidden>
   <h1>Tudo pronto</h1>
   <p class="lbl">Clique uma vez para liberar o som e iniciar o karaokê neste telão.</p>
-  <button id="go" type="button">Iniciar karaokê</button>
+  <button id="go" type="button">Iniciar karaokê</button><div class="senha-acoes"><button class="keybtn" type="button" data-trocar-senha aria-label="Trocar senha" title="Trocar senha"><svg aria-hidden="true"><use href="#i-key"/></svg></button></div>
 </main>
 
 <div id="stage" hidden>
@@ -371,15 +392,45 @@ ol small{display:block;color:var(--muted)}
   if(!sb){$("loginBox").hidden=false;$("login").hidden=true;$("loginMsg").textContent=(SUPABASE_URL&&SUPABASE_KEY)?"Não foi possível carregar o sistema de login. Verifique a internet e recarregue a página.":"Preencha SUPABASE_URL e SUPABASE_KEY no início do código deste arquivo.";return}
 
   async function boot(){
+    if(recuperando){$("loginBox").hidden=false;abrirTrocar(true);return}
     var s=await sb.auth.getSession();
     if(!(s.data&&s.data.session)){$("loginBox").hidden=false;return}
     var o=await sb.rpc("e_organizador");
     if(o.data!==true){
-      $("loginBox").hidden=false;$("login").hidden=true;$("sair").hidden=false;
-      $("loginMsg").textContent="Esta conta não é de organizador. Saia e entre com o login do organizador.";return;
+      var ac=await sb.rpc("meu_acesso_evento");
+      var meu=(!ac.error&&ac.data&&ac.data[0])?ac.data[0]:null;
+      var aprovado=meu&&meu.status==="aprovado"&&(!meu.expira_em||new Date(meu.expira_em)>new Date());
+      if(!aprovado){
+        $("loginBox").hidden=false;$("login").hidden=true;$("sair").hidden=false;$("trocarSenhaBtn").hidden=false;$("solicitar").hidden=false;
+        $("loginMsg").textContent=
+          meu&&meu.status==="pendente"?"Pedido de acesso enviado. Aguarde o organizador aprovar e recarregue esta página.":
+          meu&&meu.status==="recusado"?"Seu pedido não foi aprovado pelo organizador. Fale com ele para solicitar de novo.":
+          meu&&meu.status==="revogado"?"Seu acesso foi revogado pelo organizador. Solicite uma nova autorização abaixo.":
+          meu&&meu.status==="aprovado"?"Sua autorização venceu. Solicite a renovação abaixo.":
+          ac.error?"O acesso de bar/evento ainda não foi ativado no sistema. Avise o organizador.":
+          "Esta conta ainda não tem autorização para o telão. Solicite abaixo — o organizador aprova no painel dele.";
+        return;
+      }
     }
     $("start").hidden=false;$("go").focus();
   }
+  var login=$("login");
+
+  /* ---------- v115: esqueci / trocar senha (bar, evento e organizador) ---------- */
+  var recuperando=/type=recovery/.test(location.hash||"");
+  function abrirRecuperar(){$("recEmail").value=$("em").value||"";login.hidden=true;$("solicitar").hidden=true;$("sair").hidden=true;$("trocarSenhaBtn").hidden=true;$("recuperar").hidden=false;$("trocarSenha").hidden=true;$("recEmail").focus()}
+  function abrirTrocar(rec){recuperando=!!rec;$("trocarTitulo").textContent=rec?"Crie uma nova senha":"Trocar senha";$("atualWrap").hidden=!!rec;$("senhaAtual").required=!rec;login.hidden=true;$("recuperar").hidden=true;$("trocarSenha").hidden=false;$("loginBox").hidden=false;$("start").hidden=true;$("solicitar").hidden=true;$("sair").hidden=true;$("trocarSenhaBtn").hidden=true;$("senhaNova").focus()}
+  $("forgot").addEventListener("click",abrirRecuperar);
+  $("recVoltar").addEventListener("click",function(){$("recuperar").hidden=true;login.hidden=false});
+  $("recuperar").addEventListener("submit",async function(e){e.preventDefault();var em=$("recEmail").value.trim();if(!em){$("recMsg").textContent="Digite o e-mail da conta.";return}var b=this.querySelector("button[type=submit]");b.disabled=true;var r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split("#")[0]});b.disabled=false;$("recMsg").textContent=r.error?"Não consegui enviar agora. Confira o e-mail e tente de novo.":"Se esse e-mail tiver conta, enviamos um link para criar uma nova senha. Veja também a caixa de spam."});
+  document.querySelectorAll("[data-trocar-senha]").forEach(function(b){b.addEventListener("click",function(){abrirTrocar(false)})});
+  $("trocarCancelar").addEventListener("click",function(){if(recuperando){history.replaceState(null,"",location.pathname+location.search)}location.reload()});
+  $("trocarSenha").addEventListener("submit",async function(e){e.preventDefault();var a=$("senhaNova").value,b=$("senhaNova2").value;if(a.length<6){$("trocarMsg").textContent="A senha precisa ter pelo menos 6 caracteres.";return}if(a!==b){$("trocarMsg").textContent="As senhas não são iguais.";return}var btn=this.querySelector("button[type=submit]");btn.disabled=true;
+    if(!recuperando){var u=await sb.auth.getUser();var em=u.data&&u.data.user&&u.data.user.email;var chk=await sb.auth.signInWithPassword({email:em,password:$("senhaAtual").value});if(chk.error){btn.disabled=false;$("trocarMsg").textContent="Senha atual incorreta.";return}}
+    var r=await sb.auth.updateUser({password:a});btn.disabled=false;
+    if(r.error){$("trocarMsg").textContent=/same|different/i.test(r.error.message||"")?"Escolha uma senha diferente da anterior.":"Não foi possível salvar. Peça um novo link de recuperação.";return}
+    $("trocarMsg").textContent="Senha alterada com sucesso!";history.replaceState(null,"",location.pathname+location.search);setTimeout(function(){location.reload()},900)});
+  sb.auth.onAuthStateChange(function(ev){if(ev==="PASSWORD_RECOVERY")abrirTrocar(true)});
   $("login").addEventListener("submit",async function(e){
     e.preventDefault();
     var r=await sb.auth.signInWithPassword({email:$("em").value,password:$("pw").value});
@@ -387,6 +438,13 @@ ol small{display:block;color:var(--muted)}
     location.reload();
   });
   $("sair").addEventListener("click",async function(){await sb.auth.signOut();location.reload()});
+  $("solicitar").addEventListener("submit",async function(e){
+    e.preventDefault();
+    var nome=$("nomeLocal").value.trim();
+    if(!nome){$("loginMsg").textContent="Escreva o nome do bar ou evento.";return}
+    var r=await sb.rpc("solicitar_acesso_evento",{p_nome_local:nome});
+    $("loginMsg").textContent=r.error?"Não consegui enviar o pedido. Confira a internet e tente de novo.":"Pedido enviado! Aguarde o organizador aprovar e recarregue esta página.";
+  });
 
   $("go").addEventListener("click",function(){
     started=true;$("start").hidden=true;$("stage").hidden=false;pintaFsBtn();setTimeout(pintaFsBtn,600);$("install").hidden=true;$("qrRank").hidden=false;keepAwake();cursorIdle();

@@ -73,8 +73,8 @@ h2.sec2 .ic{color:var(--accent)}
 #telaoPanel{margin:12px 0}
 #telaoFrame{width:100%;height:70vh;border:1px solid var(--line);border-radius:18px;background:#0d0207;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .avatar{position:relative;overflow:hidden}.avatar-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.avatar-inicial{display:grid;place-items:center;width:100%;height:100%}
-@media(max-width:520px){body{padding:16px 13px 30px}.topo .logo{width:52px;height:52px}h1{font-size:1.28rem}li .btns button{flex:1}}
-</style>
+.acesso{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:18px}.acesso .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 12px;font:inherit}.pill{display:inline-block;padding:1px 10px;border-radius:999px;border:1px solid rgba(255,194,51,.55);color:var(--accent);font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}@media(max-width:520px){body{padding:16px 13px 30px}.topo .logo{width:52px;height:52px}h1{font-size:1.28rem}li .btns button{flex:1}}
+.keybtn{width:48px;height:40px;padding:0;border-radius:12px;background:linear-gradient(135deg,#ffd84d,#ffb300);color:var(--ink);border:1px solid rgba(255,216,77,.7);box-shadow:0 6px 18px rgba(255,179,0,.28)}.keybtn .ic{width:21px;height:21px}.login-acoes{display:flex;align-items:center;gap:10px}.senha-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:18px}.senha-card .btns{display:flex;gap:8px;flex-wrap:wrap}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -88,7 +88,7 @@ h2.sec2 .ic{color:var(--accent)}
 <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 20c.6-3.2 3-5 6-5s5.4 1.8 6 5M16 5.6a3.5 3.5 0 0 1 0 5.9M17.8 15.3c1.8.7 2.9 2.3 3.2 4.7"/></symbol>
 <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></symbol>
 <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9a8 8 0 1 1-.6 6"/><path d="M4 4.5V9h4.5"/></symbol>
-</defs></svg>
+<symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3M16.5 7l3 3M13.8 9.7l2.2 2.2"/></symbol></defs></svg>
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <button class="o" id="install" type="button" hidden style="position:fixed;top:12px;right:12px;z-index:20"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Instalar como app</button>
 <p class="muted" id="iosHint" hidden style="margin:0 0 8px">No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p>
@@ -99,15 +99,45 @@ h2.sec2 .ic{color:var(--accent)}
 <form id="login" hidden>
   <label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
   <label for="pw">Senha</label><input id="pw" type="password" autocomplete="current-password" required>
-  <button type="submit"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Entrar</button>
+  <div class="login-acoes"><button type="submit"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Entrar</button><button class="keybtn" id="forgot" type="button" aria-label="Esqueci minha senha" title="Esqueci minha senha"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg></button></div>
 </form>
 
+<form id="recuperar" class="senha-card" hidden>
+  <h2 class="sec2" style="margin-top:0">Recuperar senha</h2>
+  <p class="muted">Digite o e-mail da conta do bar/evento. Enviaremos um link para criar uma nova senha.</p>
+  <label for="recEmail">E-mail</label><input id="recEmail" type="email" autocomplete="username" required>
+  <div class="btns"><button type="submit">Enviar link</button><button class="o" id="recVoltar" type="button">Voltar</button></div>
+  <p class="muted" id="recMsg" role="status"></p>
+</form>
+<form id="trocarSenha" class="senha-card" hidden>
+  <h2 class="sec2" style="margin-top:0" id="trocarTitulo">Trocar senha</h2>
+  <div id="atualWrap"><label for="senhaAtual">Senha atual</label><input id="senhaAtual" type="password" autocomplete="current-password"></div>
+  <label for="senhaNova">Nova senha (mínimo 6 caracteres)</label><input id="senhaNova" type="password" autocomplete="new-password" required>
+  <label for="senhaNova2">Repita a nova senha</label><input id="senhaNova2" type="password" autocomplete="new-password" required>
+  <div class="btns"><button type="submit">Salvar nova senha</button><button class="o" id="trocarCancelar" type="button">Cancelar</button></div>
+  <p class="muted" id="trocarMsg" role="status"></p>
+</form>
+
+<section id="solicitar" class="acesso" hidden>
+  <h2 class="sec2" style="margin-top:0">Acesso de bar / evento</h2>
+  <p class="muted" id="solicitarTxt">Você entrou com seu próprio login. Para usar o telão e este painel, peça a autorização do organizador — ele aprova no painel dele.</p>
+  <label for="nomeLocal">Nome do bar / evento</label>
+  <input id="nomeLocal" type="text" placeholder="Ex.: Bar do Zé" maxlength="80">
+  <div class="btns"><button id="pedirAcesso" type="button">Solicitar autorização</button><button class="keybtn" type="button" data-trocar-senha aria-label="Trocar senha" title="Trocar senha"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg></button><button class="o" id="sairSolicitar" type="button">Sair</button></div>
+  <p class="muted" id="solicitarMsg" role="status"></p>
+</section>
+
 <section id="painel" hidden>
-  <div class="bar"><strong id="cont"></strong><span class="acoes"><button class="o" id="teladoBtn" type="button" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-monitor"/></svg>Telão</button><button class="o" id="telaoFullBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>Tela cheia</button><button class="o" id="telaoAbaBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-monitor"/></svg>Abrir em aba</button><button class="o" id="sair" type="button"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg>Sair</button></span></div>
+  <div class="bar"><strong id="cont"></strong><span class="acoes"><button class="o" id="teladoBtn" type="button" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-monitor"/></svg>Telão</button><button class="o" id="telaoFullBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>Tela cheia</button><button class="o" id="telaoAbaBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-monitor"/></svg>Abrir em aba</button><button class="keybtn" type="button" data-trocar-senha aria-label="Trocar senha" title="Trocar senha"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg></button><button class="o" id="sair" type="button"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg>Sair</button></span></div>
   <div id="telaoPanel" hidden><iframe id="telaoFrame" data-src="tv.html" title="Telão CantaAí" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
   <ul id="lista" aria-label="Fila"></ul>
   <h2 class="sec2"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>Ranking da noite</h2>
   <ol id="rk" class="rk" aria-label="Ranking"></ol>
+  <div id="acessosBox" hidden>
+    <h2 class="sec2">Acessos de bares / eventos</h2>
+    <p class="muted">Quem você aprovar entra com o login dele no telão e neste painel, sem ver os botões de zerar. Você pode revogar a qualquer momento.</p>
+    <ul id="acessos"></ul>
+  </div>
   <div class="zerarbtns">
     <button class="r" id="zerar" type="button"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg>Zerar ranking (novo evento)</button>
     <button class="r" id="zerarFila" type="button"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Zerar fila de cantores</button>
@@ -209,22 +239,87 @@ h2.sec2 .ic{color:var(--accent)}
     var r=v.data&&v.data[0];
     el.innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>'+((r&&r.total>0)?("Público ao vivo: média "+fmt(r.media)+" ("+r.total+(r.total===1?" voto)":" votos)")):"Público ao vivo: sem votos ainda")+'</span>';
   }
+  var souOrganizador=false,meuAcesso=null;
+  function fmtData(iso){try{return new Date(iso).toLocaleDateString("pt-BR")}catch(e){return ""}}
   async function show(){
+    if(recuperando){abrirTrocar(true);return}
     var s=await sb.auth.getSession();
-    if(!(s.data&&s.data.session)){login.hidden=false;painel.hidden=true;return}
+    if(!(s.data&&s.data.session)){login.hidden=false;painel.hidden=true;$("solicitar").hidden=true;return}
     var o=await sb.rpc("e_organizador");
-    if(o.data!==true){
-      login.hidden=true;painel.hidden=false;lista.innerHTML="";
-      ["teladoBtn","telaoFullBtn","telaoAbaBtn","telaoPanel","rk","zerar","zerarFila","cont"].forEach(function(id){var el=$(id);if(el)el.hidden=true});
-      msg.textContent="Esta conta não é de organizador. Saia e entre com o login do organizador.";return;
+    souOrganizador=(o.data===true);
+    if(!souOrganizador){
+      var ac=await sb.rpc("meu_acesso_evento");
+      meuAcesso=(!ac.error&&ac.data&&ac.data[0])?ac.data[0]:null;
+      var aprovado=meuAcesso&&meuAcesso.status==="aprovado"&&(!meuAcesso.expira_em||new Date(meuAcesso.expira_em)>new Date());
+      if(!aprovado){
+        login.hidden=true;painel.hidden=true;$("solicitar").hidden=false;
+        if(meuAcesso&&meuAcesso.status==="pendente"){$("solicitarTxt").textContent="Pedido enviado"+(meuAcesso.nome_local?" ("+meuAcesso.nome_local+")":"")+". Aguarde o organizador aprovar — depois é só recarregar esta página.";$("pedirAcesso").textContent="Reenviar pedido"}
+        else if(meuAcesso&&meuAcesso.status==="recusado")$("solicitarTxt").textContent="Seu pedido não foi aprovado pelo organizador. Fale com ele e, se ele autorizar, solicite de novo.";
+        else if(meuAcesso&&meuAcesso.status==="revogado")$("solicitarTxt").textContent="Seu acesso foi revogado pelo organizador. Para voltar a usar, solicite uma nova autorização.";
+        else if(meuAcesso&&meuAcesso.status==="aprovado")$("solicitarTxt").textContent="Sua autorização venceu"+(meuAcesso.expira_em?" em "+fmtData(meuAcesso.expira_em):"")+". Solicite a renovação ao organizador.";
+        else if(ac.error)$("solicitarTxt").textContent="O acesso de bar/evento ainda não foi ativado no sistema. Avise o organizador.";
+        return;
+      }
+      msg.textContent="Acesso autorizado"+(meuAcesso.nome_local?" — "+meuAcesso.nome_local:"")+(meuAcesso.expira_em?" (válido até "+fmtData(meuAcesso.expira_em)+")":"")+".";
     }
-    login.hidden=true;painel.hidden=false;
+    login.hidden=true;painel.hidden=false;$("solicitar").hidden=true;
+    if(!souOrganizador){$("zerar").hidden=true;$("zerarFila").hidden=true}
+    else{$("acessosBox").hidden=false;loadAcessos()}
     if(started)return;started=true;
     load();
     sb.channel("admin").on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},load).subscribe();
     setInterval(load,10000);setInterval(pubUpdate,4000);
     document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")load()});
   }
+  async function loadAcessos(){
+    var r=await sb.from("acessos_evento").select("*").order("criado_em",{ascending:false});
+    var ul=$("acessos");if(r.error){ul.innerHTML='<li class="muted">Ative o acesso de bares rodando o SQL acessos-evento.sql no Supabase.</li>';return}
+    if(!r.data.length){ul.innerHTML='<li class="muted">Nenhum pedido de acesso ainda.</li>';return}
+    ul.innerHTML=r.data.map(function(x){
+      var vencido=x.status==="aprovado"&&x.expira_em&&new Date(x.expira_em)<=new Date();
+      var rot=vencido?"vencido":x.status;
+      var h='<li><div class="t">'+esc(x.nome_local||"Bar / evento")+' <span class="pill">'+esc(rot)+'</span></div><div class="muted">'+esc(x.email||"")+(x.expira_em?" · válido até "+fmtData(x.expira_em):x.status==="aprovado"?" · sem prazo":"")+'</div><div class="btns">';
+      if(x.status!=="aprovado"||vencido)h+='<select id="dias-'+x.user_id+'" aria-label="Validade"><option value="1">1 dia</option><option value="7" selected>7 dias</option><option value="30">30 dias</option><option value="0">Sem prazo</option></select><button data-ac="aprovar" data-id="'+x.user_id+'">Aprovar</button>';
+      if(x.status==="pendente")h+='<button class="r" data-ac="recusar" data-id="'+x.user_id+'">Recusar</button>';
+      if(x.status==="aprovado"&&!vencido)h+='<button class="r" data-ac="revogar" data-id="'+x.user_id+'">Revogar</button>';
+      return h+'</div></li>';
+    }).join("");
+  }
+  document.addEventListener("click",async function(e){
+    var b=e.target.closest("button[data-ac]");if(!b||b.disabled)return;
+    var id=b.getAttribute("data-id"),acao=b.getAttribute("data-ac");
+    var sel=$("dias-"+id),dias=sel?Number(sel.value):7;
+    b.disabled=true;
+    var r=await sb.rpc("decidir_acesso_evento",{p_user:id,p_acao:acao,p_dias:dias});
+    msg.textContent=r.error?"Não consegui salvar a decisão. Confira a internet e tente de novo.":(acao==="aprovar"?"Acesso aprovado.":acao==="recusar"?"Pedido recusado.":"Acesso revogado.");
+    loadAcessos();
+  });
+  $("pedirAcesso").addEventListener("click",async function(){
+    var nome=$("nomeLocal").value.trim();
+    if(!nome){$("solicitarMsg").textContent="Escreva o nome do bar ou evento.";return}
+    this.disabled=true;
+    var r=await sb.rpc("solicitar_acesso_evento",{p_nome_local:nome});
+    this.disabled=false;
+    $("solicitarMsg").textContent=r.error?"Não consegui enviar o pedido. Confira a internet e tente de novo.":"Pedido enviado! Aguarde o organizador aprovar e recarregue esta página.";
+    if(!r.error)setTimeout(show,600);
+  });
+  $("sairSolicitar").addEventListener("click",async function(){await sb.auth.signOut();location.reload()});
+
+  /* ---------- v115: esqueci / trocar senha (bar, evento e organizador) ---------- */
+  var recuperando=/type=recovery/.test(location.hash||"");
+  function abrirRecuperar(){$("recEmail").value=$("em").value||"";login.hidden=true;$("recuperar").hidden=false;$("trocarSenha").hidden=true;$("recEmail").focus()}
+  function abrirTrocar(rec){recuperando=!!rec;$("trocarTitulo").textContent=rec?"Crie uma nova senha":"Trocar senha";$("atualWrap").hidden=!!rec;$("senhaAtual").required=!rec;login.hidden=true;$("recuperar").hidden=true;$("trocarSenha").hidden=false;painel.hidden=true;$("solicitar").hidden=true;$("senhaNova").focus()}
+  $("forgot").addEventListener("click",abrirRecuperar);
+  $("recVoltar").addEventListener("click",function(){$("recuperar").hidden=true;login.hidden=false});
+  $("recuperar").addEventListener("submit",async function(e){e.preventDefault();var em=$("recEmail").value.trim();if(!em){$("recMsg").textContent="Digite o e-mail da conta.";return}var b=this.querySelector("button[type=submit]");b.disabled=true;var r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href.split("#")[0]});b.disabled=false;$("recMsg").textContent=r.error?"Não consegui enviar agora. Confira o e-mail e tente de novo.":"Se esse e-mail tiver conta, enviamos um link para criar uma nova senha. Veja também a caixa de spam."});
+  document.querySelectorAll("[data-trocar-senha]").forEach(function(b){b.addEventListener("click",function(){abrirTrocar(false)})});
+  $("trocarCancelar").addEventListener("click",function(){if(recuperando){history.replaceState(null,"",location.pathname+location.search)}location.reload()});
+  $("trocarSenha").addEventListener("submit",async function(e){e.preventDefault();var a=$("senhaNova").value,b=$("senhaNova2").value;if(a.length<6){$("trocarMsg").textContent="A senha precisa ter pelo menos 6 caracteres.";return}if(a!==b){$("trocarMsg").textContent="As senhas não são iguais.";return}var btn=this.querySelector("button[type=submit]");btn.disabled=true;
+    if(!recuperando){var u=await sb.auth.getUser();var em=u.data&&u.data.user&&u.data.user.email;var chk=await sb.auth.signInWithPassword({email:em,password:$("senhaAtual").value});if(chk.error){btn.disabled=false;$("trocarMsg").textContent="Senha atual incorreta.";return}}
+    var r=await sb.auth.updateUser({password:a});btn.disabled=false;
+    if(r.error){$("trocarMsg").textContent=/same|different/i.test(r.error.message||"")?"Escolha uma senha diferente da anterior.":"Não foi possível salvar. Peça um novo link de recuperação.";return}
+    $("trocarMsg").textContent="Senha alterada com sucesso!";history.replaceState(null,"",location.pathname+location.search);setTimeout(function(){location.reload()},900)});
+  sb.auth.onAuthStateChange(function(ev){if(ev==="PASSWORD_RECOVERY")abrirTrocar(true)});
   login.addEventListener("submit",async function(e){
     e.preventDefault();
     var r=await sb.auth.signInWithPassword({email:$("em").value,password:$("pw").value});
