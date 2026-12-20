@@ -597,6 +597,17 @@ html{scroll-behavior:auto}
 .btn-acessos-org .acessos-txt{text-align:left;line-height:1.2}
 #acessosOverlay{position:fixed;inset:0;z-index:999;overflow-y:auto;padding:14px;background:radial-gradient(90% 50% at 15% 0%,rgba(255,64,129,.28),transparent 60%),radial-gradient(80% 45% at 90% 5%,rgba(0,229,255,.18),transparent 60%),linear-gradient(180deg,#4a0a22,#240512)}
 #acessosOverlay .wrap{max-width:560px;margin:0 auto}
+.gear-tabs{display:flex;gap:8px;margin:0 0 16px;padding:5px;border:1px solid rgba(255,213,79,.35);border-radius:999px;background:rgba(0,0,0,.35)}
+.gear-tabs button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;color:#f3e3ee;font:inherit;font-weight:800;cursor:pointer}
+.gear-tabs button.ativa{background:linear-gradient(135deg,#ffd54f,#ff9800);color:#2a1200}
+#adminPane .acesso-acoes button.perigo{border-color:rgba(255,82,82,.6);color:#ffb3b3}
+#adminConf{position:fixed;inset:0;z-index:1001;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.65)}
+#adminConf[hidden]{display:none}
+#adminConf .caixa{width:min(440px,100%);border:1px solid rgba(255,213,79,.5);border-radius:20px;padding:20px;background:#2b0716;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+#adminConf .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+#adminConf button{min-height:46px;border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;cursor:pointer}
+#adminConfSim{border:0;background:linear-gradient(135deg,#ff5252,#d32f2f);color:#fff}
+#adminConfNao{border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff}
 .acesso-card{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,213,79,.35);border-radius:18px;padding:14px;margin-bottom:12px}
 .acesso-card .t{font-weight:900;font-size:1.05rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .acesso-pill{font-size:.72rem;font-weight:900;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,213,79,.5);color:#ffe9a8}
@@ -867,12 +878,29 @@ button{max-width:100%;min-width:0}
   <div id="acessosOverlay" hidden role="dialog" aria-label="Acessos de bares e eventos">
     <div class="wrap">
       <button class="voltar" id="acessosVoltar" type="button" aria-label="Voltar" title="Voltar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-back"></use></svg></button>
-      <h2 style="margin:0 0 6px">Acessos de bares / eventos</h2>
-      <p class="muted" style="margin:0 0 14px">Quem você aprovar entra com o login dele no telão e no painel, sem os botões de zerar. Você pode revogar a qualquer momento.</p>
-      <p class="msg" id="acessosMsg" role="status"></p>
-      <div id="acessosLista"><p class="muted">Carregando pedidos…</p></div><p class="muted" style="text-align:center;font-size:.75rem;opacity:.6">v147</p>
+      <h2 style="margin:0 0 12px">Organizador</h2>
+      <div class="gear-tabs" role="tablist" aria-label="Organizador">
+        <button type="button" id="gearTabAcessos" class="ativa" role="tab" aria-selected="true">Acessos</button>
+        <button type="button" id="gearTabAdmin" role="tab" aria-selected="false">Admin</button>
+      </div>
+      <div id="acessosPane">
+        <p class="muted" style="margin:0 0 14px">Quem você aprovar entra com o login dele no telão e no painel, sem os botões de zerar. Você pode revogar a qualquer momento.</p>
+        <p class="msg" id="acessosMsg" role="status"></p>
+        <div id="acessosLista"><p class="muted">Carregando pedidos…</p></div>
+      </div>
+      <div id="adminPane" hidden>
+        <p class="muted" style="margin:0 0 14px">Controle direto pela engrenagem: bares e eventos, telão principal, fila e ranking de cada evento, sem misturar públicos.</p>
+        <p class="msg" id="adminMsg" role="status"></p>
+        <div id="adminPrincipal"></div>
+        <div class="acesso-acoes" style="margin:0 0 14px"><button type="button" data-admin-atualizar>Atualizar</button></div>
+        <div id="adminAgora"></div>
+        <div id="adminBares"><p class="muted">Carregando bares e eventos…</p></div>
+        <div id="adminControle"></div>
+      </div>
+      <p class="muted" style="text-align:center;font-size:.75rem;opacity:.6">v155</p>
     </div>
   </div>
+  <div id="adminConf" hidden role="alertdialog" aria-modal="true"><div class="caixa"><h3 id="adminConfTitulo" style="margin:0 0 8px"></h3><p id="adminConfTexto" class="muted" style="margin:0"></p><div class="acoes"><button type="button" id="adminConfSim">Confirmo</button><button type="button" id="adminConfNao">Cancelar</button></div></div></div>
   <div id="conversaOverlay" hidden role="dialog" aria-label="Conversa">
     <div class="wrap">
       <div class="chat-topo">
@@ -994,7 +1022,7 @@ button{max-width:100%;min-width:0}
   var ctrl=("AbortController" in window)?new AbortController():null;
   var timer=ctrl?setTimeout(function(){ctrl.abort()},10000):null;
   try{
-   var r=await fetch(URL_+caminho,Object.assign({headers:{apikey:KEY_,Authorization:"Bearer "+t,"Content-Type":"application/json"}},opcoes||{},{signal:ctrl?ctrl.signal:undefined}));
+   var r=await fetch(URL_+caminho,Object.assign({headers:Object.assign({apikey:KEY_,Authorization:"Bearer "+t,"Content-Type":"application/json"},(opcoes&&opcoes.prefer)?{Prefer:opcoes.prefer}:{})},opcoes||{},{signal:ctrl?ctrl.signal:undefined}));
    var txt=await r.text(),dados=null;try{dados=txt?JSON.parse(txt):null}catch(e){}
    if(!r.ok){var msg=(dados&&(dados.message||dados.msg||dados.hint))||txt||("HTTP "+r.status);
     var cod=(dados&&dados.code)||("HTTP "+r.status);throw new Error(cod+": "+msg)}
@@ -1040,7 +1068,7 @@ button{max-width:100%;min-width:0}
   if(e){e.preventDefault();e.stopPropagation()}
   var ov=document.getElementById("acessosOverlay");
   if(ov){ov.hidden=false;ov.scrollTop=0}
-  carregar();
+  trocarAbaGear(false);
   return false};
  document.addEventListener("click",function(e){
   var t=e.target;if(!t.closest)return;
@@ -1081,6 +1109,204 @@ button{max-width:100%;min-width:0}
    var o=document.getElementById("acessosOverlay");if(o)o.hidden=true;
   }
  },true);
+ /* v154: aba Admin dentro da engrenagem — controles do painel, so organizador */
+ var adminBares=[],adminPrincipalAtivo=null,adminSel={id:"principal",nome:"CantaAí Karaokê (principal)",codigo:"principal"},adminConfRes=null;
+ function adminMsg(t){var m=document.getElementById("adminMsg");if(m)m.textContent=t||""}
+ function adminConfirmar(titulo,texto,botao){return new Promise(function(res){adminConfRes=res;
+  document.getElementById("adminConfTitulo").textContent=titulo;
+  document.getElementById("adminConfTexto").textContent=texto;
+  document.getElementById("adminConfSim").textContent=botao;
+  document.getElementById("adminConf").hidden=false;})}
+ function adminFecharConf(v){document.getElementById("adminConf").hidden=true;
+  if(adminConfRes){var r=adminConfRes;adminConfRes=null;r(v)}}
+ function rpc(nome,args){return rest("/rest/v1/rpc/"+nome,{method:"POST",body:JSON.stringify(args||{})})}
+ function trocarAbaGear(admin){
+  document.getElementById("acessosPane").hidden=!!admin;
+  document.getElementById("adminPane").hidden=!admin;
+  var a=document.getElementById("gearTabAcessos"),b=document.getElementById("gearTabAdmin");
+  a.classList.toggle("ativa",!admin);b.classList.toggle("ativa",!!admin);
+  a.setAttribute("aria-selected",String(!admin));b.setAttribute("aria-selected",String(!!admin));
+  if(admin)carregarAdmin();else carregar();}
+ window.cantaaiAbrirAdmin=function(e){if(e){e.preventDefault();e.stopPropagation()}
+  var ov=document.getElementById("acessosOverlay");if(ov){ov.hidden=false;ov.scrollTop=0}
+  trocarAbaGear(true);return false};
+ function statusAdmin(b){
+  if(b.venue_id==="principal"){
+   if(adminPrincipalAtivo===false)return["Inativo","revogado"];
+   var vp=b.ultimo_visto?new Date(b.ultimo_visto).getTime():0;
+   if(b.aberto&&Date.now()-vp<120000)return["Trabalhando agora","aprovado"];
+   return["Telão principal","aprovado"];}
+  if(b.status==="pendente")return["Aguardando aprovação","pendente"];
+  if(b.status==="revogado")return["Revogado","revogado"];
+  if(b.status==="recusado")return["Recusado","revogado"];
+  if(b.expira_em&&new Date(b.expira_em)<=new Date())return["Vencido","revogado"];
+  var visto=b.ultimo_visto?new Date(b.ultimo_visto).getTime():0;
+  if(b.aberto&&Date.now()-visto<120000)return["Trabalhando agora","aprovado"];
+  return["Aprovado · telão fechado",""];}
+ function renderAdminPrincipal(){
+  var el=document.getElementById("adminPrincipal");if(!el)return;
+  if(adminPrincipalAtivo===null){el.innerHTML='<div class="acesso-card"><div class="t">Telão principal</div><div class="muted">Não consegui conferir o estado. Rode o SQL telao-principal-v152.sql e toque em Atualizar.</div></div>';return}
+  el.innerHTML='<div class="acesso-card"><div class="t">Telão principal <span class="acesso-pill '+(adminPrincipalAtivo?"aprovado":"revogado")+'">'+(adminPrincipalAtivo?"Ativo":"Inativo")+'</span></div>'
+   +'<div class="muted">'+(adminPrincipalAtivo?"Cantores entram na fila principal normalmente.":"Ninguém entra na fila principal; bares independentes não são afetados. Fila e histórico guardados.")+'</div>'
+   +'<div class="acesso-acoes"><button type="button" class="'+(adminPrincipalAtivo?"recusar":"aprovar")+'" data-admin-principal>'+(adminPrincipalAtivo?"Inativar telão principal":"Ativar telão principal")+'</button></div></div>';}
+ function renderAdminBares(){
+  var agora=document.getElementById("adminAgora"),lista=document.getElementById("adminBares");
+  var trab=adminBares.filter(function(b){return statusAdmin(b)[0]==="Trabalhando agora"});
+  agora.innerHTML=trab.length?'<div class="acesso-card"><div class="t">Acontecendo agora</div>'+trab.map(function(b){
+    return '<div class="muted" style="margin-top:6px"><strong>'+esc(b.nome)+'</strong> · fila '+(b.aguardando||0)+' · palco '+(b.cantando||0)
+     +' <button type="button" data-admin-acao="controlar" data-admin-id="'+esc(b.venue_id)+'" style="margin-left:6px">Controlar</button></div>'}).join("")+"</div>"
+   :'<div class="acesso-card"><div class="t">Nenhum evento acontecendo agora</div><div class="muted">Quando um telão abrir, aparece aqui como trabalhando agora.</div></div>';
+  if(!adminBares.length){lista.innerHTML='<p class="muted">Nenhum bar/evento ainda.</p>';return}
+  lista.innerHTML=adminBares.map(function(b){
+   var st=statusAdmin(b),principal=b.venue_id==="principal",selAqui=adminSel.id===String(b.venue_id);
+   var h='<div class="acesso-card"><div class="t">'+esc(b.nome)+' <span class="acesso-pill '+esc(st[1])+'">'+esc(st[0])+'</span>'+(selAqui?' <span class="acesso-pill pendente">Controlando</span>':"")+'</div>'
+    +(b.email?'<div class="muted">'+esc(b.email)+'</div>':"")
+    +(b.expira_em?'<div class="muted">Validade até '+new Date(b.expira_em).toLocaleDateString("pt-BR")+'</div>':"")
+    +'<div class="muted">Fila: '+(b.aguardando||0)+' · No palco: '+(b.cantando||0)+' · Cantadas hoje: '+(b.concluidas_hoje||0)+'</div>'
+    +'<div class="acesso-acoes">';
+   if(b.status==="pendente"){
+    h+='<span class="muted">Pedido pendente — aprove na aba Acessos.</span>';
+   }else{
+    h+='<button type="button" class="aprovar" data-admin-acao="controlar" data-admin-id="'+esc(b.venue_id)+'">Controlar este evento</button>'
+     +'<button type="button" data-admin-acao="qr" data-admin-id="'+esc(b.codigo||"")+'">Link/QR</button>'
+     +'<button type="button" data-admin-acao="zerarfila" data-admin-id="'+esc(b.venue_id)+'" data-admin-nome="'+esc(b.nome)+'">Zerar fila</button>'
+     +'<button type="button" data-admin-acao="zerarranking" data-admin-id="'+esc(b.venue_id)+'" data-admin-nome="'+esc(b.nome)+'">Zerar ranking</button>';
+    if(!principal){
+     if(b.status==="aprovado")h+='<button type="button" class="recusar" data-admin-acao="revogar" data-admin-id="'+b.user_id+'" data-admin-nome="'+esc(b.nome)+'">Revogar acesso</button>';
+     h+='<button type="button" class="recusar" data-admin-acao="excluir" data-admin-id="'+b.user_id+'" data-admin-nome="'+esc(b.nome)+'">Excluir perfil</button>';
+    }}
+   return h+'</div></div>'}).join("");}
+ async function carregarAdminControle(){
+  var el=document.getElementById("adminControle");if(!el)return;
+  el.innerHTML='<div class="acesso-card"><div class="t">Fila — '+esc(adminSel.nome)+'</div><div class="muted">Somente o público deste evento. Carregando…</div></div>';
+  try{
+   var res=await Promise.allSettled([
+    rest("/rest/v1/pedidos?select=id,musica,status,nome&venue_id=eq."+encodeURIComponent(adminSel.id)+"&status=in.(aguardando,cantando)&order=id.asc"),
+    rest("/rest/v1/ranking?select=posicao,nome,media,apresentacoes&venue_id=eq."+encodeURIComponent(adminSel.id)+"&order=posicao.asc&limit=10")]);
+   var rows=res[0].status==="fulfilled"&&Array.isArray(res[0].value)?res[0].value:[];
+   var rk=res[1].status==="fulfilled"&&Array.isArray(res[1].value)?res[1].value:[];
+   function item(r,tag){return '<div style="margin-top:10px"><strong>'+esc(r.musica||"Música")+'</strong>'+(tag?' <span class="acesso-pill aprovado">'+tag+'</span>':"")
+    +(r.nome?'<div class="muted">'+esc(r.nome)+'</div>':"")
+    +'<div class="acesso-acoes">'+(r.status==="cantando"
+      ?'<button type="button" class="aprovar" data-admin-fila="concluir" data-admin-id="'+r.id+'">Concluir</button>'
+      :'<button type="button" class="aprovar" data-admin-fila="chamar" data-admin-id="'+r.id+'">Chamar ao palco</button>')
+    +'<button type="button" class="recusar" data-admin-fila="remover" data-admin-id="'+r.id+'">Remover</button></div></div>'}
+   var palco=rows.filter(function(r){return r.status==="cantando"});
+   var espera=rows.filter(function(r){return r.status==="aguardando"});
+   el.innerHTML='<div class="acesso-card"><div class="t">Fila — '+esc(adminSel.nome)+'</div>'
+    +'<div class="muted">Somente o público deste evento.</div>'
+    +((palco.map(function(r){return item(r,"No palco")}).join("")
+      +(espera.length?'<p class="muted" style="margin:14px 0 0">Lista de espera ('+espera.length+')</p>'+espera.map(function(r){return item(r,"")}).join(""):""))
+      ||'<p class="muted">Fila vazia neste evento.</p>')
+    +'<div class="acesso-acoes" style="margin-top:14px"><button type="button" data-admin-telao>Abrir telão</button>'
+    +'<button type="button" data-admin-acao="zerarfila" data-admin-id="'+esc(adminSel.id)+'" data-admin-nome="'+esc(adminSel.nome)+'">Zerar fila deste evento</button>'
+    +'<button type="button" data-admin-acao="zerarranking" data-admin-id="'+esc(adminSel.id)+'" data-admin-nome="'+esc(adminSel.nome)+'">Zerar ranking deste evento</button></div>'
+    +'<div class="t" style="margin-top:16px">Ranking da noite</div>'
+    +(rk.length?'<ol style="margin:8px 0 0;padding-left:22px">'+rk.map(function(r){
+       return '<li><strong>'+esc(r.nome||"Cantor")+'</strong> · '+(r.media!=null?Number(r.media).toFixed(1).replace(".",","):"—")+' · '+(r.apresentacoes||0)+' música(s)</li>'}).join("")+"</ol>"
+      :'<p class="muted">Ainda sem notas neste evento.</p>')
+    +'</div>';
+  }catch(e){el.innerHTML='<div class="acesso-card"><div class="muted">Não consegui carregar a fila: '+esc(e.message)+'</div></div>'}}
+ async function carregarAdmin(){
+  var lista=document.getElementById("adminBares");
+  if(lista&&!adminBares.length)lista.innerHTML='<p class="muted">Carregando bares e eventos…</p>';
+  try{
+   var org=await rpc("e_organizador");
+   if(org!==true)throw new Error("NAO_ORGANIZADOR: esta conta não foi confirmada como organizador pelo banco.");
+   var res=await Promise.allSettled([rpc("painel_organizador_eventos"),rpc("estado_telao_principal")]);
+   if(res[0].status!=="fulfilled")throw res[0].reason;
+   adminBares=Array.isArray(res[0].value)?res[0].value:[];
+   adminPrincipalAtivo=res[1].status==="fulfilled"?res[1].value!==false:null;
+   renderAdminPrincipal();renderAdminBares();carregarAdminControle();
+  }catch(e){
+   if(lista)lista.innerHTML=erroHtml("Não consegui carregar o Admin.",(e&&e.message)||"erro desconhecido");
+  }}
+ async function adminAcao(a,id,nome,btn){
+  if(btn)btn.disabled=true;
+  try{
+   if(a==="controlar"){
+    var b=adminBares.find(function(x){return String(x.venue_id)===String(id)});
+    if(b)adminSel={id:String(b.venue_id),nome:b.nome,codigo:b.codigo||""};
+    adminMsg("Controlando: "+adminSel.nome);renderAdminBares();carregarAdminControle();return;}
+   if(a==="qr"){
+    var link=location.origin+location.pathname.replace(/app\.html$/,"app.html")+"?local="+encodeURIComponent(id);
+    try{await navigator.clipboard.writeText(link);adminMsg("Link do evento copiado: "+link)}
+    catch(e){prompt("Link do evento (QR aponta para ele):",link)}
+    return;}
+   if(a==="revogar"){
+    if(!await adminConfirmar("Revogar acesso?","Revogar o acesso de "+nome+" (inadimplência)? O telão e o painel dele param na hora. A conta e o histórico ficam guardados.","Confirmo que quero revogar"))return;
+    await rpc("decidir_acesso_evento",{p_user:id,p_acao:"revogar",p_dias:0});adminMsg("Acesso revogado.");}
+   else if(a==="excluir"){
+    if(!await adminConfirmar("Excluir perfil?","Excluir o perfil de "+nome+" de vez? Acesso, evento, QR, fila e histórico serão apagados.","Confirmo que quero excluir"))return;
+    await rpc("excluir_perfil_bar",{p_user:id});adminMsg("Perfil do bar excluído.");}
+   else if(a==="zerarfila"){
+    if(!await adminConfirmar("Zerar a fila?","Zerar a lista de espera de "+nome+"? Vale só para este evento; os outros não são afetados.","Confirmo que quero zerar"))return;
+    var z=await rpc("zerar_fila_evento",{p_venue:id});var zz=Array.isArray(z)?z[0]:z;
+    adminMsg("Fila zerada: "+nome+(zz?" ("+(zz.removidos||0)+" da espera removido(s), "+(zz.encerrados||0)+" no palco encerrado(s)).":"."));}
+   else if(a==="zerarranking"){
+    if(!await adminConfirmar("Zerar o ranking?","Zerar o ranking de "+nome+"? Vale só para este evento; os outros não são afetados.","Confirmo que quero zerar"))return;
+    await rpc("zerar_ranking_local",{p_venue:id});
+    adminMsg("Ranking zerado: "+nome+". Só contam músicas concluídas a partir de agora.");}
+   carregarAdmin();
+  }catch(e){adminMsg("Não consegui: "+((e&&e.message)||"erro"))}
+  finally{if(btn)btn.disabled=false}}
+ document.addEventListener("click",function(e){
+  var t=e.target;if(!t.closest)return;
+  if(t.closest("[data-abrir-admin]")){window.cantaaiAbrirAdmin(e);return}
+  if(t.closest("#gearTabAdmin")){e.preventDefault();trocarAbaGear(true);return}
+  if(t.closest("#gearTabAcessos")){e.preventDefault();trocarAbaGear(false);return}
+  if(t.closest("#adminConfSim")){adminFecharConf(true);return}
+  if(t.closest("#adminConfNao")||t.id==="adminConf"){adminFecharConf(false);return}
+  if(t.closest("[data-admin-atualizar]")){adminMsg("Atualizando…");carregarAdmin();return}
+  if(t.closest("[data-admin-telao]")){
+   var q=adminSel.codigo&&adminSel.codigo!=="principal"?"?local="+encodeURIComponent(adminSel.codigo):"";
+   window.open("tv.html"+q,"_blank");return}
+  if(t.closest("[data-admin-principal]")){
+   var btn=t.closest("[data-admin-principal]");
+   if(adminPrincipalAtivo===null)return;
+   var ativar=!adminPrincipalAtivo;
+   adminConfirmar(ativar?"Ativar o telão principal?":"Inativar o telão principal?",
+    ativar?"O evento principal volta ao normal, sem perder fila nem histórico."
+          :"Ninguém entra na fila principal e o evento aparece bloqueado no app dos cantores. Bares e eventos independentes continuam normais. A fila e o histórico ficam guardados.",
+    ativar?"Confirmo que quero ativar":"Confirmo que quero inativar").then(function(ok){
+     if(!ok)return;btn.disabled=true;
+     rpc("definir_telao_principal_ativo",{p_ativo:ativar}).then(function(d){
+      adminPrincipalAtivo=d===true;
+      adminMsg(adminPrincipalAtivo?"Telão principal ativado.":"Telão principal inativado.");
+      renderAdminPrincipal();carregarAdmin();
+     }).catch(function(err){adminMsg("Não consegui: "+err.message+" — rode o SQL telao-principal-v152.sql no Supabase.");renderAdminPrincipal()});
+    });
+   return}
+  var f=t.closest("[data-admin-fila]");
+  if(f){e.preventDefault();if(f.disabled)return;f.disabled=true;
+   var id=f.getAttribute("data-admin-id"),acao=f.getAttribute("data-admin-fila"),agora=new Date().toISOString();
+   var fazer=function(){
+    if(acao==="chamar"){
+     return rest("/rest/v1/pedidos?venue_id=eq."+encodeURIComponent(adminSel.id)+"&status=eq.cantando",
+       {method:"PATCH",prefer:"return=minimal",body:JSON.stringify({status:"concluido",concluido_em:agora})})
+      .then(function(){return rest("/rest/v1/pedidos?id=eq."+id+"&venue_id=eq."+encodeURIComponent(adminSel.id),
+       {method:"PATCH",prefer:"return=minimal",body:JSON.stringify({status:"cantando",fila_seq:null})})})
+      .then(function(){adminMsg("Cantor chamado ao palco.")});}
+    if(acao==="concluir"){
+     return rest("/rest/v1/pedidos?id=eq."+id+"&venue_id=eq."+encodeURIComponent(adminSel.id),
+       {method:"PATCH",prefer:"return=minimal",body:JSON.stringify({status:"concluido",concluido_em:agora})})
+      .then(function(){adminMsg("Música concluída.")});}
+    return rest("/rest/v1/pedidos?id=eq."+id+"&venue_id=eq."+encodeURIComponent(adminSel.id),
+      {method:"DELETE",prefer:"return=minimal"})
+     .then(function(){adminMsg("Pedido removido.")});};
+   var ini=acao==="remover"
+     ?adminConfirmar("Remover da fila?","Remover este pedido da fila de "+adminSel.nome+"?","Confirmo que quero remover")
+     :Promise.resolve(true);
+   ini.then(function(ok){if(!ok)return;return fazer()})
+    .then(function(){carregarAdminControle();carregarAdmin()})
+    .catch(function(err){adminMsg("Não consegui: "+((err&&err.message)||"erro"))})
+    .finally(function(){f.disabled=false});
+   return}
+  var b=t.closest("[data-admin-acao]");
+  if(b){e.preventDefault();e.stopPropagation();
+   adminAcao(b.getAttribute("data-admin-acao"),b.getAttribute("data-admin-id"),b.getAttribute("data-admin-nome")||"",b);}
+ },true);
+
  mostrarEngrenagemSeOrganizador();
  /* v147: camera+ do Feed — abrir/fechar independente do script principal.
     Tocou: abre Tirar foto / Gravar video / Galeria (labels nativos). */
@@ -3466,7 +3692,7 @@ button{max-width:100%;min-width:0}
       +'<div class="social-nome">'+esc(nomePerfil(autorRow(uid)))+'</div>'
       +(meu?'<div class="editar-dica">Toque na foto para editar ✏️</div>':"")
       +estiloPillHtml(d.estilo)
-      +(meu&&(souOrganizadorApp||organizadorCache(uid))?'<button type="button" class="btn-acessos-org" data-abrir-acessos aria-label="Acessos de bares e eventos"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-gear"></use></svg><span class="acessos-txt">Acessos de bares / eventos<small>Aprovar, recusar ou revogar pedidos</small></span><span class="badge" data-acessos-badge hidden>0</span></button>':"");
+       +"";
     if(!meu)h+='<div class="perfil-acoes">'+botaoSeguirHtml(uid)
       +'<button type="button" class="btn-direct-perfil" data-direct="'+esc(uid)+'" aria-label="Direct — enviar mensagem" title="Direct"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg>'
       +(directPremium===false?'<span class="cadeado" aria-hidden="true"><svg class="ico-svg" focusable="false"><use href="#i-lock"></use></svg></span>':"")
