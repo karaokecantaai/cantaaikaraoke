@@ -33,6 +33,31 @@ ol.rk{padding-left:1.4em}ol.rk li{padding:5px 0;border-bottom:1px solid rgba(255
 .confBtns{display:flex;flex-direction:column;gap:9px;margin-top:20px}
 .confBtns button{width:100%;padding:13px 17px}
 button.perigo{background:linear-gradient(135deg,#ff9a86,#f0563f);color:#2b0600}
+/* v157: eventos fechados, toque abre um de cada vez */
+.evento-cab{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:0;color:inherit;font:inherit;padding:2px 0;cursor:pointer;min-height:48px;border-radius:12px}
+.evento-cab .evento-resumo{flex:1;min-width:0}.evento-seta{flex:none;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;font-size:1.15rem;transition:transform .18s}
+.card.aberto .evento-seta{transform:rotate(180deg)}.evento-corpo{margin-top:10px}.evento-corpo[hidden]{display:none!important}
+/* v156: botoes do painel em grade compacta */
+.card .btns,#zerarBox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+.card .btns button,#zerarBox button{width:100%;min-width:0;min-height:44px;padding:9px 8px;border-radius:14px;font-size:.9rem;line-height:1.15;text-align:center;white-space:normal;overflow-wrap:break-word}
+.card .btns button[data-a="controlar"],#principalBtn{grid-column:1/-1}
+.card .btns select{grid-column:1/-1;width:100%;min-height:44px;border-radius:14px}
+@media(max-width:374px){body{padding:16px 10px 36px}.card{padding:13px}.card .btns button,#zerarBox button{font-size:.85rem;padding:8px 6px}}
+
+/* v158: botoes profissionais e minimalistas — vidro, borda dourada fina, altura uniforme */
+.card{background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border-color:rgba(255,213,79,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+button{height:44px;min-height:44px;padding:0 16px;border-radius:13px;border:1px solid rgba(255,213,79,.62);background:linear-gradient(135deg,#ffd968,#ffb52e);color:#2a1400;font-size:.92rem;font-weight:750;letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 18px rgba(255,181,46,.20);transition:background .15s,border-color .15s,transform .1s}
+button:active{transform:scale(.985)}
+button.o{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.035));border-color:rgba(255,213,79,.38);color:#fff8ec;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 14px rgba(0,0,0,.22)}
+button.r{background:linear-gradient(180deg,rgba(255,138,122,.10),rgba(255,138,122,.03));border-color:rgba(255,138,122,.42);color:#ffb8ab;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.card .btns button,#zerarBox button{height:44px;min-height:44px;padding:0 8px;border-radius:13px;font-size:.9rem;font-weight:720}
+.card .btns select{height:44px;min-height:44px;border-radius:13px;border:1px solid rgba(255,213,79,.38);background:rgba(16,2,9,.72);color:#ffe9a8;font-weight:700}
+.evento-seta{width:32px;height:32px;border-color:rgba(255,213,79,.38);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:#ffe9a8;font-size:1rem}
+.bar .btns button{padding:0 14px}
+.confCaixa{border-color:rgba(255,213,79,.38);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03)),#2a0a16}
+.confBtns button{height:46px;padding:0 17px;border-radius:13px}
+button.perigo{background:linear-gradient(180deg,rgba(255,138,122,.22),rgba(255,138,122,.08));border-color:rgba(255,138,122,.55);color:#ffd9d2;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+@media(max-width:374px){.card .btns button,#zerarBox button{font-size:.85rem;padding:0 6px}}
 </style></head><body>
 <div class="topo"><img src="logo-cantaai.png" alt="CantaAí"><div><h1>Painel do organizador</h1><p class="mut" style="margin:2px 0 0">CantaAí · bares, eventos e fila ao vivo</p></div></div>
 <p id="msg" role="status"></p>
@@ -96,13 +121,13 @@ button.perigo{background:linear-gradient(135deg,#ff9a86,#f0563f);color:#2b0600}
 <div class="confCaixa"><h2 id="confTitulo"></h2><p id="confTexto"></p>
 <div class="confBtns"><button class="perigo" id="confSim" type="button"></button>
 <button class="o" id="confNao" type="button">Cancelar</button></div></div></div>
-<p class="versao">v155 · painel novo</p>
+<p class="versao">v158 · painel novo</p>
 
 <script>
 "use strict";
 var URLB="https://kslruxyvunrqemydcypm.supabase.co",KEY="sb_publishable_a_NNO4c1SjRIlt5arTEKQA_JCsMVtld";
 var $=function(id){return document.getElementById(id)};
-var sess=null,org=false,meu=null,bares=[],principalAtivo=null,sel={id:"principal",nome:"CantaAí Karaokê (principal)",codigo:"principal"};
+var sess=null,org=false,meu=null,bares=[],abertoId=null,principalAtivo=null,sel={id:"principal",nome:"CantaAí Karaokê (principal)",codigo:"principal"};
 try{sess=JSON.parse(localStorage.getItem("cantaai_painel_sess")||"null")}catch(e){}
 function esc(s){return String(s==null?"":s).replace(/[&<>\"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function msg(t){$("msg").textContent=t||"";if(t)$("msg").scrollIntoView({behavior:"smooth",block:"center"})}
@@ -198,11 +223,12 @@ function renderBares(){
   if(!bares.length){$("bares").innerHTML='<p class="mut">Nenhum bar/evento ainda.</p>';return}
   $("bares").innerHTML=bares.map(function(b){
     var st=statusBar(b),principal=b.venue_id==="principal",selAqui=sel.id===String(b.venue_id);
-    var h='<div class="card'+(st[0]==="Trabalhando agora"?" trab":"")+(selAqui?" sel":"")+'">'
-      +'<div class="t">'+esc(b.nome)+'<span class="pill '+st[1]+'">'+st[0]+'</span>'+(selAqui?'<span class="pill pend">Controlando</span>':"")+'</div>'
+    var aberto=abertoId===String(b.venue_id);
+    var h='<div class="card'+(st[0]==="Trabalhando agora"?" trab":"")+(selAqui?" sel":"")+(aberto?" aberto":"")+'">'
+      +'<button type="button" class="evento-cab" data-toggle="'+esc(b.venue_id)+'" aria-expanded="'+aberto+'"><span class="evento-resumo"><span class="t">'+esc(b.nome)+'<span class="pill '+st[1]+'">'+st[0]+'</span>'+(selAqui?'<span class="pill pend">Controlando</span>':"")+'</span><span class="nums"><span>Fila: '+(b.aguardando||0)+'</span><span>No palco: '+(b.cantando||0)+'</span><span>Cantadas hoje: '+(b.concluidas_hoje||0)+'</span></span></span><span class="evento-seta" aria-hidden="true">⌄</span></button>'
+      +'<div class="evento-corpo"'+(aberto?'':' hidden')+'>'
       +(b.email?'<div class="meta">'+esc(b.email)+'</div>':"")
       +(b.expira_em?'<div class="meta">Validade até '+new Date(b.expira_em).toLocaleDateString("pt-BR")+'</div>':"")
-      +'<div class="nums"><span>Fila: '+(b.aguardando||0)+'</span><span>No palco: '+(b.cantando||0)+'</span><span>Cantadas hoje: '+(b.concluidas_hoje||0)+'</span></div>'
       +'<div class="btns">';
     if(b.status==="pendente"){
       h+='<select id="dias-'+b.user_id+'" aria-label="Validade"><option value="1">1 dia</option><option value="7" selected>7 dias</option><option value="30">30 dias</option><option value="0">Sem prazo</option></select>'
@@ -219,7 +245,7 @@ function renderBares(){
         h+='<button class="r" data-a="excluir" data-id="'+b.user_id+'" data-nome="'+esc(b.nome)+'">Excluir perfil</button>';
       }
     }
-    return h+"</div></div>";
+    return h+"</div></div></div>";
   }).join("");
 }
 function renderPrincipal(){
@@ -328,6 +354,7 @@ async function acaoBar(a,id,nome,btn){
 }
 document.addEventListener("click",async function(ev){
   var b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.toggle){abertoId=abertoId===b.dataset.toggle?null:b.dataset.toggle;renderBares();return}
   if(b.dataset.a)return acaoBar(b.dataset.a,b.dataset.id,b.dataset.nome,b);
   if(b.dataset.f){
     b.disabled=true;

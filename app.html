@@ -684,6 +684,39 @@ button{max-width:100%;min-width:0}
 .pub-launcher{pointer-events:auto!important}
 #pubAbrir,.pub-nativo{pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;position:relative;z-index:31}
 #pubAbrir svg,#pubAbrir .pub-mais,.pub-nativo svg{pointer-events:none!important}
+/* v157: eventos fechados, toque abre um de cada vez */
+#acessosOverlay .evento-cab{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:0;color:inherit;font:inherit;padding:2px 0;cursor:pointer;min-height:48px}
+#acessosOverlay .evento-cab .evento-resumo{flex:1;min-width:0}
+#acessosOverlay .evento-seta{flex:none;width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(255,213,79,.45);border-radius:50%;font-size:1.15rem;transition:transform .18s}
+#acessosOverlay .acesso-card.aberto .evento-seta{transform:rotate(180deg)}
+#acessosOverlay .evento-corpo{margin-top:10px}
+#acessosOverlay .evento-corpo[hidden]{display:none!important}
+/* v156: botoes da engrenagem em grade compacta, sem sobrepor no celular */
+#acessosOverlay .acesso-acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+#acessosOverlay .acesso-acoes button,#acessosOverlay .acesso-acoes select{width:100%;min-width:0;min-height:44px;padding:9px 8px;border-radius:14px;font-size:.88rem;line-height:1.15;text-align:center;white-space:normal;overflow-wrap:break-word}
+#acessosOverlay .acesso-acoes select{grid-column:1/-1}
+#acessosOverlay .acesso-acoes button[data-admin-acao="controlar"],#acessosOverlay .acesso-acoes button[data-admin-principal],#acessosOverlay .acesso-acoes button[data-admin-atualizar],#acessosOverlay .acesso-acoes button[data-admin-telao]{grid-column:1/-1}
+#acessosOverlay .acesso-card{padding:14px}
+@media(max-width:374px){#acessosOverlay{padding:10px}#acessosOverlay .acesso-card{padding:12px}#acessosOverlay .acesso-acoes{gap:7px}#acessosOverlay .acesso-acoes button{font-size:.84rem;padding:8px 6px}}
+
+/* v158: botoes do Admin profissionais e minimalistas — vidro, borda dourada fina, altura uniforme */
+#acessosOverlay .acesso-card{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border:1px solid rgba(255,213,79,.28);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+#acessosOverlay .gear-tabs{padding:4px;gap:4px;border:1px solid rgba(255,213,79,.32);background:rgba(10,1,5,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#acessosOverlay .gear-tabs button{min-height:42px;font-size:.92rem;font-weight:750;letter-spacing:.01em;color:#f6e8d8}
+#acessosOverlay .gear-tabs button.ativa{background:linear-gradient(135deg,#ffd968,#ffb52e);color:#2a1400;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+#acessosOverlay .evento-seta{width:32px;height:32px;border:1px solid rgba(255,213,79,.38);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));color:#ffe9a8;font-size:1rem}
+#acessosOverlay .acesso-acoes{gap:8px}
+#acessosOverlay .acesso-acoes button,#acessosOverlay .acesso-acoes select{height:44px;min-height:44px;padding:0 10px;border-radius:13px;border:1px solid rgba(255,213,79,.38);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.035));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff8ec;font-size:.88rem;font-weight:720;letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 14px rgba(0,0,0,.22);transition:background .15s,border-color .15s,transform .1s}
+#acessosOverlay .acesso-acoes button:active{transform:scale(.985);background:linear-gradient(180deg,rgba(255,213,79,.22),rgba(255,213,79,.08));border-color:rgba(255,213,79,.65)}
+#acessosOverlay .acesso-acoes button.aprovar{border:1px solid rgba(255,213,79,.65);background:linear-gradient(135deg,#ffd968,#ffb52e);color:#2a1400;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 18px rgba(255,181,46,.25)}
+#acessosOverlay .acesso-acoes button.recusar,#acessosOverlay .acesso-acoes button.perigo{border-color:rgba(255,138,122,.42);background:linear-gradient(180deg,rgba(255,138,122,.10),rgba(255,138,122,.03));color:#ffb8ab;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+#acessosOverlay .acesso-acoes select{font-weight:700;color:#ffe9a8}
+#acessosOverlay .acesso-pill{border-width:1px;font-weight:800}
+#adminConf .caixa{border:1px solid rgba(255,213,79,.38);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03)),#2b0716}
+#adminConf button{height:46px;border-radius:13px;font-size:.92rem;font-weight:750}
+#adminConfSim{border:1px solid rgba(255,138,122,.55);background:linear-gradient(180deg,rgba(255,138,122,.22),rgba(255,138,122,.08));color:#ffd9d2}
+#adminConfNao{border:1px solid rgba(255,213,79,.38);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.035));color:#fff8ec}
+@media(max-width:374px){#acessosOverlay .acesso-acoes button{font-size:.84rem;padding:0 6px}}
 </style>
 </head>
 <body>
@@ -897,7 +930,7 @@ button{max-width:100%;min-width:0}
         <div id="adminBares"><p class="muted">Carregando bares e eventos…</p></div>
         <div id="adminControle"></div>
       </div>
-      <p class="muted" style="text-align:center;font-size:.75rem;opacity:.6">v155</p>
+      <p class="muted" style="text-align:center;font-size:.75rem;opacity:.6">v158</p>
     </div>
   </div>
   <div id="adminConf" hidden role="alertdialog" aria-modal="true"><div class="caixa"><h3 id="adminConfTitulo" style="margin:0 0 8px"></h3><p id="adminConfTexto" class="muted" style="margin:0"></p><div class="acoes"><button type="button" id="adminConfSim">Confirmo</button><button type="button" id="adminConfNao">Cancelar</button></div></div></div>
@@ -1110,7 +1143,7 @@ button{max-width:100%;min-width:0}
   }
  },true);
  /* v154: aba Admin dentro da engrenagem — controles do painel, so organizador */
- var adminBares=[],adminPrincipalAtivo=null,adminSel={id:"principal",nome:"CantaAí Karaokê (principal)",codigo:"principal"},adminConfRes=null;
+ var adminBares=[],adminAberto=null,adminPrincipalAtivo=null,adminSel={id:"principal",nome:"CantaAí Karaokê (principal)",codigo:"principal"},adminConfRes=null;
  function adminMsg(t){var m=document.getElementById("adminMsg");if(m)m.textContent=t||""}
  function adminConfirmar(titulo,texto,botao){return new Promise(function(res){adminConfRes=res;
   document.getElementById("adminConfTitulo").textContent=titulo;
@@ -1158,11 +1191,11 @@ button{max-width:100%;min-width:0}
    :'<div class="acesso-card"><div class="t">Nenhum evento acontecendo agora</div><div class="muted">Quando um telão abrir, aparece aqui como trabalhando agora.</div></div>';
   if(!adminBares.length){lista.innerHTML='<p class="muted">Nenhum bar/evento ainda.</p>';return}
   lista.innerHTML=adminBares.map(function(b){
-   var st=statusAdmin(b),principal=b.venue_id==="principal",selAqui=adminSel.id===String(b.venue_id);
-   var h='<div class="acesso-card"><div class="t">'+esc(b.nome)+' <span class="acesso-pill '+esc(st[1])+'">'+esc(st[0])+'</span>'+(selAqui?' <span class="acesso-pill pendente">Controlando</span>':"")+'</div>'
+   var st=statusAdmin(b),principal=b.venue_id==="principal",selAqui=adminSel.id===String(b.venue_id),aberto=adminAberto===String(b.venue_id);
+   var h='<div class="acesso-card'+(aberto?' aberto':'')+'"><button type="button" class="evento-cab" data-admin-toggle="'+esc(b.venue_id)+'" aria-expanded="'+aberto+'"><span class="evento-resumo"><span class="t">'+esc(b.nome)+' <span class="acesso-pill '+esc(st[1])+'">'+esc(st[0])+'</span>'+(selAqui?' <span class="acesso-pill pendente">Controlando</span>':"")+'</span><span class="muted" style="display:block">Fila: '+(b.aguardando||0)+' · No palco: '+(b.cantando||0)+' · Cantadas hoje: '+(b.concluidas_hoje||0)+'</span></span><span class="evento-seta" aria-hidden="true">⌄</span></button>'
+    +'<div class="evento-corpo"'+(aberto?'':' hidden')+'>'
     +(b.email?'<div class="muted">'+esc(b.email)+'</div>':"")
     +(b.expira_em?'<div class="muted">Validade até '+new Date(b.expira_em).toLocaleDateString("pt-BR")+'</div>':"")
-    +'<div class="muted">Fila: '+(b.aguardando||0)+' · No palco: '+(b.cantando||0)+' · Cantadas hoje: '+(b.concluidas_hoje||0)+'</div>'
     +'<div class="acesso-acoes">';
    if(b.status==="pendente"){
     h+='<span class="muted">Pedido pendente — aprove na aba Acessos.</span>';
@@ -1175,7 +1208,7 @@ button{max-width:100%;min-width:0}
      if(b.status==="aprovado")h+='<button type="button" class="recusar" data-admin-acao="revogar" data-admin-id="'+b.user_id+'" data-admin-nome="'+esc(b.nome)+'">Revogar acesso</button>';
      h+='<button type="button" class="recusar" data-admin-acao="excluir" data-admin-id="'+b.user_id+'" data-admin-nome="'+esc(b.nome)+'">Excluir perfil</button>';
     }}
-   return h+'</div></div>'}).join("");}
+   return h+'</div></div></div>'}).join("");}
  async function carregarAdminControle(){
   var el=document.getElementById("adminControle");if(!el)return;
   el.innerHTML='<div class="acesso-card"><div class="t">Fila — '+esc(adminSel.nome)+'</div><div class="muted">Somente o público deste evento. Carregando…</div></div>';
@@ -1302,6 +1335,8 @@ button{max-width:100%;min-width:0}
     .catch(function(err){adminMsg("Não consegui: "+((err&&err.message)||"erro"))})
     .finally(function(){f.disabled=false});
    return}
+  var tg=t.closest("[data-admin-toggle]");
+  if(tg){e.preventDefault();var tid=tg.getAttribute("data-admin-toggle");adminAberto=adminAberto===tid?null:tid;renderAdminBares();return}
   var b=t.closest("[data-admin-acao]");
   if(b){e.preventDefault();e.stopPropagation();
    adminAcao(b.getAttribute("data-admin-acao"),b.getAttribute("data-admin-id"),b.getAttribute("data-admin-nome")||"",b);}
