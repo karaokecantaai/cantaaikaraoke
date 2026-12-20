@@ -702,10 +702,10 @@ button{max-width:100%;min-width:0}
       <button type="button" id="tSign" aria-pressed="false">Criar conta</button>
     </div>
     <form id="form" novalidate>
-      <div id="nmWrap" hidden><label for="nm">Seu nome (aparece no telão)</label><input id="nm" maxlength="20" autocomplete="nickname" placeholder="Como vão te chamar no telão"></div>
-      <label for="em">E-mail</label><input id="em" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com">
+      <div id="nmWrap" hidden><label for="nm">Seu nome (aparece no telão)</label><input id="nm" name="nome" type="text" maxlength="20" autocomplete="name" autocapitalize="words" placeholder="Como vão te chamar no telão"></div>
+      <label for="em">E-mail</label><input id="em" name="username" type="email" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="voce@email.com">
       <label for="pw">Senha</label>
-      <div class="senha-wrap"><input id="pw" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"><button id="verSenha" type="button" aria-label="Mostrar senha" aria-pressed="false"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-eye"></use></svg></button></div>
+      <div class="senha-wrap"><input id="pw" name="password" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"><button id="verSenha" type="button" aria-label="Mostrar senha" aria-pressed="false"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-eye"></use></svg></button></div>
       <button class="link" id="forgot" type="button" aria-label="Esqueci minha senha" title="Esqueci minha senha"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-key"></use></svg></button>
       <p class="err" id="err" role="alert"></p>
       <button class="btn full" id="go" type="submit" aria-label="Entrar e cantar" title="Entrar e cantar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-mic"></use></svg></button>
@@ -724,7 +724,7 @@ button{max-width:100%;min-width:0}
     <h2 id="hRec">Recuperar senha</h2>
     <p class="muted" style="margin-top:0">Digite o e-mail da sua conta. Enviaremos um link para criar uma nova senha.</p>
     <form id="recForm" novalidate>
-      <label for="rem">E-mail</label><input id="rem" type="email" autocomplete="email" inputmode="email">
+      <label for="rem">E-mail</label><input id="rem" name="username" type="email" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false">
       <p class="msg" id="rmsg" role="status"></p>
       <button class="btn full" id="rgo" type="submit" aria-label="Enviar link" title="Enviar link"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-mail"></use></svg></button>
     </form>
@@ -734,8 +734,8 @@ button{max-width:100%;min-width:0}
   <section class="card glow" id="newBox" hidden aria-labelledby="hNew">
     <h2 id="hNew">Crie uma nova senha</h2>
     <form id="newForm" novalidate>
-      <label for="np1">Nova senha (mínimo 6 caracteres)</label><input id="np1" type="password" autocomplete="new-password">
-      <label for="np2">Repita a nova senha</label><input id="np2" type="password" autocomplete="new-password">
+      <label for="np1">Nova senha (mínimo 6 caracteres)</label><input id="np1" name="new-password" type="password" autocomplete="new-password">
+      <label for="np2">Repita a nova senha</label><input id="np2" name="new-password-confirm" type="password" autocomplete="new-password">
       <p class="err" id="nerr" role="alert"></p>
       <button class="btn full" type="submit" aria-label="Salvar nova senha" title="Salvar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button>
     </form>
@@ -786,7 +786,7 @@ button{max-width:100%;min-width:0}
     <section class="card" aria-labelledby="hSearch">
       <h2 id="hSearch">Escolha sua música</h2>
       <div class="row">
-        <input id="busca" type="search" placeholder="Música, artista ou link do YouTube" autocomplete="off" enterkeyhint="search" aria-label="Buscar música ou artista">
+        <input id="busca" name="q-musica" type="search" inputmode="search" autocorrect="off" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Música, artista ou link do YouTube" autocomplete="off" enterkeyhint="search" aria-label="Buscar música ou artista">
         <button class="btn" id="buscar" type="button" aria-label="Buscar" title="Buscar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></button>
       </div>
       <p class="msg" id="msg" role="status"></p>
@@ -822,7 +822,7 @@ button{max-width:100%;min-width:0}
       <section class="card" id="pubForm" hidden aria-label="Publicar">
         <div id="pubPreview"></div>
         <label for="pubLegenda">Descrição</label>
-        <textarea id="pubLegenda" maxlength="300" rows="3" placeholder="Conta como foi o show… marque com @"></textarea>
+        <textarea id="pubLegenda" name="legenda" maxlength="300" rows="3" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Conta como foi o show… marque com @"></textarea>
         <button class="btn full" id="pubPublicar" type="button" disabled aria-label="Publicar" title="Publicar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg></button>
         <p class="msg" id="pubMsg" role="status"></p>
       </section>
@@ -852,7 +852,7 @@ button{max-width:100%;min-width:0}
     <div class="wrap">
       <button class="voltar" id="membrosVoltar" type="button" aria-label="Voltar" title="Voltar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-back"></use></svg></button>
       <h2 id="membrosTitulo" style="margin:0 0 12px">Membros</h2>
-      <div class="membros-busca"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg><input id="buscaMembros" type="search" placeholder="Buscar cantor pelo nome…" autocomplete="off" aria-label="Buscar cantor pelo nome"></div>
+      <div class="membros-busca"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg><input id="buscaMembros" name="q-cantor" type="search" inputmode="search" autocorrect="off" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Buscar cantor pelo nome…" autocomplete="off" aria-label="Buscar cantor pelo nome"></div>
       <div id="membrosLista"><p class="muted">Carregando membros…</p></div>
     </div>
   </div>
@@ -860,7 +860,7 @@ button{max-width:100%;min-width:0}
     <div class="wrap">
       <button class="voltar" id="directVoltar" type="button" aria-label="Voltar" title="Voltar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-back"></use></svg></button>
       <h2 style="margin:0 0 12px">Direct</h2>
-      <div class="membros-busca"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg><input id="buscaDirect" type="search" placeholder="Buscar cantor para conversar…" autocomplete="off" aria-label="Buscar cantor para conversar"></div>
+      <div class="membros-busca"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg><input id="buscaDirect" name="q-conversa" type="search" inputmode="search" autocorrect="off" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Buscar cantor para conversar…" autocomplete="off" aria-label="Buscar cantor para conversar"></div>
       <div id="directLista"><p class="muted">Carregando conversas…</p></div>
     </div>
   </div>
@@ -889,7 +889,7 @@ button{max-width:100%;min-width:0}
       <p class="msg" id="chatMsg" role="status"></p>
       <div id="chatLock"></div>
       <div class="chat-enviar" id="chatEnviarBox">
-        <textarea id="chatTexto" rows="1" maxlength="1000" placeholder="Mensagem…" aria-label="Escrever mensagem"></textarea>
+        <textarea id="chatTexto" name="mensagem" rows="1" maxlength="1000" autocomplete="off" enterkeyhint="send" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Mensagem…" aria-label="Escrever mensagem"></textarea>
         <button type="button" id="chatEnviar" aria-label="Enviar mensagem" title="Enviar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg></button>
       </div>
     </div>
@@ -898,7 +898,7 @@ button{max-width:100%;min-width:0}
     <div class="wrap">
       <button class="voltar" id="listaVoltar" type="button" aria-label="Voltar" title="Voltar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-back"></use></svg></button>
       <h2 id="listaTitulo" style="margin:0 0 14px"></h2>
-      <input id="buscaLista" type="search" placeholder="Buscar pelo nome…" autocomplete="off" aria-label="Buscar na lista pelo nome">
+      <input id="buscaLista" name="q-lista" type="search" inputmode="search" autocorrect="off" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Buscar pelo nome…" autocomplete="off" aria-label="Buscar na lista pelo nome">
       <div id="listaAmizade"><p class="muted">Carregando…</p></div>
     </div>
   </div>
@@ -926,7 +926,7 @@ button{max-width:100%;min-width:0}
         <button class="sm r" id="perfilRemoverFoto" type="button" aria-label="Remover foto" title="Remover foto"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-trash"></use></svg></button>
       </div>
       <label for="perfilNome">Seu nome (aparece na fila, no ranking e no telão)</label>
-      <input id="perfilNome" maxlength="20" autocomplete="nickname">
+      <input id="perfilNome" name="nome-perfil" type="text" maxlength="20" autocomplete="off" autocapitalize="words" data-lpignore="true" data-1p-ignore="true" data-form-type="other">
       <button class="btn full" id="perfilSalvar" type="button" aria-label="Salvar perfil" title="Salvar perfil"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg></button>
       <p class="msg" id="perfilMsg" role="status"></p><div id="meuEventoBox" hidden><label>Nome do meu bar / evento</label><button class="btn full" id="meuEventoEditar" type="button">Editar nome do evento</button><p class="msg" id="meuEventoNome" role="status"></p></div>
       <div class="editar-excluir">
@@ -934,7 +934,7 @@ button{max-width:100%;min-width:0}
         <div id="excluirContaBox" hidden>
           <p style="color:#ffb3a7;text-align:left">Isso apaga tudo para sempre: sua conta, seu nome, sua foto, suas músicas pedidas e seu lugar no ranking. Não tem como desfazer.</p>
           <label for="excluirSenha" style="text-align:left">Digite sua senha para confirmar</label>
-          <input id="excluirSenha" type="password" autocomplete="current-password">
+          <input id="excluirSenha" name="password" type="password" autocomplete="current-password" disabled>
           <div class="perfil-acoes">
             <button class="sm" id="excluirCancelar" type="button" aria-label="Cancelar" title="Cancelar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button>
             <button class="sm r" id="excluirConfirmar" type="button" aria-label="Excluir para sempre" title="Excluir para sempre"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-trash"></use></svg></button>
@@ -1447,7 +1447,7 @@ button{max-width:100%;min-width:0}
   function abrirEditarPerfil(){
     if(!me)return;
     fotoNova=undefined; // abre limpo: descarta foto nao salva de uma abertura anterior
-    $("perfilMsg").textContent="";$("excluirMsg").textContent="";$("excluirSenha").value="";
+    $("perfilMsg").textContent="";$("excluirMsg").textContent="";$("excluirSenha").value="";$("excluirSenha").disabled=true;
     renderPerfilForm();
     navIr({tipo:"editar"});
     $("editarPerfilFechar").focus();
@@ -1464,9 +1464,11 @@ button{max-width:100%;min-width:0}
   /* ---------- excluir minha conta ---------- */
   $("excluirContaBtn").addEventListener("click",function(){
     navIr({tipo:"excluir"});
+    $("excluirSenha").disabled=false; /* so ativo com a caixa aberta: nao chama a senha salva na busca */
     $("excluirSenha").focus();
   });
   $("excluirCancelar").addEventListener("click",function(){
+    $("excluirSenha").disabled=true;
     $("excluirSenha").value="";$("excluirMsg").textContent="";
     navVoltar();
   });
@@ -1535,7 +1537,14 @@ button{max-width:100%;min-width:0}
   });
   $("sair").addEventListener("click",function(){sb.auth.signOut()});
   var recovering=/type=recovery/.test(hashAtStart),viewRec=false;
-  function view(v){$("authBox").hidden=v!=="auth";$("recBox").hidden=v!=="rec";$("newBox").hidden=v!=="new";$("appBox").hidden=v!=="app";$("userBox").hidden=v!=="app";document.querySelector(".top").style.display=v==="app"?"":"none"}
+  function view(v){$("authBox").hidden=v!=="auth";$("recBox").hidden=v!=="rec";$("newBox").hidden=v!=="new";$("appBox").hidden=v!=="app";$("userBox").hidden=v!=="app";document.querySelector(".top").style.display=v==="app"?"":"none";
+    /* logado: campos de login escondidos ficam desativados, senao o Chrome
+       oferece a senha salva ao tocar na busca de musica */
+    var noApp=v==="app";
+    [["em","username"],["pw",mode==="signup"?"new-password":"current-password"],["nm","name"]].forEach(function(x){var el=$(x[0]);if(el){el.disabled=noApp;el.autocomplete=noApp?"off":x[1]}});
+    [["rem","username"]].forEach(function(x){var el=$(x[0]);if(el){el.disabled=v!=="rec";el.autocomplete=v!=="rec"?"off":x[1]}});
+    ["np1","np2"].forEach(function(id){var el=$(id);if(el){el.disabled=v!=="new";el.autocomplete=v!=="new"?"off":"new-password"}});
+  }
   var sessaoRestaurando=true;
   function temSessaoSalva(){try{return Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k)})}catch(e){return false}}
   function render(){if(recovering){view("new");return}if(me){view("app");return}if(sessaoRestaurando&&temSessaoSalva()){$("authBox").hidden=true;$("appBox").hidden=true;$("userBox").hidden=true;return}view(viewRec?"rec":"auth")}
@@ -2179,7 +2188,7 @@ button{max-width:100%;min-width:0}
       +'<button type="button" class="post-story" data-story="'+p.id+'" aria-label="Criar card desta publicação para os Stories"><img src="stories-btn.png" alt="Stories" loading="lazy" decoding="async"></button>'
       +'</div>'
       +'<div class="comentarios" id="comentarios-'+px+p.id+'" hidden><div id="lista-comentarios-'+px+p.id+'">'+comentariosHtml(p.id)+'</div>'
-      +'<div class="comentar-row"><input id="input-comentario-'+px+p.id+'" maxlength="300" placeholder="Escreva um comentário…" aria-label="Escreva um comentário"><button class="sm" type="button" data-comentar="'+p.id+'" aria-label="Enviar comentário" title="Enviar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg></button></div></div>'
+      +'<div class="comentar-row"><input name="comentario" type="text" autocomplete="off" enterkeyhint="send" data-lpignore="true" data-1p-ignore="true" data-form-type="other" id="input-comentario-'+px+p.id+'" maxlength="300" placeholder="Escreva um comentário…" aria-label="Escreva um comentário"><button class="sm" type="button" data-comentar="'+p.id+'" aria-label="Enviar comentário" title="Enviar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg></button></div></div>'
       +'</article>';
   }
 
@@ -4746,7 +4755,7 @@ button{max-width:100%;min-width:0}
   }
 })();
 </script>
-<div class="rename-modal" id="renameModal" hidden role="dialog" aria-modal="true" aria-labelledby="renameTitulo"><form class="rename-card" id="renameForm"><h3 id="renameTitulo">Editar nome do bar / evento</h3><p>O QR code e o link continuam os mesmos — muda só o nome que aparece.</p><input id="renameNome" maxlength="80" autocomplete="off" aria-label="Novo nome do bar ou evento"><div class="rename-acoes"><button type="button" id="renameCancelar">Cancelar</button><button type="submit" class="prim" id="renameSalvar">Salvar nome</button></div><p class="rename-msg" id="renameMsg" role="status"></p></form></div>
+<div class="rename-modal" id="renameModal" hidden role="dialog" aria-modal="true" aria-labelledby="renameTitulo"><form class="rename-card" id="renameForm"><h3 id="renameTitulo">Editar nome do bar / evento</h3><p>O QR code e o link continuam os mesmos — muda só o nome que aparece.</p><input id="renameNome" name="nome-evento" type="text" maxlength="80" autocomplete="off" autocapitalize="words" data-lpignore="true" data-1p-ignore="true" data-form-type="other" aria-label="Novo nome do bar ou evento"><div class="rename-acoes"><button type="button" id="renameCancelar">Cancelar</button><button type="submit" class="prim" id="renameSalvar">Salvar nome</button></div><p class="rename-msg" id="renameMsg" role="status"></p></form></div>
 <div class="qr-modal" id="qrEventoModal" hidden role="dialog" aria-label="QR code do evento"><div class="qr-card"><h3 id="qrEventoNome">Evento</h3><p class="qr-sub">Aponte a câmera para entrar neste evento</p><div class="qr-img"><img id="qrEventoImg" alt="QR code deste evento"></div><p class="qr-link" id="qrEventoLink"></p><div class="qr-acoes"><a class="prim" id="qrEventoBaixar" download="qr-evento.png">Baixar</a><button type="button" id="qrEventoImprimir">Imprimir</button><button type="button" id="qrEventoCopiar">Copiar link</button><button type="button" id="qrEventoFechar">Fechar</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 </body>

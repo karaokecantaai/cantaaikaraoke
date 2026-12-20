@@ -200,7 +200,7 @@ ol small{display:block;color:var(--muted)}
 <button class="o" id="install" type="button" hidden style="position:fixed;top:12px;right:12px;z-index:20">Instalar como app</button>
 <button class="o" id="fsBtn" type="button" hidden aria-label="Voltar ao telão em tela cheia">⛶ Voltar ao telão</button>
 <button class="o" id="logoutBtn" type="button" hidden aria-label="Sair do telão" title="Sair"><svg aria-hidden="true"><use href="#i-exit"/></svg>Sair</button>
-<div class="rename-modal" id="renameModal" hidden role="dialog" aria-modal="true" aria-labelledby="renameTitulo"><form class="rename-card" id="renameForm"><h3 id="renameTitulo">Editar nome do bar / evento</h3><p>O QR code e o link continuam os mesmos — muda só o nome que aparece.</p><input id="renameNome" maxlength="80" autocomplete="off" aria-label="Novo nome do bar ou evento"><div class="rename-acoes"><button type="button" id="renameCancelar">Cancelar</button><button type="submit" class="prim" id="renameSalvar">Salvar nome</button></div><p class="rename-msg" id="renameMsg" role="status"></p></form></div>
+<div class="rename-modal" id="renameModal" hidden role="dialog" aria-modal="true" aria-labelledby="renameTitulo"><form class="rename-card" id="renameForm"><h3 id="renameTitulo">Editar nome do bar / evento</h3><p>O QR code e o link continuam os mesmos — muda só o nome que aparece.</p><input id="renameNome" name="nome-evento" type="text" maxlength="80" autocomplete="off" autocapitalize="words" data-lpignore="true" data-1p-ignore="true" data-form-type="other" aria-label="Novo nome do bar ou evento"><div class="rename-acoes"><button type="button" id="renameCancelar">Cancelar</button><button type="submit" class="prim" id="renameSalvar">Salvar nome</button></div><p class="rename-msg" id="renameMsg" role="status"></p></form></div>
 <button class="o" id="renameBtn" type="button" hidden>Editar nome do evento</button>
 <div id="logoutModal" hidden role="dialog" aria-modal="true" aria-labelledby="logoutTitulo">
   <div class="cx">
@@ -223,16 +223,16 @@ ol small{display:block;color:var(--muted)}
   <form id="cadastro" style="display:grid;gap:10px;text-align:left" hidden>
     <h2 style="margin:0;text-align:center">Criar perfil do bar / evento</h2>
     <p class="lbl">Crie o login do seu bar ou evento. Depois do cadastro, o organizador precisa autorizar o acesso ao telão.</p>
-    <label for="cadNome">Nome do bar / evento</label><input id="cadNome" type="text" placeholder="Ex.: Bar do Zé" maxlength="80" autocomplete="organization" required>
+    <label for="cadNome">Nome do bar / evento</label><input id="cadNome" type="text" placeholder="Ex.: Bar do Zé" maxlength="80" autocomplete="off" autocapitalize="words" data-lpignore="true" data-1p-ignore="true" data-form-type="other" required>
     <label for="cadEmail">E-mail</label><input id="cadEmail" type="email" placeholder="E-mail do bar / evento" autocomplete="username" required>
-    <label for="cadSenha">Senha (mínimo 6 caracteres)</label><input id="cadSenha" type="password" autocomplete="new-password" required>
-    <label for="cadSenha2">Repita a senha</label><input id="cadSenha2" type="password" autocomplete="new-password" required>
+    <label for="cadSenha">Senha (mínimo 6 caracteres)</label><input id="cadSenha" name="new-password" type="password" autocomplete="new-password" required>
+    <label for="cadSenha2">Repita a senha</label><input id="cadSenha2" name="new-password-confirm" type="password" autocomplete="new-password" required>
     <div class="senha-acoes"><button type="submit">Criar perfil e pedir autorização</button><button class="o" id="cadVoltar" type="button">Voltar</button></div>
     <p class="lbl" id="cadMsg" role="status"></p>
   </form>
   <p id="loginMsg" class="lbl" role="status"></p>
   <form id="solicitar" style="display:grid;gap:10px" hidden>
-    <input id="nomeLocal" type="text" placeholder="Nome do bar / evento" maxlength="80" aria-label="Nome do bar ou evento">
+    <input id="nomeLocal" name="nome-evento" type="text" placeholder="Nome do bar / evento" maxlength="80" autocomplete="off" autocapitalize="words" data-lpignore="true" data-1p-ignore="true" data-form-type="other" aria-label="Nome do bar ou evento">
     <button type="submit">Solicitar autorização ao organizador</button>
   </form>
   <div id="autorizado" hidden role="status">
@@ -244,15 +244,15 @@ ol small{display:block;color:var(--muted)}
 <form id="recuperar" style="display:grid;gap:10px;text-align:left" hidden>
   <h2 style="margin:0;text-align:center">Recuperar senha</h2>
   <p class="lbl">Digite o e-mail da conta do bar/evento. Enviaremos um link para criar uma nova senha.</p>
-  <label for="recEmail">E-mail</label><input id="recEmail" type="email" autocomplete="username" required>
+  <label for="recEmail">E-mail</label><input id="recEmail" name="username" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
   <div class="senha-acoes"><button type="submit">Enviar link</button><button class="o" id="recVoltar" type="button">Voltar</button></div>
   <p class="lbl" id="recMsg" role="status"></p>
 </form>
 <form id="trocarSenha" style="display:grid;gap:10px;text-align:left" hidden>
   <h2 style="margin:0;text-align:center" id="trocarTitulo">Trocar senha</h2>
-  <div id="atualWrap"><label for="senhaAtual">Senha atual</label><input id="senhaAtual" type="password" autocomplete="current-password"></div>
-  <label for="senhaNova">Nova senha (mínimo 6 caracteres)</label><input id="senhaNova" type="password" autocomplete="new-password" required>
-  <label for="senhaNova2">Repita a nova senha</label><input id="senhaNova2" type="password" autocomplete="new-password" required>
+  <div id="atualWrap"><label for="senhaAtual">Senha atual</label><input id="senhaAtual" name="password" type="password" autocomplete="current-password"></div>
+  <label for="senhaNova">Nova senha (mínimo 6 caracteres)</label><input id="senhaNova" name="new-password" type="password" autocomplete="new-password" required>
+  <label for="senhaNova2">Repita a nova senha</label><input id="senhaNova2" name="new-password-confirm" type="password" autocomplete="new-password" required>
   <div class="senha-acoes"><button type="submit">Salvar nova senha</button><button class="o" id="trocarCancelar" type="button">Cancelar</button></div>
   <p class="lbl" id="trocarMsg" role="status"></p>
 </form>
