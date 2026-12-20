@@ -315,6 +315,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
 .navtabs button{font-size:.88rem;gap:5px}
 .navtabs .ico-svg{width:16px;height:16px}
 @media(max-width:374px){.navtabs button{font-size:.78rem}}
+.evento-busca{display:inline-flex;align-items:center;gap:6px;max-width:100%;background:rgba(255,196,0,.10);border:1px solid rgba(255,213,79,.38);border-radius:999px;padding:4px 11px;margin:0 0 12px;font-size:.8rem;color:var(--muted)}.evento-busca .ico-svg{width:13px;height:13px;color:var(--accent);flex:0 0 auto}.evento-busca strong{color:#ffe9a8;font-weight:800;overflow-wrap:anywhere}
 .evento-conectado{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,rgba(255,196,0,.18),rgba(255,64,129,.12));border:1px solid rgba(255,213,79,.55);border-radius:16px;padding:12px 14px;margin:10px 0 14px}.evento-conectado .ico-svg{width:26px;height:26px;color:var(--accent);flex:0 0 auto}.evento-conectado small{display:block;color:var(--muted);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:800}.evento-conectado strong{display:block;font-size:1.25rem;line-height:1.15;color:#ffe9a8;overflow-wrap:anywhere}.evento-conectado .link{flex:0 0 auto}.evento-conectado #localTrocar{margin-left:auto}
 .local-atual{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,rgba(255,196,0,.16),rgba(255,64,129,.12));border:1px solid rgba(255,213,79,.45);border-radius:16px;padding:14px;margin:12px 0}
 .local-atual .ico-svg{width:26px;height:26px;color:var(--accent);flex:0 0 auto}
@@ -829,6 +830,7 @@ button{max-width:100%;min-width:0}
 
     <section class="card" aria-labelledby="hSearch">
       <h2 id="hSearch">Escolha sua música</h2>
+      <div class="evento-busca" id="eventoBusca" role="status" aria-label="Evento em que você está"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-pin"></use></svg><span id="localNomeBusca">Sem evento · <strong>CantaAí Karaokê</strong></span></div>
       <div class="row">
         <input id="busca" name="q-musica" type="search" inputmode="search" autocorrect="off" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Música, artista ou link do YouTube" autocomplete="off" enterkeyhint="search" aria-label="Buscar música ou artista">
         <button class="btn" id="buscar" type="button" aria-label="Buscar" title="Buscar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></button>
@@ -926,7 +928,7 @@ button{max-width:100%;min-width:0}
         <p class="msg" id="adminMsg" role="status"></p>
         <div id="adminBares"><p class="muted">Carregando bares e eventos…</p></div>
       </div>
-      <p class="muted" style="text-align:center;font-size:.75rem;opacity:.6">v159</p>
+      <p class="muted" style="text-align:center;font-size:.75rem;opacity:.6">v160</p>
     </div>
   </div>
   <div id="adminConf" hidden role="alertdialog" aria-modal="true"><div class="caixa"><h3 id="adminConfTitulo" style="margin:0 0 8px"></h3><p id="adminConfTexto" class="muted" style="margin:0"></p><div class="acoes"><button type="button" id="adminConfSim">Confirmo</button><button type="button" id="adminConfNao">Cancelar</button></div></div></div>
@@ -1395,7 +1397,7 @@ button{max-width:100%;min-width:0}
     try{var qp=localStorage.getItem("cantaai_qr_pendente")||"";if(qp&&qp!=="principal"&&localAtual.codigo!==qp){localParam=qp;localAtual={id:qp,nome:"Entrando no evento…",codigo:qp}}}catch(e){}
   }
   function semEvento(){return !localAtual.id||localAtual.id==="principal"}
-  function pintaLocal(){var n=localAtual.nome||"CantaAí Karaokê";var el=$("localNome");if(el)el.textContent=n;var box=$("eventoConectado");if(box)box.hidden=semEvento()}
+  function pintaLocal(){var n=localAtual.nome||"CantaAí Karaokê";var el=$("localNome");if(el)el.textContent=n;var box=$("eventoConectado");if(box)box.hidden=semEvento();var eb=$("localNomeBusca");if(eb)eb.innerHTML=semEvento()?"Sem evento · <strong>"+esc(n)+"</strong>":"Você está em <strong>"+esc(n)+"</strong>"}
   function salvaLocal(){try{localStorage.setItem("cantaai_local",JSON.stringify(localAtual))}catch(e){}pintaLocal()}
   var qrTentativas=0;
   function avisoQr(txt){["localMsg","pmsg","err"].forEach(function(id){var m=$(id);if(m)m.textContent=txt})}
