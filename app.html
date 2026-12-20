@@ -695,7 +695,7 @@ button{max-width:100%;min-width:0}
 #acessosOverlay .acesso-acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
 #acessosOverlay .acesso-acoes button,#acessosOverlay .acesso-acoes select{width:100%;min-width:0;min-height:44px;padding:9px 8px;border-radius:14px;font-size:.88rem;line-height:1.15;text-align:center;white-space:normal;overflow-wrap:break-word}
 #acessosOverlay .acesso-acoes select{grid-column:1/-1}
-#acessosOverlay .acesso-acoes button[data-admin-acao="controlar"],#acessosOverlay .acesso-acoes button[data-admin-principal],#acessosOverlay .acesso-acoes button[data-admin-atualizar],#acessosOverlay .acesso-acoes button[data-admin-telao]{grid-column:1/-1}
+#acessosOverlay .acesso-acoes button[data-admin-toggle-ativo]{grid-column:1/-1}
 #acessosOverlay .acesso-card{padding:14px}
 @media(max-width:374px){#acessosOverlay{padding:10px}#acessosOverlay .acesso-card{padding:12px}#acessosOverlay .acesso-acoes{gap:7px}#acessosOverlay .acesso-acoes button{font-size:.84rem;padding:8px 6px}}
 
@@ -922,15 +922,11 @@ button{max-width:100%;min-width:0}
         <div id="acessosLista"><p class="muted">Carregando pedidos…</p></div>
       </div>
       <div id="adminPane" hidden>
-        <p class="muted" style="margin:0 0 14px">Controle direto pela engrenagem: bares e eventos, telão principal, fila e ranking de cada evento, sem misturar públicos.</p>
+        <p class="muted" style="margin:0 0 14px">Toque num evento para abrir: ativar/inativar o telão, fila e ranking ficam dentro do quadro dele.</p>
         <p class="msg" id="adminMsg" role="status"></p>
-        <div id="adminPrincipal"></div>
-        <div class="acesso-acoes" style="margin:0 0 14px"><button type="button" data-admin-atualizar>Atualizar</button></div>
-        <div id="adminAgora"></div>
         <div id="adminBares"><p class="muted">Carregando bares e eventos…</p></div>
-        <div id="adminControle"></div>
       </div>
-      <p class="muted" style="text-align:center;font-size:.75rem;opacity:.6">v158</p>
+      <p class="muted" style="text-align:center;font-size:.75rem;opacity:.6">v159</p>
     </div>
   </div>
   <div id="adminConf" hidden role="alertdialog" aria-modal="true"><div class="caixa"><h3 id="adminConfTitulo" style="margin:0 0 8px"></h3><p id="adminConfTexto" class="muted" style="margin:0"></p><div class="acoes"><button type="button" id="adminConfSim">Confirmo</button><button type="button" id="adminConfNao">Cancelar</button></div></div></div>
@@ -1164,8 +1160,8 @@ button{max-width:100%;min-width:0}
   var ov=document.getElementById("acessosOverlay");if(ov){ov.hidden=false;ov.scrollTop=0}
   trocarAbaGear(true);return false};
  function statusAdmin(b){
+  if(b.inativo===true||(b.venue_id==="principal"&&adminPrincipalAtivo===false))return["Inativo","revogado"];
   if(b.venue_id==="principal"){
-   if(adminPrincipalAtivo===false)return["Inativo","revogado"];
    var vp=b.ultimo_visto?new Date(b.ultimo_visto).getTime():0;
    if(b.aberto&&Date.now()-vp<120000)return["Trabalhando agora","aprovado"];
    return["Telão principal","aprovado"];}
@@ -1176,19 +1172,8 @@ button{max-width:100%;min-width:0}
   var visto=b.ultimo_visto?new Date(b.ultimo_visto).getTime():0;
   if(b.aberto&&Date.now()-visto<120000)return["Trabalhando agora","aprovado"];
   return["Aprovado · telão fechado",""];}
- function renderAdminPrincipal(){
-  var el=document.getElementById("adminPrincipal");if(!el)return;
-  if(adminPrincipalAtivo===null){el.innerHTML='<div class="acesso-card"><div class="t">Telão principal</div><div class="muted">Não consegui conferir o estado. Rode o SQL telao-principal-v152.sql e toque em Atualizar.</div></div>';return}
-  el.innerHTML='<div class="acesso-card"><div class="t">Telão principal <span class="acesso-pill '+(adminPrincipalAtivo?"aprovado":"revogado")+'">'+(adminPrincipalAtivo?"Ativo":"Inativo")+'</span></div>'
-   +'<div class="muted">'+(adminPrincipalAtivo?"Cantores entram na fila principal normalmente.":"Ninguém entra na fila principal; bares independentes não são afetados. Fila e histórico guardados.")+'</div>'
-   +'<div class="acesso-acoes"><button type="button" class="'+(adminPrincipalAtivo?"recusar":"aprovar")+'" data-admin-principal>'+(adminPrincipalAtivo?"Inativar telão principal":"Ativar telão principal")+'</button></div></div>';}
  function renderAdminBares(){
-  var agora=document.getElementById("adminAgora"),lista=document.getElementById("adminBares");
-  var trab=adminBares.filter(function(b){return statusAdmin(b)[0]==="Trabalhando agora"});
-  agora.innerHTML=trab.length?'<div class="acesso-card"><div class="t">Acontecendo agora</div>'+trab.map(function(b){
-    return '<div class="muted" style="margin-top:6px"><strong>'+esc(b.nome)+'</strong> · fila '+(b.aguardando||0)+' · palco '+(b.cantando||0)
-     +' <button type="button" data-admin-acao="controlar" data-admin-id="'+esc(b.venue_id)+'" style="margin-left:6px">Controlar</button></div>'}).join("")+"</div>"
-   :'<div class="acesso-card"><div class="t">Nenhum evento acontecendo agora</div><div class="muted">Quando um telão abrir, aparece aqui como trabalhando agora.</div></div>';
+  var lista=document.getElementById("adminBares");
   if(!adminBares.length){lista.innerHTML='<p class="muted">Nenhum bar/evento ainda.</p>';return}
   lista.innerHTML=adminBares.map(function(b){
    var st=statusAdmin(b),principal=b.venue_id==="principal",selAqui=adminSel.id===String(b.venue_id),aberto=adminAberto===String(b.venue_id);
@@ -1200,7 +1185,9 @@ button{max-width:100%;min-width:0}
    if(b.status==="pendente"){
     h+='<span class="muted">Pedido pendente — aprove na aba Acessos.</span>';
    }else{
-    h+='<button type="button" class="aprovar" data-admin-acao="controlar" data-admin-id="'+esc(b.venue_id)+'">Controlar este evento</button>'
+    var inativo=b.inativo===true||(principal&&adminPrincipalAtivo===false);
+    h+='<button type="button" class="'+(inativo?"aprovar":"recusar")+'" data-admin-toggle-ativo="'+esc(b.venue_id)+'" data-admin-nome="'+esc(b.nome)+'">'+(inativo?"Ativar telão":"Inativar telão")+'</button>'
+     +'<button type="button" data-admin-telao-evento="'+esc(b.codigo||"")+'">Abrir telão</button>'
      +'<button type="button" data-admin-acao="qr" data-admin-id="'+esc(b.codigo||"")+'">Link/QR</button>'
      +'<button type="button" data-admin-acao="zerarfila" data-admin-id="'+esc(b.venue_id)+'" data-admin-nome="'+esc(b.nome)+'">Zerar fila</button>'
      +'<button type="button" data-admin-acao="zerarranking" data-admin-id="'+esc(b.venue_id)+'" data-admin-nome="'+esc(b.nome)+'">Zerar ranking</button>';
@@ -1208,10 +1195,11 @@ button{max-width:100%;min-width:0}
      if(b.status==="aprovado")h+='<button type="button" class="recusar" data-admin-acao="revogar" data-admin-id="'+b.user_id+'" data-admin-nome="'+esc(b.nome)+'">Revogar acesso</button>';
      h+='<button type="button" class="recusar" data-admin-acao="excluir" data-admin-id="'+b.user_id+'" data-admin-nome="'+esc(b.nome)+'">Excluir perfil</button>';
     }}
-   return h+'</div></div></div>'}).join("");}
+   return h+'</div>'+(aberto&&b.status!=="pendente"?'<div id="adminControle"></div>':"")+'</div></div>'}).join("");
+  if(adminAberto)carregarAdminControle();}
  async function carregarAdminControle(){
   var el=document.getElementById("adminControle");if(!el)return;
-  el.innerHTML='<div class="acesso-card"><div class="t">Fila — '+esc(adminSel.nome)+'</div><div class="muted">Somente o público deste evento. Carregando…</div></div>';
+  el.innerHTML='<div class="t" style="margin-top:16px">Fila</div><div class="muted">Carregando…</div>';
   try{
    var res=await Promise.allSettled([
     rest("/rest/v1/pedidos?select=id,musica,status,nome&venue_id=eq."+encodeURIComponent(adminSel.id)+"&status=in.(aguardando,cantando)&order=id.asc"),
@@ -1226,20 +1214,17 @@ button{max-width:100%;min-width:0}
     +'<button type="button" class="recusar" data-admin-fila="remover" data-admin-id="'+r.id+'">Remover</button></div></div>'}
    var palco=rows.filter(function(r){return r.status==="cantando"});
    var espera=rows.filter(function(r){return r.status==="aguardando"});
-   el.innerHTML='<div class="acesso-card"><div class="t">Fila — '+esc(adminSel.nome)+'</div>'
-    +'<div class="muted">Somente o público deste evento.</div>'
+   el.innerHTML='<div class="t" style="margin-top:16px">Fila</div>'
     +((palco.map(function(r){return item(r,"No palco")}).join("")
       +(espera.length?'<p class="muted" style="margin:14px 0 0">Lista de espera ('+espera.length+')</p>'+espera.map(function(r){return item(r,"")}).join(""):""))
       ||'<p class="muted">Fila vazia neste evento.</p>')
-    +'<div class="acesso-acoes" style="margin-top:14px"><button type="button" data-admin-telao>Abrir telão</button>'
     +'<button type="button" data-admin-acao="zerarfila" data-admin-id="'+esc(adminSel.id)+'" data-admin-nome="'+esc(adminSel.nome)+'">Zerar fila deste evento</button>'
     +'<button type="button" data-admin-acao="zerarranking" data-admin-id="'+esc(adminSel.id)+'" data-admin-nome="'+esc(adminSel.nome)+'">Zerar ranking deste evento</button></div>'
     +'<div class="t" style="margin-top:16px">Ranking da noite</div>'
     +(rk.length?'<ol style="margin:8px 0 0;padding-left:22px">'+rk.map(function(r){
        return '<li><strong>'+esc(r.nome||"Cantor")+'</strong> · '+(r.media!=null?Number(r.media).toFixed(1).replace(".",","):"—")+' · '+(r.apresentacoes||0)+' música(s)</li>'}).join("")+"</ol>"
-      :'<p class="muted">Ainda sem notas neste evento.</p>')
-    +'</div>';
-  }catch(e){el.innerHTML='<div class="acesso-card"><div class="muted">Não consegui carregar a fila: '+esc(e.message)+'</div></div>'}}
+      :'<p class="muted">Ainda sem notas neste evento.</p>');
+  }catch(e){el.innerHTML='<div class="muted">Não consegui carregar a fila: '+esc(e.message)+'</div>'}}
  async function carregarAdmin(){
   var lista=document.getElementById("adminBares");
   if(lista&&!adminBares.length)lista.innerHTML='<p class="muted">Carregando bares e eventos…</p>';
@@ -1250,7 +1235,7 @@ button{max-width:100%;min-width:0}
    if(res[0].status!=="fulfilled")throw res[0].reason;
    adminBares=Array.isArray(res[0].value)?res[0].value:[];
    adminPrincipalAtivo=res[1].status==="fulfilled"?res[1].value!==false:null;
-   renderAdminPrincipal();renderAdminBares();carregarAdminControle();
+   renderAdminBares();
   }catch(e){
    if(lista)lista.innerHTML=erroHtml("Não consegui carregar o Admin.",(e&&e.message)||"erro desconhecido");
   }}
@@ -1294,22 +1279,25 @@ button{max-width:100%;min-width:0}
   if(t.closest("[data-admin-telao]")){
    var q=adminSel.codigo&&adminSel.codigo!=="principal"?"?local="+encodeURIComponent(adminSel.codigo):"";
    window.open("tv.html"+q,"_blank");return}
-  if(t.closest("[data-admin-principal]")){
-   var btn=t.closest("[data-admin-principal]");
-   if(adminPrincipalAtivo===null)return;
-   var ativar=!adminPrincipalAtivo;
-   adminConfirmar(ativar?"Ativar o telão principal?":"Inativar o telão principal?",
-    ativar?"O evento principal volta ao normal, sem perder fila nem histórico."
-          :"Ninguém entra na fila principal e o evento aparece bloqueado no app dos cantores. Bares e eventos independentes continuam normais. A fila e o histórico ficam guardados.",
+  var ta=t.closest("[data-admin-toggle-ativo]");
+  if(ta){
+   var vid=ta.getAttribute("data-admin-toggle-ativo"),vname=ta.getAttribute("data-admin-nome")||"este evento";
+   var bb=adminBares.find(function(x){return String(x.venue_id)===String(vid)});
+   var ativar=!!(bb&&(bb.inativo===true||(vid==="principal"&&adminPrincipalAtivo===false)));
+   adminConfirmar(ativar?"Ativar o telão?":"Inativar o telão?",
+    ativar?("O telão de "+vname+" volta ao normal, sem perder fila nem histórico.")
+          :("Ninguém entra na fila de "+vname+" e o evento aparece bloqueado no app dos cantores. Os outros eventos continuam normais. Fila e histórico ficam guardados."),
     ativar?"Confirmo que quero ativar":"Confirmo que quero inativar").then(function(ok){
-     if(!ok)return;btn.disabled=true;
-     rpc("definir_telao_principal_ativo",{p_ativo:ativar}).then(function(d){
-      adminPrincipalAtivo=d===true;
-      adminMsg(adminPrincipalAtivo?"Telão principal ativado.":"Telão principal inativado.");
-      renderAdminPrincipal();carregarAdmin();
-     }).catch(function(err){adminMsg("Não consegui: "+err.message+" — rode o SQL telao-principal-v152.sql no Supabase.");renderAdminPrincipal()});
+     if(!ok)return;ta.disabled=true;
+     rpc("definir_evento_ativo",{p_venue:vid,p_ativo:ativar}).then(function(){
+      adminMsg(ativar?("Telão ativado: "+vname+"."):("Telão inativado: "+vname+"."));
+      carregarAdmin();
+     }).catch(function(err){ta.disabled=false;adminMsg("Não consegui: "+err.message+" — rode o SQL admin-v159-tudo-em-um.sql no Supabase.")});
     });
    return}
+  var te=t.closest("[data-admin-telao-evento]");
+  if(te){var cod=te.getAttribute("data-admin-telao-evento");
+   window.open("tv.html"+(cod&&cod!=="principal"?"?local="+encodeURIComponent(cod):""),"_blank");return}
   var f=t.closest("[data-admin-fila]");
   if(f){e.preventDefault();if(f.disabled)return;f.disabled=true;
    var id=f.getAttribute("data-admin-id"),acao=f.getAttribute("data-admin-fila"),agora=new Date().toISOString();
@@ -1336,7 +1324,11 @@ button{max-width:100%;min-width:0}
     .finally(function(){f.disabled=false});
    return}
   var tg=t.closest("[data-admin-toggle]");
-  if(tg){e.preventDefault();var tid=tg.getAttribute("data-admin-toggle");adminAberto=adminAberto===tid?null:tid;renderAdminBares();return}
+  if(tg){e.preventDefault();var tid=tg.getAttribute("data-admin-toggle");
+   adminAberto=adminAberto===tid?null:tid;
+   if(adminAberto){var bx=adminBares.find(function(x){return String(x.venue_id)===String(tid)});
+    if(bx)adminSel={id:String(bx.venue_id),nome:bx.nome,codigo:bx.codigo||""}}
+   renderAdminBares();return}
   var b=t.closest("[data-admin-acao]");
   if(b){e.preventDefault();e.stopPropagation();
    adminAcao(b.getAttribute("data-admin-acao"),b.getAttribute("data-admin-id"),b.getAttribute("data-admin-nome")||"",b);}
