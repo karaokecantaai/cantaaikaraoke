@@ -265,6 +265,10 @@ ol small{display:block;color:var(--muted)}
   <button id="go" type="button">Iniciar karaokê</button><div class="senha-acoes"><button class="keybtn" type="button" data-trocar-senha aria-label="Trocar senha" title="Trocar senha"><svg aria-hidden="true"><use href="#i-key"/></svg></button></div>
 </main>
 
+<div id="principalInativo" hidden role="alert" style="position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:radial-gradient(90% 60% at 50% 30%,rgba(163,15,44,.5),transparent 70%),#120309;color:#fff8f5">
+<h1 style="margin:0;font-size:clamp(2rem,6vw,4rem)">Telão principal inativo</h1>
+<p style="margin:0;font-size:clamp(1rem,2.4vw,1.5rem);color:rgba(255,235,238,.8);max-width:34em">Aguardando ativação no painel do organizador. A fila e o histórico ficam guardados.</p>
+</div>
 <div id="stage" hidden>
   <div class="video" id="video">
     <div id="videoBg" aria-hidden="true"></div>
@@ -497,6 +501,23 @@ ol small{display:block;color:var(--muted)}
     if(!sb||!localAtual.id||localAtual.id==="principal")return;
     try{await sb.rpc("marcar_presenca_evento",{p_venue:localAtual.id,p_aberto:!!aberto})}catch(e){}
   }
+  var principalAtivoTv=null,principalTimer=null;
+  async function conferirPrincipal(){
+    if(localAtual.id!=="principal"){principalAtivoTv=true;$("principalInativo").hidden=true;return}
+    try{var r=await sb.rpc("estado_telao_principal");
+      if(r.error)return;
+      var ativo=r.data!==false,mudou=principalAtivoTv!==ativo;
+      principalAtivoTv=ativo;
+      $("principalInativo").hidden=ativo;
+      if(!ativo){try{player&&player.pauseVideo&&player.pauseVideo()}catch(e){}}
+      else if(mudou&&started){load()}
+    }catch(e){}
+  }
+  function vigiarPrincipal(){
+    conferirPrincipal();
+    if(principalTimer)clearInterval(principalTimer);
+    principalTimer=setInterval(conferirPrincipal,10000);
+  }
   function iniciarPresenca(){
     marcarPresenca(true);
     if(presencaTimer)clearInterval(presencaTimer);
@@ -546,7 +567,7 @@ ol small{display:block;color:var(--muted)}
   }
   $("entrarAutorizado").addEventListener("click",async function(){
     this.disabled=true;this.textContent="Entrando...";
-    await resolveLocalTv(acessoAprovado);iniciarPresenca();
+    await resolveLocalTv(acessoAprovado);iniciarPresenca();vigiarPrincipal();
     $("loginBox").hidden=true;$("start").hidden=false;$("logoutBtn").hidden=false;$("go").focus();
   });
   async function boot(){
@@ -571,7 +592,7 @@ ol small{display:block;color:var(--muted)}
         return;
       }
     }
-    await resolveLocalTv(typeof meu!=="undefined"?meu:null);iniciarPresenca();
+    await resolveLocalTv(typeof meu!=="undefined"?meu:null);iniciarPresenca();vigiarPrincipal();
     $("start").hidden=false;$("logoutBtn").hidden=false;$("go").focus();
   }
   var login=$("login");
@@ -635,7 +656,9 @@ ol small{display:block;color:var(--muted)}
     $("loginMsg").textContent=r.error?"Não consegui enviar o pedido. Confira a internet e tente de novo.":"Pedido enviado! Aguarde o administrador aprovar — esta tela atualiza sozinha.";
   });
 
-  $("go").addEventListener("click",function(){
+  $("go").addEventListener("click",async function(){
+    await conferirPrincipal();
+    if(localAtual.id==="principal"&&principalAtivoTv===false)return;
     started=true;iniciarPresenca();$("start").hidden=true;$("stage").hidden=false;$("logoutBtn").hidden=false;pintaFsBtn();setTimeout(pintaFsBtn,600);$("install").hidden=true;$("qrRank").hidden=false;keepAwake();cursorIdle();
     try{var p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})}catch(e){}
     loadYt();
@@ -761,6 +784,7 @@ ol small{display:block;color:var(--muted)}
 
   function sync(){
     if(!started||busy)return;
+    if(localAtual.id==="principal"&&principalAtivoTv===false)return;
     var c=cur();
     if(!ytReady){
       if(c)say("Música recebida: "+c.musica+" — aguardando o tocador de vídeo carregar…");

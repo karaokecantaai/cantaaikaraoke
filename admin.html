@@ -71,6 +71,12 @@ button.perigo{background:linear-gradient(135deg,#ff9a86,#f0563f);color:#2b0600}
 <button class="o" id="sairBtn" type="button">Sair</button></span></div>
 
 <div id="orgBox" hidden>
+<h2>Telão principal</h2>
+<div class="card" id="principalCard">
+<div class="t">CantaAí Karaokê (principal)<span class="pill" id="principalPill">Conferindo…</span></div>
+<div class="meta" id="principalTxt">Conferindo o estado do telão principal…</div>
+<div class="btns"><button id="principalBtn" type="button" disabled>…</button></div>
+</div>
 <h2>Bares e eventos</h2>
 <p class="mut">Quem está trabalhando agora. Revogar corta o acesso na hora (inadimplência); excluir apaga o perfil do bar de vez. Zerar vale só para aquele evento.</p>
 <div id="agora"></div><div id="bares"><p class="mut">Carregando bares…</p></div>
@@ -90,13 +96,13 @@ button.perigo{background:linear-gradient(135deg,#ff9a86,#f0563f);color:#2b0600}
 <div class="confCaixa"><h2 id="confTitulo"></h2><p id="confTexto"></p>
 <div class="confBtns"><button class="perigo" id="confSim" type="button"></button>
 <button class="o" id="confNao" type="button">Cancelar</button></div></div></div>
-<p class="versao">v151 · painel novo</p>
+<p class="versao">v152 · painel novo</p>
 
 <script>
 "use strict";
 var URLB="https://kslruxyvunrqemydcypm.supabase.co",KEY="sb_publishable_a_NNO4c1SjRIlt5arTEKQA_JCsMVtld";
 var $=function(id){return document.getElementById(id)};
-var sess=null,org=false,meu=null,bares=[],sel={id:"principal",nome:"CantaAí Karaokê (principal)",codigo:"principal"};
+var sess=null,org=false,meu=null,bares=[],principalAtivo=null,sel={id:"principal",nome:"CantaAí Karaokê (principal)",codigo:"principal"};
 try{sess=JSON.parse(localStorage.getItem("cantaai_painel_sess")||"null")}catch(e){}
 function esc(s){return String(s==null?"":s).replace(/[&<>\"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function msg(t){$("msg").textContent=t||"";if(t)$("msg").scrollIntoView({behavior:"smooth",block:"center"})}
@@ -156,7 +162,7 @@ async function entrarPainel(){
   $("quem").textContent=org?"Organizador":sel.nome;
   $("orgBox").hidden=!org;$("zerarBox").hidden=!org;
   msg("");
-  if(org)carregarBares();
+  if(org){carregarBares();carregarPrincipal()}
   carregarFila();carregarRk();
 }
 async function carregarBares(){
@@ -170,6 +176,7 @@ async function carregarBares(){
 }
 function statusBar(b){
   if(b.venue_id==="principal"){
+    if(principalAtivo===false)return["Inativo","rev"];
     var vp=b.ultimo_visto?new Date(b.ultimo_visto).getTime():0;
     if(b.aberto&&Date.now()-vp<120000)return["Trabalhando agora","ok"];
     return["Telão principal","ok"];
@@ -215,6 +222,40 @@ function renderBares(){
     return h+"</div></div>";
   }).join("");
 }
+function renderPrincipal(){
+  var pill=$("principalPill"),txt=$("principalTxt"),btn=$("principalBtn");
+  if(!pill)return;
+  if(principalAtivo===null){pill.textContent="Conferindo…";pill.className="pill";txt.textContent="Conferindo o estado do telão principal…";btn.disabled=true;btn.textContent="…";return}
+  if(principalAtivo){pill.textContent="Ativo";pill.className="pill ok";
+    txt.textContent="O telão principal está ativo: os cantores entram na fila principal normalmente.";
+    btn.textContent="Inativar telão principal";btn.className="r";}
+  else{pill.textContent="Inativo";pill.className="pill rev";
+    txt.textContent="O telão principal está inativo: ninguém entra na fila principal e o evento aparece bloqueado no app. Bares e eventos independentes não são afetados.";
+    btn.textContent="Ativar telão principal";btn.className="";}
+  btn.disabled=false;
+}
+async function carregarPrincipal(){
+  if(!org)return;
+  try{var d=await rpc("estado_telao_principal");principalAtivo=d!==false}
+  catch(e){principalAtivo=null;
+    $("principalTxt").textContent="Não consegui conferir: rode o SQL telao-principal-v152.sql no Supabase e toque em Atualizar."}
+  renderPrincipal();if(bares.length)renderBares();
+}
+$("principalBtn").onclick=async function(){
+  if(!org||principalAtivo===null)return;
+  var ativar=!principalAtivo,btn=this;
+  var ok=await confirmar(ativar?"Ativar o telão principal?":"Inativar o telão principal?",
+    ativar?"O evento principal volta ao normal, sem perder fila nem histórico."
+          :"Ninguém entra na fila principal e o evento aparece bloqueado no app dos cantores. Bares e eventos independentes continuam normais. A fila e o histórico ficam guardados.",
+    ativar?"Confirmo que quero ativar":"Confirmo que quero inativar");
+  if(!ok)return;
+  btn.disabled=true;
+  try{var d=await rpc("definir_telao_principal_ativo",{p_ativo:ativar});
+    principalAtivo=d===true;
+    msg(principalAtivo?"Telão principal ativado.":"Telão principal inativado.");
+    renderPrincipal();carregarBares();
+  }catch(e){msg("Não consegui: "+e.message+" — rode o SQL telao-principal-v152.sql no Supabase.");renderPrincipal()}
+};
 async function carregarFila(){
   $("filaTitulo").textContent="Fila — "+sel.nome;
   $("filaSub").textContent="Somente o público deste evento.";
@@ -245,7 +286,7 @@ async function carregarRk(){
     }).join(""):'<li class="mut">Ainda sem notas neste evento.</li>';
   }catch(e){$("rk").innerHTML='<li class="mut">Ranking indisponível: '+esc(e.message)+'</li>'}
 }
-function atualizarTudo(){if(org)carregarBares();carregarFila();carregarRk()}
+function atualizarTudo(){if(org){carregarBares();carregarPrincipal()}carregarFila();carregarRk()}
 async function acaoBar(a,id,nome,btn){
   btn.disabled=true;
   try{

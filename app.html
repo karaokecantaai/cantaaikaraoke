@@ -1263,7 +1263,7 @@ button{max-width:100%;min-width:0}
     var org=(typeof souOrganizadorApp!=="undefined"&&souOrganizadorApp);
     locaisCache=todos.map(function(l){
       var desb=l.venue_id==="principal"||org||l.desbloqueado===true||eventosDesbloqueados.some(function(x){return x.venue_id===l.venue_id});
-      return {venue_id:l.venue_id,nome:l.nome,codigo:l.codigo,desbloqueado:desb,aberto:l.venue_id==="principal"||l.aberto!==false};
+      return {venue_id:l.venue_id,nome:l.nome,codigo:l.codigo,desbloqueado:desb,aberto:l.aberto!==false};
     });
     return locaisCache;
   }
@@ -1274,8 +1274,8 @@ button{max-width:100%;min-width:0}
     var locais=await listaLocais();
     var vis=locais;
     $("localLista").innerHTML=vis.length?vis.map(function(l){
-      var atual=l.venue_id===localAtual.id,fechado=l.venue_id!=="principal"&&l.aberto===false,trancado=!atual&&!fechado&&l.desbloqueado!==true;
-      return '<button class="local-btn'+(atual&&!fechado?" atual":fechado?" fechado":trancado?" trancado":"")+'" type="button" data-local="'+esc(l.codigo)+'" data-trancado="'+(trancado?"1":"0")+'" data-fechado="'+(fechado?"1":"0")+'"'+(fechado?' aria-disabled="true"':"")+(atual&&!fechado?' aria-current="true" disabled':"")+'>'+ico(fechado||trancado?"lock":"pin")+'<span class="local-btn-txt">'+esc(l.nome)+ '<small>'+(l.venue_id==="principal"?"Sem evento":fechado?"Evento fechado":atual?"Conectado":trancado?"Entrar pelo QR":"Toque para entrar")+'</small></span>'+(atual&&!fechado?ico("check"):fechado||trancado?ico("lock"):ico("chevron"))+'</button>';
+      var atual=l.venue_id===localAtual.id,fechado=l.aberto===false,trancado=!atual&&!fechado&&l.desbloqueado!==true;
+      return '<button class="local-btn'+(atual&&!fechado?" atual":fechado?" fechado":trancado?" trancado":"")+'" type="button" data-local="'+esc(l.codigo)+'" data-trancado="'+(trancado?"1":"0")+'" data-fechado="'+(fechado?"1":"0")+'"'+(fechado?' aria-disabled="true"':"")+(atual&&!fechado?' aria-current="true" disabled':"")+'>'+ico(fechado||trancado?"lock":"pin")+'<span class="local-btn-txt">'+esc(l.nome)+ '<small>'+(fechado?(l.venue_id==="principal"?"Telão principal inativo":"Evento fechado"):l.venue_id==="principal"?"Sem evento":atual?"Conectado":trancado?"Entrar pelo QR":"Toque para entrar")+'</small></span>'+(atual&&!fechado?ico("check"):fechado||trancado?ico("lock"):ico("chevron"))+'</button>';
     }).join(""):'<p class="muted">Nenhum evento desbloqueado ainda. Aponte a câmera para o QR code do telão do evento onde você está.</p>';
   }
   document.addEventListener("DOMContentLoaded",function(){pintaLocal()});
@@ -1288,7 +1288,7 @@ button{max-width:100%;min-width:0}
       var b=e.target.closest("button[data-local]");if(!b)return;
       var locais=await listaLocais(),l=locais.find(function(x){return x.codigo===b.getAttribute("data-local")});
       if(!l)return;
-      if(b.getAttribute("data-fechado")==="1"||l.aberto===false){var mf=$("localMsg");if(mf)mf.textContent=l.nome+" está fechado agora. Quando o telão abrir, o evento libera aqui.";return}
+      if(b.getAttribute("data-fechado")==="1"||l.aberto===false){var mf=$("localMsg");if(mf)mf.textContent=l.venue_id==="principal"?"O telão principal está inativo agora. Quando o organizador ativar, a fila principal libera aqui.":l.nome+" está fechado agora. Quando o telão abrir, o evento libera aqui.";return}
       if(b.getAttribute("data-trancado")==="1"||l.desbloqueado!==true){var m=$("localMsg");if(m)m.textContent="Para entrar em "+l.nome+", aponte a câmera do celular para o QR code do telão de lá. Assim sua música toca só naquele evento.";return}
       localAtual={id:l.venue_id,nome:l.nome,codigo:l.codigo};localOk=true;salvaLocal();reageCanal();
       rows=[];reserve=[];rankEm=0;load();loadRank(true);showView("inicio");
@@ -1965,10 +1965,11 @@ button{max-width:100%;min-width:0}
     /* v127: pedido SEMPRE carrega o evento conectado. Se o QR ainda nao
        confirmou (id ainda e o codigo), NAO manda pro principal: espera. */
     if(!localOk)return {ok:false,msg:"Conectando ao evento do QR… espere um instante e tente de novo. Sua música não foi para outro lugar."};
+    if(localAtual.id==="principal"){try{var ep=await sb.rpc("estado_telao_principal");if(!ep.error&&ep.data===false){locaisCache=null;return {ok:false,msg:"O telão principal está inativo agora. Ninguém entra na fila principal até o organizador ativar."}}}catch(e){}}
     var novoPedido={nome:nomePerfil(meuRow()).slice(0,20),musica:String(musica||"Música").slice(0,120),artista:String(artista||"").slice(0,120),youtube_id:vid,user_id:me.id,device_id:dev,venue_id:localAtual.id};
     var r=await sb.from("pedidos").insert(novoPedido);
     /* v126: sem fallback pro principal — pedido do evento nao pode cair na fila principal */
-    if(r.error)return /CANTAI_LIMITE_2_SEGUIDAS/.test(r.error.message||"")?{ok:false,msg:MSG_LIMITE_2,limite2:true}:/CANTAI_LOCAL_INATIVO/.test(r.error.message||"")?{ok:false,msg:"Este evento não está ativo agora. Troque de evento na aba Evento."}:{ok:false,msg:"Não foi possível adicionar. Tente de novo."};
+    if(r.error)return /CANTAI_LIMITE_2_SEGUIDAS/.test(r.error.message||"")?{ok:false,msg:MSG_LIMITE_2,limite2:true}:/CANTAI_TELAO_PRINCIPAL_INATIVO/.test(r.error.message||"")?{ok:false,msg:"O telão principal está inativo agora. Ninguém entra na fila principal até o organizador ativar."}:/CANTAI_LOCAL_INATIVO/.test(r.error.message||"")?{ok:false,msg:"Este evento não está ativo agora. Troque de evento na aba Evento."}:{ok:false,msg:"Não foi possível adicionar. Tente de novo."};
     await load();
     var wait=rows.filter(function(i){return i.status==="aguardando"}),pos=0;
     wait.forEach(function(i,k){if(i.user_id===me.id&&i.youtube_id===vid)pos=k+1});
