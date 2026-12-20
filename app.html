@@ -928,7 +928,7 @@ button{max-width:100%;min-width:0}
         <p class="msg" id="adminMsg" role="status"></p>
         <div id="adminBares"><p class="muted">Carregando bares e eventos…</p></div>
       </div>
-      <p class="muted" style="text-align:center;font-size:.75rem;opacity:.6">v161</p>
+      <p class="muted" style="text-align:center;font-size:.75rem;opacity:.6">v162</p>
     </div>
   </div>
   <div id="adminConf" hidden role="alertdialog" aria-modal="true"><div class="caixa"><h3 id="adminConfTitulo" style="margin:0 0 8px"></h3><p id="adminConfTexto" class="muted" style="margin:0"></p><div class="acoes"><button type="button" id="adminConfSim">Confirmo</button><button type="button" id="adminConfNao">Cancelar</button></div></div></div>
@@ -1397,7 +1397,13 @@ button{max-width:100%;min-width:0}
     try{var qp=localStorage.getItem("cantaai_qr_pendente")||"";if(qp&&qp!=="principal"&&localAtual.codigo!==qp){localParam=qp;localAtual={id:qp,nome:"Entrando no evento…",codigo:qp}}}catch(e){}
   }
   function semEvento(){return !localAtual.id||localAtual.id==="principal"}
-  function pintaLocal(){var n=localAtual.nome||"CantaAí Karaokê";var el=$("localNome");if(el)el.textContent=n;var box=$("eventoConectado");if(box)box.hidden=semEvento();var ebBox=$("eventoBusca");if(ebBox)ebBox.hidden=semEvento();var eb=$("localNomeBusca");if(eb)eb.innerHTML=semEvento()?"":"Você está em <strong>"+esc(n)+"</strong>"}
+  /* v162: o principal tambem e um evento onde a pessoa esta cantando.
+     A pilula em "Escolha sua musica" aparece quando esta conectado a um
+     bar/evento OU quando o principal esta ativo (alguem cantando, fila
+     de espera ou reserva). Some so quando nao ha evento nenhum. */
+  function principalAtivo(){return localAtual.id==="principal"&&(((rows||[]).some(function(i){return i.status==="cantando"||i.status==="aguardando"}))||((reserve||[]).length>0))}
+  function mostraEventoBusca(){return !!localAtual.id&&(!semEvento()||principalAtivo())}
+  function pintaLocal(){var n=localAtual.nome||"CantaAí Karaokê";var el=$("localNome");if(el)el.textContent=n;var box=$("eventoConectado");if(box)box.hidden=semEvento();var mostra=mostraEventoBusca();var ebBox=$("eventoBusca");if(ebBox)ebBox.hidden=!mostra;var eb=$("localNomeBusca");if(eb)eb.innerHTML=mostra?"Você está em <strong>"+esc(n)+"</strong>":""}
   function salvaLocal(){try{localStorage.setItem("cantaai_local",JSON.stringify(localAtual))}catch(e){}pintaLocal()}
   var qrTentativas=0;
   function avisoQr(txt){["localMsg","pmsg","err"].forEach(function(id){var m=$(id);if(m)m.textContent=txt})}
@@ -1898,6 +1904,7 @@ button{max-width:100%;min-width:0}
       if(res[0].error)return;
       rows=res[0].data;
       reserve=res[1].error?[]:(res[1].data||[]);
+      pintaLocal();
       renderNow();renderQueue();renderResults();renderFavoritos();
       $("now").removeAttribute("aria-busy");$("queue").removeAttribute("aria-busy");
       adiar(function(){if(me){loadLast();loadRank()}},700);
