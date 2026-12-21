@@ -452,6 +452,13 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
 .membro-linha .membro-nome{display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .membro-linha .membro-motivo{display:block;color:var(--muted);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .membro-linha .btn-seguir{width:auto;margin:0;padding:9px 15px;font-size:.92rem;flex:0 0 auto}
+/* v163: membros em carrossel horizontal, so quem ainda nao segue */
+.membros-carrossel{padding:6px 2px 12px}
+.membro-card .sug-abrir{display:block;width:100%}
+.membro-card .avatar{margin:0 auto}
+.membro-card .sug-motivo{display:block}
+.membro-card .btn-seguir{width:100%;font-size:.86rem;line-height:1.15;min-height:42px}
+.membros-dica{margin:2px 0 0;text-align:center;font-size:.85rem}
 #sair{color:#ffc4bc;border-color:rgba(255,138,128,.45)}
 #verSenha{width:42px;height:42px;padding:0}
 .post-acoes{display:flex;gap:10px;align-items:center;margin-top:12px}
@@ -928,7 +935,7 @@ button{max-width:100%;min-width:0}
         <p class="msg" id="adminMsg" role="status"></p>
         <div id="adminBares"><p class="muted">Carregando bares e eventos…</p></div>
       </div>
-      <p class="muted" style="text-align:center;font-size:.75rem;opacity:.6">v162</p>
+      <p class="muted" style="text-align:center;font-size:.75rem;opacity:.6">v163</p>
     </div>
   </div>
   <div id="adminConf" hidden role="alertdialog" aria-modal="true"><div class="caixa"><h3 id="adminConfTitulo" style="margin:0 0 8px"></h3><p id="adminConfTexto" class="muted" style="margin:0"></p><div class="acoes"><button type="button" id="adminConfSim">Confirmo</button><button type="button" id="adminConfNao">Cancelar</button></div></div></div>
@@ -3498,37 +3505,42 @@ button{max-width:100%;min-width:0}
   function filtrarSugestoes(lista,opts){
     var q=norm((opts.q||"").trim());
     return (lista||[]).filter(function(c){
-      if(q)return norm((opts.nomes||{})[c.user_id]||"").indexOf(q)>=0; // busca: qualquer membro, inclusive quem ja segue
-      return !(opts.seguindo||{})[c.user_id]&&!(opts.dispensadas||{})[c.user_id]; // sem busca: some quem ja segue e dispensados
+      if((opts.seguindo||{})[c.user_id])return false; // v163: quem ja segue/adicionou nao aparece, nem na busca
+      if(q)return norm((opts.nomes||{})[c.user_id]||"").indexOf(q)>=0; // busca filtra so os que ainda nao segue
+      return !(opts.dispensadas||{})[c.user_id];
     });
   }
   // SUGESTOES-PURA-FIM
   var sugestoesCarregado=false;
-  function renderMembros(){ // painel da lupa: todos os membros cadastrados, filtrando pelo nome
+  function renderMembros(){ // v163: lupa em carrossel horizontal, SOMENTE quem o usuario ainda nao segue/adicionou
     if(!me||$("membrosOverlay").hidden)return;
     var nomes={};
     Object.keys(membros).forEach(function(uid){nomes[uid]=nomePerfil(autorRow(uid))});
     var q=($("buscaMembros").value||"").trim();
-    var qn=norm(q);
-    var lista=sugestoesLista.filter(function(c){return !qn||norm(nomes[c.user_id]||"").indexOf(qn)>=0});
+    var novos=sugestoesLista.filter(function(c){return !seguindo[c.user_id]});
+    var lista=filtrarSugestoes(sugestoesLista,{q:q,nomes:nomes,seguindo:seguindo,dispensadas:{}});
     $("membrosTitulo").textContent=q?"Membros · "+lista.length+(lista.length===1?" encontrado":" encontrados")
-      :"Membros · "+sugestoesLista.length+(sugestoesLista.length===1?" pessoa":" pessoas");
+      :"Membros · "+novos.length+(novos.length===1?" pessoa para seguir":" pessoas para seguir");
     if(!lista.length){
       $("membrosLista").innerHTML='<section class="card"><p class="muted" style="margin:0">'+(!sugestoesCarregado?"Carregando membros…"
-        :q?"Nenhum cantor encontrado com esse nome."
+        :q?"Nenhum cantor novo encontrado com esse nome."
+        :sugestoesLista.length?"Você já segue todo mundo por aqui 🎉"
         :"Ainda não há outros membros cadastrados por aqui. Quando alguém se cadastrar, aparece nesta lista.")+'</p></section>';
       return;
     }
-    $("membrosLista").innerHTML=lista.map(function(c){
-      var nome=nomePerfil(autorRow(c.user_id));
-      return '<div class="membro-linha">'
-        +'<button type="button" class="user-link" data-user="'+esc(c.user_id)+'" aria-label="Abrir perfil de '+esc(nome)+'">'
-        +avatarHtml(autorRow(c.user_id))
-        +'<span class="membro-txt"><span class="membro-nome">'+esc(nome)+'</span>'
-        +'<span class="membro-motivo">'+esc(c.motivo)+'</span></span></button>'
-        +botaoSeguirHtml(c.user_id)
-        +'</div>';
-    }).join("");
+    $("membrosLista").innerHTML='<div class="sug-row membros-carrossel" role="list" aria-label="Membros que você ainda não segue">'
+      +lista.map(function(c){
+        var nome=nomePerfil(autorRow(c.user_id));
+        return '<div class="sug-card membro-card" role="listitem">'
+          +'<button type="button" class="sug-abrir" data-user="'+esc(c.user_id)+'" aria-label="Abrir perfil de '+esc(nome)+'">'
+          +avatarHtml(autorRow(c.user_id))
+          +'<span class="sug-nome">'+esc(nome)+'</span>'
+          +'<span class="sug-motivo">'+esc(c.motivo)+'</span></button>'
+          +botaoSeguirHtml(c.user_id)
+          +'</div>';
+      }).join("")
+      +'</div>'
+      +(lista.length>3?'<p class="muted membros-dica">Arraste para o lado para ver mais →</p>':"");
   }
   function abrirMembros(){
     if(!me)return;
