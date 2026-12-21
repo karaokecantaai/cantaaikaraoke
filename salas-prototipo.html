@@ -341,6 +341,29 @@
   @keyframes judge-pop{0%{transform:scale(.82) translateY(16px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
   @media(max-width:560px){.judge-stage{gap:10px}.judge-plate{padding:8px 16px 6px}}
   @media(prefers-reduced-motion:reduce){.judge-stage{animation:none}}
+  /* fila da sala + vez de cantar */
+  .queue-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .queue-row{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:12px;
+    background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+  .queue-row.now{border-color:rgba(255,46,136,.7);background:linear-gradient(135deg,rgba(255,46,136,.16),rgba(255,46,136,.05))}
+  .queue-row.next{border-color:rgba(245,197,66,.65)}
+  .queue-pos{font-size:17px;font-weight:900;text-align:center;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace}
+  .queue-row.now .queue-pos{color:#ff7ab0}.queue-row.next .queue-pos{color:var(--gold)}
+  .queue-name{font-size:15.5px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+  .queue-song{font-size:13px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+  .queue-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+    border-radius:999px;padding:3px 9px;margin-bottom:3px;border:1px solid var(--line);color:var(--muted)}
+  .queue-badge.now{color:#ff7ab0;border-color:rgba(255,46,136,.6)}
+  .queue-badge.next{color:var(--gold);border-color:rgba(245,197,66,.6)}
+  .queue-remove{min-height:40px;padding:6px 12px;font-size:13px;border-radius:999px}
+  .queue-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .queue-count{color:var(--muted);font-size:12.5px}
+  .turn-panel{border-color:rgba(255,46,136,.65);box-shadow:0 0 0 1px rgba(255,46,136,.35),0 10px 34px rgba(255,46,136,.14)}
+  .turn-panel h2{font-size:20px}
+  .turn-song{font-size:15px;font-weight:700;line-height:1.45;margin:0 0 12px;overflow-wrap:anywhere}
+  .my-queue{margin:12px 0 0;font-size:14.5px;font-weight:700;color:var(--gold);line-height:1.5}
+  .my-queue:empty{display:none}
+  @media(max-width:420px){.queue-row{grid-template-columns:36px minmax(0,1fr) auto;gap:9px;padding:10px 11px}}
   .hidden{display:none !important}
   @media(max-width:420px){
     .room-code{font-size:27px;letter-spacing:4px}
@@ -365,14 +388,14 @@
     <div id="logoFallback" class="logo-fallback hidden">Canta<span>Aí</span></div>
     <div>
       <h1>Protótipo de sincronização</h1>
-      <p>Salas online do CantaAí: voz ao vivo + karaokê do YouTube alinhados em celulares reais.</p>
+      <p>Salas online do CantaAí: fila na mesma sala, voz ao vivo + karaokê do YouTube alinhados em celulares reais.</p>
     </div>
   </header>
 
   <section class="card" aria-label="Escolha o papel">
     <div class="roles">
-      <button type="button" id="roleCantorBtn" class="role">Sou o cantor<small>canta e comanda a música</small></button>
-      <button type="button" id="rolePlateiaBtn" class="role">Sou plateia<small>ouve a voz e o karaokê</small></button>
+      <button type="button" id="roleCantorBtn" class="role">Criar sala<small>você é o anfitrião e coordena a fila</small></button>
+      <button type="button" id="rolePlateiaBtn" class="role">Entrar na sala<small>participante: assiste, reage, vota e canta na sua vez</small></button>
     </div>
   </section>
 
@@ -429,28 +452,126 @@
     </div>
   </section>
 
-  <!-- CANTOR -->
+  <!-- ANFITRIÃO -->
   <section class="card hidden" id="cantorPanel">
-    <h2>Cantor</h2>
-    <p class="hint">1) Prepare câmera e microfone. 2) Envie o código (ou o link, na página publicada) para a plateia. 3) Escolha a música na busca e inicie a contagem. O palco é um só: o karaokê do YouTube fica de fundo e a sua câmera na frente, na janela do canto (toque em “Trocar destaque” ou na janela para inverter). As reações da plateia flutuam sobre o palco e as notas aparecem abaixo dele — só a média e a quantidade de votos. Ao final da música, o jurado levanta a placa com a média e o resultado entra no ranking da sala.</p>
-
-    <label class="field"><span>Seu nome no ranking</span>
-      <input type="text" id="singerName" maxlength="40" placeholder="Cantor" autocomplete="off" />
+    <h2>Anfitrião da sala</h2>
+    <p class="hint">Você coordena a sala, a fila e o ranking. Abra a sala, envie o código (ou o link, na página publicada) e todos entram na mesma sala. Para cantar, entre na fila em “Quero cantar”, igual a todo mundo — quando chegar a sua vez, o palco pede para preparar câmera e microfone.</p>
+    <label class="field"><span>Seu nome</span>
+      <input type="text" id="singerName" maxlength="40" placeholder="Anfitrião" autocomplete="off" />
     </label>
-
     <div class="code-box">
       <div class="room-code" id="roomCode" aria-label="Código da sala">------</div>
       <button type="button" id="newCodeBtn" style="flex:0 1 auto">Gerar novo código</button>
     </div>
-
-    <label class="field" id="audienceLinkField"><span>Link da plateia (envie para os outros celulares)</span>
+    <label class="field" id="audienceLinkField"><span>Link da sala (envie para os outros celulares)</span>
       <input type="text" id="audienceLink" readonly />
     </label>
     <p class="hint hidden" id="linkHint"></p>
     <div class="row" id="copyLinkRow" style="margin-bottom:14px">
-      <button type="button" id="copyLinkBtn" class="btn-gold">Copiar link da plateia</button>
+      <button type="button" id="copyLinkBtn" class="btn-gold">Copiar link da sala</button>
+    </div>
+    <div class="row">
+      <button type="button" id="prepareSingerBtn" class="btn-primary">Abrir sala</button>
+    </div>
+  </section>
+
+  <!-- PLATEIA -->
+  <section class="card hidden" id="plateiaPanel">
+    <h2>Participante</h2>
+    <p class="hint">Informe seu nome, digite o código da sala (ou abra o link que o anfitrião enviou) e entre. Você assiste, reage e vota — e pode entrar na fila em “Quero cantar” para cantar na sua vez, na mesma sala.</p>
+    <label class="field"><span>Seu nome</span>
+      <input type="text" id="guestName" maxlength="40" placeholder="Seu nome" autocomplete="off" />
+    </label>
+
+    <div class="audience-song hidden" id="audienceSong">
+      <img class="song-thumb" id="audienceThumb" alt="" />
+      <div class="song-info">
+        <div class="tag">Música escolhida</div>
+        <div class="song-title" id="audienceSongTitle"></div>
+        <div class="song-channel" id="audienceSongChannel"></div>
+        <div class="song-channel" id="audienceSinger"></div>
+      </div>
     </div>
 
+    <label class="field"><span>Código da sala</span>
+      <input type="text" id="joinCode" maxlength="6" placeholder="Ex.: K7QX2M" autocomplete="off"
+             autocapitalize="characters" style="text-transform:uppercase;letter-spacing:4px;font-weight:700" />
+    </label>
+    <div class="row" style="margin-bottom:14px">
+      <button type="button" id="joinBtn" class="btn-primary">Preparar som e entrar na sala</button>
+    </div>
+
+    <div class="slider-row">
+      <div class="lab"><span>Volume do karaokê</span><span class="val" id="karaokeVolVal">70%</span></div>
+      <input type="range" id="karaokeVol" min="0" max="100" step="1" value="70" aria-label="Volume do karaokê" />
+    </div>
+    <div class="slider-row">
+      <div class="lab"><span>Volume da voz de quem canta</span><span class="val" id="voiceVolVal">90%</span></div>
+      <input type="range" id="voiceVol" min="0" max="100" step="1" value="90" aria-label="Volume da voz" />
+    </div>
+    <div class="slider-row">
+      <div class="lab"><span>Atraso só da voz (ajuste fino)</span><span class="val" id="voiceDelayVal">0 ms</span></div>
+      <input type="range" id="voiceDelay" min="0" max="1000" step="10" value="0" aria-label="Atraso da voz em milissegundos" />
+    </div>
+
+    <div class="slider-row">
+      <div class="lab"><span>Deslocar o karaokê neste celular</span><span class="val" id="shiftVal">0 ms</span></div>
+      <div class="row">
+        <button type="button" id="shiftMinus">Karaokê −100 ms</button>
+        <button type="button" id="shiftPlus">Karaokê +100 ms</button>
+      </div>
+      <p class="hint" style="margin:8px 0 0">Se a voz chegar atrasada em relação à música, use +100 ms. Se a música estiver atrasada, use −100 ms.</p>
+    </div>
+
+    <div class="row">
+      <button type="button" id="directSoundBtn">Não ouço a voz — usar som direto</button>
+    </div>
+  </section>
+
+  <!-- SUA VEZ -->
+  <section class="card turn-panel hidden" id="turnPanel" aria-label="Sua vez de cantar">
+    <h2 id="turnTitle">É sua vez</h2>
+    <p class="turn-song" id="turnSong"></p>
+    <p class="hint">Use fone de ouvido para o karaokê não vazar no microfone. Toque em “Preparar câmera e cantar”, libere câmera e microfone e depois inicie a contagem: a sua música entra sincronizada no YouTube de todos e a sua câmera vira a janela do cantor no palco.</p>
+    <div class="switch-row">
+      <div>
+        <div class="txt">Vou cantar com fone de ouvido</div>
+        <div class="sub">Com fone, o microfone fica limpo, sem cancelamento de eco. Sem fone, o eco é cancelado, mas a voz pode ficar abafada.</div>
+      </div>
+      <label class="switch"><input type="checkbox" id="foneToggle" checked aria-label="Cantar com fone de ouvido" /><span class="track"></span></label>
+    </div>
+    <div class="slider-row">
+      <div class="lab"><span>Atraso do karaokê nos outros celulares (compensação da voz)</span><span class="val" id="offsetVal">350 ms</span></div>
+      <input type="range" id="offsetRange" min="0" max="1200" step="10" value="350" aria-label="Atraso do karaokê nos outros celulares em milissegundos" />
+    </div>
+    <div class="row">
+      <button type="button" id="prepareTurnBtn" class="btn-primary">Preparar câmera e cantar</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" id="startBtn" class="btn-cyan" disabled>Iniciar contagem (6 s)</button>
+      <button type="button" id="stopBtn" disabled>Parar / concluir música</button>
+    </div>
+  </section>
+
+  <!-- FILA -->
+  <section class="card" id="queuePanel" aria-label="Fila da sala">
+    <div class="queue-head">
+      <h2>Fila da sala</h2>
+      <span class="queue-count" id="participantsCount" aria-live="polite"></span>
+    </div>
+    <p class="hint">Ordem de chegada. Quando a música termina, o jurado levanta a placa e a sala chama automaticamente o próximo.</p>
+    <p class="ranking-empty" id="queueEmpty">Ninguém na fila ainda. Escolha uma música em “Quero cantar” e entre na fila.</p>
+    <ol class="queue-list hidden" id="queueList"></ol>
+    <div class="row hidden" id="hostQueueControls" style="margin-top:12px">
+      <button type="button" id="callNextBtn">Chamar próximo</button>
+      <button type="button" id="skipCurrentBtn">Pular / concluir atual</button>
+    </div>
+  </section>
+
+  <!-- QUERO CANTAR -->
+  <section class="card" id="wantPanel" aria-label="Quero cantar">
+    <h2>Quero cantar</h2>
+    <p class="hint">Busque a música, escolha na lista e entre na fila. Uma música aguardando por pessoa por vez; depois de cantar, pode entrar de novo.</p>
     <div class="song-box">
       <h3>Escolha sua música</h3>
       <div class="search-row">
@@ -473,77 +594,10 @@
       <ul class="song-results" id="songResults" aria-label="Resultados da busca"></ul>
       <button type="button" id="moreResultsBtn" class="more-btn hidden">Ver mais resultados</button>
     </div>
-
-    <div class="switch-row">
-      <div>
-        <div class="txt">Vou cantar com fone de ouvido</div>
-        <div class="sub">Com fone, o microfone fica limpo, sem cancelamento de eco. Sem fone, o eco é cancelado, mas a voz pode ficar abafada.</div>
-      </div>
-      <label class="switch"><input type="checkbox" id="foneToggle" checked aria-label="Cantar com fone de ouvido" /><span class="track"></span></label>
-    </div>
-
-    <div class="slider-row">
-      <div class="lab"><span>Atraso do karaokê na plateia (compensação da voz)</span><span class="val" id="offsetVal">350 ms</span></div>
-      <input type="range" id="offsetRange" min="0" max="1200" step="10" value="350" aria-label="Atraso do karaokê na plateia em milissegundos" />
-    </div>
-
     <div class="row">
-      <button type="button" id="prepareSingerBtn" class="btn-primary">Preparar câmera e microfone</button>
+      <button type="button" id="joinQueueBtn" class="btn-primary" disabled>Entrar na fila</button>
     </div>
-    <div class="row" style="margin-top:10px">
-      <button type="button" id="startBtn" class="btn-cyan" disabled>Iniciar contagem (6 s)</button>
-      <button type="button" id="stopBtn" disabled>Parar / concluir música</button>
-    </div>
-  </section>
-
-  <!-- PLATEIA -->
-  <section class="card hidden" id="plateiaPanel">
-    <h2>Plateia</h2>
-    <p class="hint">Digite o código da sala do cantor (ou abra o link que ele enviou) e entre. Use fone de ouvido para ouvir melhor.</p>
-
-    <div class="audience-song hidden" id="audienceSong">
-      <img class="song-thumb" id="audienceThumb" alt="" />
-      <div class="song-info">
-        <div class="tag">Música escolhida</div>
-        <div class="song-title" id="audienceSongTitle"></div>
-        <div class="song-channel" id="audienceSongChannel"></div>
-        <div class="song-channel" id="audienceSinger"></div>
-      </div>
-    </div>
-
-    <label class="field"><span>Código da sala</span>
-      <input type="text" id="joinCode" maxlength="6" placeholder="Ex.: K7QX2M" autocomplete="off"
-             autocapitalize="characters" style="text-transform:uppercase;letter-spacing:4px;font-weight:700" />
-    </label>
-    <div class="row" style="margin-bottom:14px">
-      <button type="button" id="joinBtn" class="btn-primary">Preparar som e entrar</button>
-    </div>
-
-    <div class="slider-row">
-      <div class="lab"><span>Volume do karaokê</span><span class="val" id="karaokeVolVal">70%</span></div>
-      <input type="range" id="karaokeVol" min="0" max="100" step="1" value="70" aria-label="Volume do karaokê" />
-    </div>
-    <div class="slider-row">
-      <div class="lab"><span>Volume da voz do cantor</span><span class="val" id="voiceVolVal">90%</span></div>
-      <input type="range" id="voiceVol" min="0" max="100" step="1" value="90" aria-label="Volume da voz" />
-    </div>
-    <div class="slider-row">
-      <div class="lab"><span>Atraso só da voz (ajuste fino)</span><span class="val" id="voiceDelayVal">0 ms</span></div>
-      <input type="range" id="voiceDelay" min="0" max="1000" step="10" value="0" aria-label="Atraso da voz em milissegundos" />
-    </div>
-
-    <div class="slider-row">
-      <div class="lab"><span>Deslocar o karaokê neste celular</span><span class="val" id="shiftVal">0 ms</span></div>
-      <div class="row">
-        <button type="button" id="shiftMinus">Karaokê −100 ms</button>
-        <button type="button" id="shiftPlus">Karaokê +100 ms</button>
-      </div>
-      <p class="hint" style="margin:8px 0 0">Se a voz chegar atrasada em relação à música, use +100 ms. Se a música estiver atrasada, use −100 ms.</p>
-    </div>
-
-    <div class="row">
-      <button type="button" id="directSoundBtn">Não ouço a voz — usar som direto</button>
-    </div>
+    <p class="my-queue" id="myQueueStatus" aria-live="polite"></p>
   </section>
 
   <section class="card voting hidden" id="votingPanel" aria-label="Notas">
@@ -561,7 +615,7 @@
       <h2>Reações da plateia</h2>
       <span class="reactions-count" id="reactionCount" aria-live="polite"></span>
     </div>
-    <p class="hint">Toque para reagir: a reação sobe flutuando sobre o palco — o karaokê de fundo com o cantor na frente — na sua tela, na tela dele e nas outras telas da plateia — e esquenta o termômetro Energia da plateia.</p>
+    <p class="hint">Toque para reagir: a reação sobe flutuando sobre o palco — o karaokê de fundo com quem canta na frente — em todas as telas da sala, e esquenta o termômetro Energia da plateia.</p>
     <div class="emoji-grid" id="emojiGrid" role="group" aria-label="Reagir com emoji"></div>
     <div class="phrase-grid" id="phraseGrid" role="group" aria-label="Reagir com uma frase"></div>
   </section>
@@ -574,7 +628,7 @@
 
   <section class="card" aria-label="Medidas do teste">
     <div class="stats">
-      <div class="stat"><div class="n" id="statAudience">0</div><div class="t">celulares na plateia</div></div>
+      <div class="stat"><div class="n" id="statAudience">0</div><div class="t">pessoas na sala</div></div>
       <div class="stat"><div class="n" id="statRtt">—</div><div class="t">ida e volta da rede (RTT)</div></div>
       <div class="stat"><div class="n" id="statClock">—</div><div class="t">diferença de relógio</div></div>
     </div>
@@ -583,7 +637,7 @@
   <section class="card warn">
     <h2>Para o teste dar certo</h2>
     <ul>
-      <li>Cantor com <strong>fone de ouvido</strong>, para o karaokê não vazar no microfone.</li>
+      <li>Quem for cantar, com <strong>fone de ouvido</strong>, para o karaokê não vazar no microfone.</li>
       <li>Todos com a <strong>tela aberta</strong> nesta página durante a música — não troque de aplicativo.</li>
       <li>Wi-Fi estável ajuda. Nada é gravado e não precisa de login: é só um protótipo.</li>
     </ul>
@@ -625,7 +679,13 @@ var els = {
   changeSongBtn:$("changeSongBtn"),
   audienceSong:$("audienceSong"), audienceThumb:$("audienceThumb"),
   audienceSongTitle:$("audienceSongTitle"), audienceSongChannel:$("audienceSongChannel"),
-  audienceSinger:$("audienceSinger"), singerName:$("singerName"),
+  audienceSinger:$("audienceSinger"), singerName:$("singerName"), guestName:$("guestName"),
+  turnPanel:$("turnPanel"), turnTitle:$("turnTitle"), turnSong:$("turnSong"),
+  prepareTurnBtn:$("prepareTurnBtn"),
+  queuePanel:$("queuePanel"), queueList:$("queueList"), queueEmpty:$("queueEmpty"),
+  participantsCount:$("participantsCount"), hostQueueControls:$("hostQueueControls"),
+  callNextBtn:$("callNextBtn"), skipCurrentBtn:$("skipCurrentBtn"),
+  wantPanel:$("wantPanel"), joinQueueBtn:$("joinQueueBtn"), myQueueStatus:$("myQueueStatus"),
   judgeOverlay:$("judgeOverlay"), judgeImg:$("judgeImg"), judgeAverage:$("judgeAverage"),
   judgeName:$("judgeName"), judgeSong:$("judgeSong"), judgeVotes:$("judgeVotes"),
   rankingCard:$("rankingCard"), rankingEmpty:$("rankingEmpty"), rankingList:$("rankingList"),
@@ -673,7 +733,10 @@ var S = {
   jurorSeq:0, judgeTimer:null, lastResult:null, lastJuror:1, judgeUntil:0,
   energy:0, energyUpdatedAt:Date.now(), lastEnergyBroadcast:0, lastEnergySentLevel:0,
   stageMode:"waiting",   /* waiting | karaoke (YouTube de fundo) | singer (câmera grande) */
-  selectedSong:null,      // {id,t,c} escolhido na busca (ou pelo link)
+  selectedSong:null,      // {id,t,c} escolhido na busca para entrar na fila
+  myPeerId:null, participants:[], queue:[], current:null,
+  /* current: {id,peerId,name,videoId,title,channel,state:called|playing,ready} */
+  turnReady:false, queueSeq:0, localPreview:false,
   songSearch:{ q:"", items:[], more:false }, songBusy:false,
   catalogoCache:null, catalogoEm:0, sb:null, sbTried:false
 };
@@ -729,6 +792,14 @@ function genCode(){
   return out;
 }
 function singerPeerId(code){ return "cantaai-sala-"+code+"-cantor"; }
+function isHost(){ return S.role==="cantor"; }
+function isCurrentSinger(){ return !!(S.current && S.myPeerId && S.current.peerId===S.myPeerId); }
+function isConnected(){ return isHost() ? S.peerOpen : !!(S.singerConn && S.singerConn.open); }
+function myName(){
+  var v = isHost() ? (els.singerName ? els.singerName.value : "")
+                   : (els.guestName ? els.guestName.value : "");
+  return String(v||"").trim().slice(0,40) || (isHost() ? "Anfitrião" : "Participante");
+}
 function isInternalPreview(){
   var h=(window.location.hostname||"").toLowerCase();
   return window.location.protocol==="file:" || !h ||
@@ -1059,17 +1130,22 @@ function doSongSearch(more){
     renderSongResults();
   });
 }
-function currentSingerName(){
-  var name=els.singerName ? els.singerName.value.trim().slice(0,40) : "";
-  return name || "Cantor";
-}
-els.singerName.addEventListener("input", function(){
-  S.singerName=currentSingerName();
-  updateStageLabels();
-  if(S.role==="cantor" && S.peerOpen && !S.playing){
-    broadcast({ type:"singer", singerName:S.singerName });
+function currentSingerName(){ return myName(); }
+function applyMyNameEverywhere(){
+  S.singerName=myName();
+  if(isHost() && S.myPeerId){
+    S.participants.forEach(function(pt){ if(pt.peerId===S.myPeerId) pt.name=S.singerName; });
+    S.queue.forEach(function(q){ if(q.peerId===S.myPeerId) q.name=S.singerName; });
+    if(S.current && S.current.peerId===S.myPeerId) S.current.name=S.singerName;
+    syncRoom();
+  } else if(!isHost() && S.singerConn && S.singerConn.open){
+    try{ S.singerConn.send({ type:"name", name:S.singerName }); }catch(e){}
+    renderQueue();
   }
-});
+  updateStageLabels();
+}
+els.singerName.addEventListener("input", applyMyNameEverywhere);
+els.guestName.addEventListener("input", applyMyNameEverywhere);
 function selectSong(item){
   if(!item || !VIDEO_ID_RE.test(item.id||"")) return;
   S.selectedSong={ id:item.id, t:trunc100(cleanTitle(item.t))||"Música do YouTube", c:trunc100(item.c) };
@@ -1077,22 +1153,10 @@ function selectSong(item){
   els.selectedTitle.textContent=S.selectedSong.t;
   els.selectedChannel.textContent=S.selectedSong.c;
   els.selectedSong.classList.remove("hidden");
-  resetVotes(true);   /* música nova escolhida: votos e média zeram */
-  resetEnergy(true);  /* e o termômetro também; o ranking da sala fica */
-  hideJudge();
-  cueVideo(item.id);
-  els.karaokeLabel.textContent="Karaokê — "+S.selectedSong.t;
-  setStageMode("karaoke");
-  scrollStage();
   setSongMsg("");
-  log("Música escolhida: "+S.selectedSong.t+(S.selectedSong.c?" — "+S.selectedSong.c:"")+" ("+item.id+").");
-  setStatus("Música escolhida: "+S.selectedSong.t+". "+
-    (S.peerOpen ? "Toque em “Iniciar contagem” quando a plateia estiver pronta."
-                : "Prepare câmera e microfone para abrir a sala."),"ok");
-  if(S.role==="cantor" && S.peerOpen){
-    broadcast({ type:"song", videoId:item.id, title:S.selectedSong.t, channel:S.selectedSong.c,
-                singerName:currentSingerName() });
-  }
+  log("Música escolhida para a fila: "+S.selectedSong.t+(S.selectedSong.c?" — "+S.selectedSong.c:"")+" ("+item.id+").");
+  setStatus("Música escolhida: "+S.selectedSong.t+". Toque em \u201cEntrar na fila\u201d.","ok");
+  updateQueueButton();
 }
 function showAudienceSong(videoId,title,channel,singerName){
   if(singerName) S.currentSingerName=String(singerName).slice(0,40) || "Cantor";
@@ -1104,7 +1168,6 @@ function showAudienceSong(videoId,title,channel,singerName){
   els.audienceSong.classList.remove("hidden");
   els.karaokeLabel.textContent="Karaokê — "+title;
   if(videoId && VIDEO_ID_RE.test(videoId)) cueVideo(videoId);
-  setStageMode("karaoke");
 }
 els.songSearchBtn.addEventListener("click",function(){ doSongSearch(false); });
 els.songSearch.addEventListener("keydown",function(e){
@@ -1113,16 +1176,10 @@ els.songSearch.addEventListener("keydown",function(e){
 els.moreResultsBtn.addEventListener("click",function(){ doSongSearch(true); });
 els.changeSongBtn.addEventListener("click",function(){
   S.selectedSong=null;
-  resetVotes(true);   /* trocar a música zera votos e média */
-  resetEnergy(true);
-  hideJudge();
-  if(S.ytReady){ try{ S.yt.pauseVideo(); }catch(e){} }
-  els.karaokeLabel.textContent="Karaokê";
-  setStageMode("waiting");
   els.selectedSong.classList.add("hidden");
   els.songSearch.focus();
-  setSongMsg("Busque outra música e toque em “Escolher”.");
-  log("Cantor vai trocar a música.");
+  setSongMsg("Busque outra música e toque em \u201cEscolher\u201d.");
+  updateQueueButton();
 });
 /* ---------- YouTube ---------- */
 window.onYouTubeIframeAPIReady = function(){
@@ -1148,8 +1205,8 @@ window.onYouTubeIframeAPIReady = function(){
       onStateChange:function(e){
         if(e.data===YT.PlayerState.ENDED){
           log("Karaokê terminou neste celular.");
-          if(S.role==="cantor" && S.playing && Date.now()>=S.playing.startAt){
-            finishPerformance("video");
+          if(isCurrentSinger() && S.playing && Date.now()>=S.playing.startAt){
+            requestFinish("video");
           }
         }
         if(e.data===YT.PlayerState.BUFFERING) log("YouTube carregando (buffer)…");
@@ -1198,7 +1255,7 @@ function cueVideo(videoId){
 }
 function applyKaraokeVolume(){
   if(!S.ytReady) return;
-  var v = (S.role==="plateia") ? Number(els.karaokeVol.value) : 100;
+  var v = (!isHost() && !isCurrentSinger()) ? Number(els.karaokeVol.value) : 100;
   try{ S.yt.setVolume(v); }catch(e){}
 }
 
@@ -1225,9 +1282,8 @@ function hideCountdown(){
 
 /* ---------- estatísticas ---------- */
 function updateStats(){
-  if(S.role==="cantor"){
-    var n=Object.keys(S.dataConns).length;
-    els.statAudience.textContent=String(n);
+  els.statAudience.textContent=String(S.participants.length);
+  if(isHost()){
     var rtts=[], diffs=[];
     for(var k in S.audienceStats){
       if(S.audienceStats[k].rtt!=null) rtts.push(S.audienceStats[k].rtt);
@@ -1235,11 +1291,12 @@ function updateStats(){
     }
     els.statRtt.textContent = rtts.length ? fmtMs(rtts.reduce(function(a,b){return a+b;},0)/rtts.length) : "—";
     els.statClock.textContent = diffs.length ? fmtSigned(diffs[diffs.length-1]) : "—";
-  } else if(S.role==="plateia"){
-    els.statAudience.textContent = S.singerConn && S.singerConn.open ? "1" : "0";
+  } else {
     els.statRtt.textContent = fmtMs(S.rtt);
     els.statClock.textContent = S.pingSamples.length ? fmtSigned(S.clockDiff) : "—";
   }
+  var n=S.participants.length;
+  els.participantsCount.textContent = n ? n+(n===1 ? " pessoa na sala" : " pessoas na sala") : "";
 }
 
 /* ---------- reações da plateia ----------
@@ -1314,14 +1371,14 @@ function broadcastEnergy(){
 function resetEnergy(notify){
   S.energy=0; S.energyUpdatedAt=Date.now();
   renderEnergy();
-  if(notify && S.role==="cantor" && S.peerOpen) broadcastEnergy();
+  if(notify && isHost() && S.peerOpen) broadcastEnergy();
 }
 /* esfria sozinho; o cantor reenvia o nível de tempos em tempos p/ sincronizar */
 setInterval(function(){
   var before=S.energy;
   decayEnergy();
   if(Math.abs(before-S.energy)>0.04) renderEnergy();
-  if(S.role==="cantor" && S.peerOpen &&
+  if(isHost() && S.peerOpen &&
      Date.now()-S.lastEnergyBroadcast>2000 &&
      (S.energy>0.5 || S.lastEnergySentLevel>0.5)){
     broadcastEnergy();
@@ -1351,37 +1408,43 @@ function spawnReaction(kind, value){
   if(S.reactionTotal % 25 === 0) log("Reações da plateia até agora: "+S.reactionTotal+".");
 }
 function sendReaction(kind, value){
-  if(S.role!=="plateia" || !isValidReaction(kind, value)) return;
+  if(!isValidReaction(kind, value)) return;
+  if(isCurrentSinger()){
+    setStatus("Você está cantando: as reações são de quem está assistindo.","wait");
+    return;
+  }
+  if(!isConnected()){
+    setStatus(isHost() ? "Abra a sala para as reações chegarem a todos."
+                       : "Entre na sala para o cantor e todos verem a sua reação.","wait");
+    return;
+  }
   var now=Date.now();
   if(now - S.lastReactionSentAt < REACTION_SEND_INTERVAL_MS) return;
   S.lastReactionSentAt=now;
   spawnReaction(kind, value);
-  bumpEnergy(kind);   /* sobe já aqui; depois sincroniza com o nível do cantor */
-  if(S.singerConn && S.singerConn.open){
-    try{ S.singerConn.send({ type:"reaction", kind:kind, value:value }); }catch(e){}
+  bumpEnergy(kind);
+  if(isHost()){
+    broadcast({ type:"reaction", kind:kind, value:value });
+    broadcastEnergy();
   } else {
-    setStatus("Reação mostrada só aqui por enquanto: entre na sala para o cantor e a plateia verem também.","wait");
+    try{ S.singerConn.send({ type:"reaction", kind:kind, value:value }); }catch(e){}
   }
 }
 function receiveReaction(kind, value, fromPeerId){
   if(!isValidReaction(kind, value)) return;
-  var now=Date.now(), key=fromPeerId||"cantor";
+  var now=Date.now(), key=fromPeerId||"anfitriao";
   if(now - (S.lastReactionFrom[key]||0) < REACTION_RECEIVE_INTERVAL_MS) return;
   S.lastReactionFrom[key]=now;
   spawnReaction(kind, value);
-  if(S.role==="cantor"){
+  if(isHost()){
     bumpEnergy(kind);
-    /* retransmite a reação para as outras plateias, nunca de volta a quem enviou */
     for(var k in S.dataConns){
       if(k===fromPeerId) continue;
       var c=S.dataConns[k];
       if(c.open){ try{ c.send({ type:"reaction", kind:kind, value:value }); }catch(e){} }
     }
-    /* o nível vai para todos, inclusive quem enviou: sincroniza sem duplicar */
     broadcastEnergy();
   }
-  /* na plateia, quem recebe a reação retransmitida não sobe por conta:
-     o nível oficial chega logo em seguida na mensagem "energy" do cantor */
 }
 (function buildReactionButtons(){
   EMOJI_REACTIONS.forEach(function(emoji, i){
@@ -1423,17 +1486,17 @@ function renderVotes(){
     els.voteAverage.textContent="Aguardando notas";
     els.voteAverage.classList.add("empty");
   }
-  var isCantor=S.role==="cantor";
-  els.votingTitle.textContent=isCantor ? "Notas da plateia" : "Dar nota ao cantor";
-  els.voteGrid.classList.toggle("hidden", isCantor);
-  if(isCantor){
-    els.votingHint.textContent="A plateia vota de 0 a 10 durante a música. Você vê só a média e a quantidade de votos.";
+  var singing=isCurrentSinger();
+  els.votingTitle.textContent=singing ? "Notas da plateia" : "Dar nota ao cantor";
+  els.voteGrid.classList.toggle("hidden", singing);
+  if(singing){
+    els.votingHint.textContent="Quem está assistindo vota de 0 a 10 durante a sua música. Você vê só a média e a quantidade de votos.";
   }else if(S.playing){
     els.votingHint.textContent="Toque em uma nota de 0 a 10. Vale um voto por pessoa nesta música — tocar em outra nota troca o seu voto. Só a média e a quantidade de votos aparecem, sem dizer quem votou.";
   }else{
     els.votingHint.textContent="As notas abrem quando a música começar. Vale um voto por pessoa em cada música, de 0 a 10, e só a média e a quantidade de votos aparecem.";
   }
-  var canVote=S.role==="plateia" && !!S.playing && !!(S.singerConn && S.singerConn.open);
+  var canVote=!singing && !!S.playing && isConnected();
   for(var i=0;i<els.voteGrid.children.length;i++){
     var btn=els.voteGrid.children[i];
     var value=Number(btn.getAttribute("data-vote"));
@@ -1441,7 +1504,7 @@ function renderVotes(){
     btn.classList.toggle("selected", S.myVote===value);
     btn.setAttribute("aria-pressed", S.myVote===value ? "true" : "false");
   }
-  if(S.role==="plateia" && S.myVote!==null){
+  if(!singing && S.myVote!==null){
     els.myVote.innerHTML="";
     els.myVote.appendChild(document.createTextNode("Sua nota: "+S.myVote+" "));
     var span=document.createElement("span");
@@ -1461,7 +1524,7 @@ function recomputeVotes(){
 }
 function broadcastVotes(){
   renderVotes();
-  if(S.role==="cantor" && S.peerOpen){
+  if(isHost() && S.peerOpen){
     broadcast({ type:"votes", average:S.voteAverage, count:S.voteCount });
   }
 }
@@ -1470,35 +1533,44 @@ function resetVotes(notify){
   if(notify) broadcastVotes(); else renderVotes();
 }
 function sendVote(value){
-  if(S.role!=="plateia" || !isValidVote(value)) return;
+  if(!isValidVote(value)) return;
+  if(isCurrentSinger()) return;
   if(!S.playing){
     setStatus("As notas abrem quando a música começar.","wait");
     return;
   }
-  if(!S.singerConn || !S.singerConn.open){
-    setStatus("Entre na sala para a sua nota valer.","wait");
+  if(!isConnected()){
+    setStatus(isHost() ? "Abra a sala para a sua nota valer." : "Entre na sala para a sua nota valer.","wait");
     return;
   }
   S.myVote=value;
   renderVotes();
-  try{
-    S.singerConn.send({ type:"vote", value:value });
+  if(isHost()){
+    S.votes[S.myPeerId]=value;
+    recomputeVotes();
+    broadcastVotes();
     log("Sua nota: "+value+". Toque em outra nota para trocar.");
-  }catch(e){
-    setStatus("Não consegui enviar a sua nota. Confira a ligação com a sala e tente de novo.","bad");
+  } else {
+    try{
+      S.singerConn.send({ type:"vote", value:value });
+      log("Sua nota: "+value+". Toque em outra nota para trocar.");
+    }catch(e){
+      setStatus("Não consegui enviar a sua nota. Confira a ligação com a sala e tente de novo.","bad");
+    }
   }
 }
 function receiveVote(peerId, value){
-  if(S.role!=="cantor") return;
+  if(!isHost()) return;
   if(!isValidVote(value)){
     log("Nota inválida ignorada (só vale número inteiro de 0 a 10).");
     return;
   }
-  if(!S.playing) return;   /* fora da música não entra; iniciar/parar/trocar zera tudo */
-  S.votes[peerId]=value;   /* um voto por pessoa: votar de novo troca, não soma */
+  if(!S.playing) return;
+  if(S.current && S.current.peerId===peerId) return; /* cantor não vota na própria música */
+  S.votes[peerId]=value;
   recomputeVotes();
   broadcastVotes();
-  log("Nota da plateia recebida. Média da plateia: "+
+  log("Nota recebida. Média da plateia: "+
       formatAverage(S.voteAverage)+" \u00b7 "+S.voteCount+(S.voteCount===1 ? " voto." : " votos."));
 }
 function receiveVoteSummary(msg){
@@ -1650,33 +1722,40 @@ function showJudge(result, jurorIndex, durationMs){
   clearTimeout(S.judgeTimer);
   S.judgeTimer=setTimeout(function(){
     hideJudge();
-    /* placa saiu: notas e termômetro zeram para a próxima; ranking fica */
-    if(S.role==="cantor"){ resetVotes(true); resetEnergy(true); }
+    /* placa saiu: notas e termômetro zeram e a sala chama o próximo da fila */
+    if(isHost()){ resetVotes(true); resetEnergy(true); maybeCallNext(); }
     else { resetVotes(false); resetEnergy(false); }
     renderRanking();
-    var reduce=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    els.rankingCard.scrollIntoView({ behavior:reduce ? "auto" : "smooth", block:"start" });
+    renderQueue();
+    if(!isCurrentSinger()){
+      var reduce=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      els.rankingCard.scrollIntoView({ behavior:reduce ? "auto" : "smooth", block:"start" });
+    }
   }, duration);
 }
 function finishPerformance(reason){
-  if(S.role!=="cantor" || !S.playing) return;
-  if(S.finishedPerformanceId===S.playing.performanceId) return; /* uma vez só */
+  if(!isHost() || !S.playing) return;
+  if(S.finishedPerformanceId===S.playing.performanceId) return;
   S.finishedPerformanceId=S.playing.performanceId;
   recomputeVotes();
+  var wasSinger=isCurrentSinger();
   var entry={
     id:S.playing.performanceId,
-    name:S.playing.singerName || currentSingerName(),
+    name:S.playing.singerName || "Cantor",
     title:S.playing.title || "Música",
     average:S.voteCount>0 ? S.voteAverage : null,
     votes:S.voteCount,
     finishedAt:Date.now()
   };
   clearTimeout(S.playTimer);
+  clearInterval(S.driftTimer);
   hideCountdown();
   S.playing=null;
+  S.current=null;
+  S.turnReady=false;
   if(S.ytReady){ try{ S.yt.pauseVideo(); }catch(e){} }
   setStageMode("waiting");
-  els.stopBtn.disabled=true;
+  if(wasSinger) stopTransmitting();
   S.ranking=sanitizeRanking(S.ranking.concat([entry]));
   S.jurorSeq++;
   var juror=((S.jurorSeq-1)%8)+1;
@@ -1684,13 +1763,23 @@ function finishPerformance(reason){
   renderVotes();
   showJudge(entry, juror, 10000);
   broadcast({ type:"result", result:entry, ranking:S.ranking, juror:juror });
+  syncRoom();
   var avgTxt=(typeof entry.average==="number") ? formatAverage(entry.average) : "—";
+  var nextTxt=S.queue.length ? " Depois da placa, a sala chama "+S.queue[0].name+"." : " Fila vazia: o palco fica aguardando.";
   setStatus("Apresentação encerrada: "+entry.name+" — média "+avgTxt+
-    " ("+entry.votes+(entry.votes===1 ? " voto" : " votos")+"). Ranking da sala atualizado.","ok");
-  log("Apresentação encerrada ("+(reason==="video" ? "vídeo terminou" : "cantor concluiu")+
-    "): "+entry.name+" · "+entry.title+" · média "+avgTxt+" · "+
+    " ("+entry.votes+(entry.votes===1 ? " voto" : " votos")+")."+nextTxt,"ok");
+  log("Apresentação encerrada ("+(reason==="video" ? "vídeo terminou" : reason==="skip" ? "anfitrião concluiu" : "cantor concluiu")+
+    "): "+entry.name+" \u00b7 "+entry.title+" \u00b7 média "+avgTxt+" \u00b7 "+
     entry.votes+(entry.votes===1 ? " voto" : " votos")+
-    ". Jurado "+juror+" na tela por 10 segundos; resultado no ranking da sala.");
+    ". Jurado "+juror+" por 10 segundos; resultado no ranking."+nextTxt);
+}
+function requestFinish(reason){
+  if(!S.playing) return;
+  if(isHost()){ finishPerformance(reason); return; }
+  if(!isCurrentSinger()) return;
+  try{ S.singerConn.send({ type:"finish-request", reason:reason||"stop" }); }catch(e){}
+  els.stopBtn.disabled=true;
+  setStatus("Concluindo a sua apresentação…","wait");
 }
 function receiveResult(msg){
   var entry=sanitizeRankingEntry(msg.result);
@@ -1698,14 +1787,20 @@ function receiveResult(msg){
   if(entry && !S.ranking.some(function(e){ return e.id && e.id===entry.id; })){
     S.ranking=sanitizeRanking(S.ranking.concat([entry]));
   }
+  var wasSinger=isCurrentSinger();
   clearTimeout(S.playTimer);
   clearInterval(S.driftTimer);
   hideCountdown();
   S.playing=null;
+  S.current=null;
+  S.turnReady=false;
   if(S.ytReady){ try{ S.yt.pauseVideo(); }catch(e){} }
   setStageMode("waiting");
+  if(wasSinger) stopTransmitting();
   renderRanking();
   renderVotes();
+  renderQueue();
+  renderTurn();
   if(entry){
     S.currentSingerName=entry.name;
     showJudge(entry, msg.juror, msg.remainingMs);
@@ -1726,7 +1821,8 @@ renderRanking();
    mexe em vídeo, voz, contagem nem sincronização: só muda o tamanho das
    camadas. Antes da música, a câmera fica grande e o YouTube fora. */
 function updateStageLabels(){
-  var name = S.role==="cantor" ? currentSingerName() : (S.currentSingerName || "Cantor");
+  var name = S.current ? S.current.name
+           : (S.playing ? S.playing.singerName : (S.currentSingerName || "Cantor"));
   els.camName.textContent = name;
 }
 function setStageMode(mode){
@@ -1763,12 +1859,14 @@ function resetConnection(keepRole){
   hideCountdown();
   if(S.peer){ try{ S.peer.destroy(); }catch(e){} }
   S.peer=null; S.peerOpen=false; S.dataConns={}; S.mediaCalls={};
+  S.incomingCall=null;
   S.audienceStats={}; S.singerConn=null; S.playing=null;
+  S.myPeerId=null; S.participants=[]; S.queue=[]; S.current=null; S.turnReady=false;
   S.ranking=[]; S.lastResult=null; S.finishedPerformanceId=null; S.jurorSeq=0;
   hideJudge(); renderRanking();
   S.pingSamples=[]; S.rtt=null; S.clockDiff=0;
   if(S.localStream){ S.localStream.getTracks().forEach(function(t){t.stop();}); S.localStream=null; }
-  S.remoteStream=null;
+  S.remoteStream=null; S.localPreview=false;
   if(S.voiceSource){ try{ S.voiceSource.disconnect(); }catch(e){} S.voiceSource=null; }
   S.voiceViaAudio=false;
   els.camVideo.srcObject=null;
@@ -1778,9 +1876,11 @@ function resetConnection(keepRole){
   setStageMode("waiting");
   if(S.ytReady){ try{ S.yt.pauseVideo(); }catch(e){} }
   els.startBtn.disabled=true; els.stopBtn.disabled=true;
+  els.prepareSingerBtn.disabled=false; els.prepareSingerBtn.textContent="Abrir sala";
+  els.joinBtn.disabled=false;
   if(!keepRole) S.role=null;
   resetVotes(false);
-  updateStats();
+  renderQueue(); renderTurn(); updateStats();
 }
 function selectRole(role){
   if(S.role===role) return;
@@ -1790,27 +1890,26 @@ function selectRole(role){
   els.rolePlateiaBtn.className="role"+(role==="plateia"?" active-plateia":"");
   els.cantorPanel.classList.toggle("hidden", role!=="cantor");
   els.plateiaPanel.classList.toggle("hidden", role!=="plateia");
-  /* botões de reagir só na plateia; no cantor as reações só flutuam */
-  els.reactionsPanel.classList.toggle("hidden", role!=="plateia");
+  els.reactionsPanel.classList.remove("hidden");
   els.votingPanel.classList.remove("hidden");
+  els.hostQueueControls.classList.toggle("hidden", role!=="cantor");
   renderVotes();
   S.reactionTotal=0; S.lastReactionFrom={};
   els.reactionCount.textContent="";
   els.reactionLayer.innerHTML="";
   resetEnergy(false);
-  els.camEmpty.textContent = role==="cantor"
-    ? "Sua imagem aparece aqui ao preparar a câmera."
-    : "A imagem do cantor aparece aqui ao entrar na sala.";
+  els.camEmpty.textContent="A imagem de quem estiver cantando aparece aqui.";
   if(role==="cantor"){
     if(!S.code) setRoomCode(genCode());
-    setStatus("Você é o cantor. Prepare câmera e microfone para abrir a sala "+S.code+".","wait");
-    log("Papel: cantor. Sala "+S.code+".");
+    setStatus("Você é o anfitrião. Toque em \u201cAbrir sala\u201d e envie o link para os outros celulares.","wait");
+    log("Papel: anfitrião. Sala "+S.code+".");
   } else {
-    setStatus("Você é plateia. Digite o código da sala e entre.","wait");
-    log("Papel: plateia.");
+    setStatus("Informe seu nome, digite o código da sala e entre.","wait");
+    log("Papel: participante.");
   }
   applyKaraokeVolume();
   updateStageLabels();
+  renderQueue(); renderTurn();
   updateStats();
 }
 function setRoomCode(code){
@@ -1820,7 +1919,7 @@ function setRoomCode(code){
   els.audienceLinkField.classList.remove("hidden");
   els.copyLinkRow.classList.remove("hidden");
   if(isFileProtocol() || isInternalPreview()){
-    els.linkHint.textContent="Este link abre a página publicada no celular da plateia (sala "+code+"). Para o karaokê tocar também aqui, abra você também pelo link publicado.";
+    els.linkHint.textContent="Este link abre a página publicada no celular dos participantes (sala "+code+"). Para o karaokê tocar também aqui, abra você também pelo link publicado.";
     els.linkHint.classList.remove("hidden");
   }else{
     els.linkHint.classList.add("hidden");
@@ -1831,22 +1930,28 @@ els.roleCantorBtn.addEventListener("click", function(){ selectRole("cantor"); })
 els.rolePlateiaBtn.addEventListener("click", function(){ selectRole("plateia"); });
 els.newCodeBtn.addEventListener("click", function(){
   if(S.peerOpen){
-    log("Código trocado: a sala antiga foi fechada. Prepare a câmera de novo para abrir a nova.");
+    log("Código trocado: a sala antiga foi fechada. Abra a nova sala para continuar.");
     resetConnection(true);
   }
   setRoomCode(genCode());
-  setStatus("Novo código: "+S.code+". Prepare câmera e microfone para abrir a sala.","wait");
+  setStatus("Novo código: "+S.code+". Toque em \u201cAbrir sala\u201d.","wait");
 });
 els.copyLinkBtn.addEventListener("click", function(){
-  copyText(els.audienceLink.value || audienceLinkFor(S.code), "Link da plateia copiado (sala "+S.code+").");
+  copyText(els.audienceLink.value || audienceLinkFor(S.code), "Link da sala copiado (sala "+S.code+").");
 });
 els.offsetRange.addEventListener("input", function(){
   els.offsetVal.textContent = els.offsetRange.value+" ms";
 });
 
 
-/* ---------- CANTOR ---------- */
+/* ---------- sala, fila e troca de cantor ----------
+   O anfitrião coordena sala/fila/ranking e retransmite os comandos pela
+   ligação de dados. Quem está cantando chama todos os outros participantes
+   por mídia (PeerJS); ao terminar, encerra as chamadas e volta a ser
+   plateia. Reações, votos, termômetro, fila e ranking passam pelo
+   anfitrião, sem duplicar. */
 function broadcast(msg){
+  if(!isHost()) return;
   for(var k in S.dataConns){
     var c=S.dataConns[k];
     if(c.open){ try{ c.send(msg); }catch(e){} }
@@ -1870,33 +1975,334 @@ function limitBitrate(call){
     if(call.peerConnection) call.peerConnection.addEventListener("connectionstatechange", apply);
   }catch(e){}
 }
-function callAudience(peerId){
-  if(!S.peer || !S.localStream) return;
-  if(S.mediaCalls[peerId]){ try{ S.mediaCalls[peerId].close(); }catch(e){} }
+function callParticipant(peerId){
+  if(!S.peer || !S.localStream || !isCurrentSinger()) return;
+  if(!peerId || peerId===S.myPeerId || S.mediaCalls[peerId]) return;
   var call=S.peer.call(peerId, S.localStream);
-  if(!call){ log("Não consegui ligar a câmera para um celular da plateia."); return; }
+  if(!call){ log("Não consegui ligar a câmera para um participante da sala."); return; }
   S.mediaCalls[peerId]=call;
   limitBitrate(call);
-  call.on("close", function(){ delete S.mediaCalls[peerId]; });
+  call.on("close", function(){ if(S.mediaCalls[peerId]===call) delete S.mediaCalls[peerId]; });
   call.on("error", function(err){ log("Erro na chamada de mídia: "+(err && err.message ? err.message : err)); });
-  log("Enviando câmera e voz para um celular da plateia (vídeo ~700 kbps, voz ~64 kbps).");
+  log("Enviando sua câmera e voz para um participante (vídeo ~700 kbps, voz ~64 kbps).");
 }
+function callAllParticipants(){
+  S.participants.forEach(function(pt){ callParticipant(pt.peerId); });
+}
+function stopTransmitting(){
+  for(var k in S.mediaCalls){
+    try{ S.mediaCalls[k].close(); }catch(e){}
+  }
+  S.mediaCalls={};
+  var old=S.localStream;
+  if(old) old.getTracks().forEach(function(t){ t.stop(); });
+  S.localStream=null;
+  S.turnReady=false;
+  if(S.localPreview){
+    S.localPreview=false;
+    els.camVideo.srcObject=null;
+    els.camEmpty.textContent="A imagem de quem estiver cantando aparece aqui.";
+    els.camEmpty.style.display="flex";
+  }
+  renderTurn();
+}
+function handleIncomingCall(call){
+  if(isCurrentSinger()){ try{ call.close(); }catch(e){} return; }
+  if(S.incomingCall && S.incomingCall!==call){
+    try{ S.incomingCall.close(); }catch(e){}
+  }
+  S.incomingCall=call;
+  call.answer();           /* quem assiste só recebe: não envia câmera nem microfone */
+  call.on("stream", function(stream){
+    if(S.incomingCall!==call) return;
+    attachRemoteStream(stream);
+    updateStageLabels();
+    log("Câmera e voz do cantor da vez conectadas neste aparelho.");
+  });
+  call.on("close", function(){
+    if(S.incomingCall===call){
+      S.incomingCall=null;
+      if(!S.localPreview){
+        S.remoteStream=null;
+        els.camVideo.srcObject=null;
+        els.camEmpty.style.display="flex";
+      }
+    }
+    log("Chamada de mídia do cantor encerrada.");
+  });
+  call.on("error", function(err){ log("Erro na chamada de mídia: "+(err && err.message ? err.message : err)); });
+}
+function sanitizeParticipant(pt){
+  if(!pt || typeof pt!=="object" || !pt.peerId) return null;
+  return { peerId:String(pt.peerId).slice(0,80),
+           name:String(pt.name||"Participante").slice(0,40) || "Participante",
+           isHost:!!pt.isHost };
+}
+function sanitizeQueueEntry(q){
+  if(!q || typeof q!=="object" || !q.peerId) return null;
+  if(!VIDEO_ID_RE.test(String(q.videoId||""))) return null;
+  return { id:String(q.id||"").slice(0,80), peerId:String(q.peerId).slice(0,80),
+           name:String(q.name||"Participante").slice(0,40) || "Participante",
+           videoId:String(q.videoId), title:String(q.title||"Música").slice(0,120),
+           channel:String(q.channel||"").slice(0,100) };
+}
+function sanitizeCurrent(cur){
+  var q=sanitizeQueueEntry(cur);
+  if(!q) return null;
+  q.state=(cur.state==="playing") ? "playing" : "called";
+  q.ready=!!cur.ready;
+  return q;
+}
+function roomStateMsg(){
+  return { type:"room", participants:S.participants, queue:S.queue, current:S.current };
+}
+function syncRoom(){
+  renderQueue();
+  renderTurn();
+  updateStageLabels();
+  updateStats();
+  updateQueueButton();
+  if(isHost() && S.peerOpen) broadcast(roomStateMsg());
+}
+function applyRoomState(msg){
+  var wasSinger=isCurrentSinger();
+  var prevCurrentId=S.current ? S.current.id : null;
+  S.participants=(Array.isArray(msg.participants) ? msg.participants : [])
+    .map(sanitizeParticipant).filter(Boolean).slice(0,50);
+  S.queue=(Array.isArray(msg.queue) ? msg.queue : [])
+    .map(sanitizeQueueEntry).filter(Boolean).slice(0,50);
+  S.current=sanitizeCurrent(msg.current);
+  if(wasSinger && !isCurrentSinger() && !S.playing) stopTransmitting();
+  updateCurrentDisplay();
+  renderQueue(); renderTurn(); updateStageLabels(); updateStats(); updateQueueButton(); renderVotes();
+  if(isCurrentSinger() && S.current.state==="called" && S.current.id!==prevCurrentId){
+    setStatus("É sua vez de cantar: "+S.current.title+". Toque em “Preparar câmera e cantar”.","ok");
+    log("É sua vez: "+S.current.title+". Prepare câmera e microfone para cantar.");
+    scrollTurn();
+  } else if(S.current && !isCurrentSinger() && S.current.id!==prevCurrentId && !S.playing){
+    setStatus("É a vez de "+S.current.name+": "+S.current.title+". Aguardando preparar câmera e microfone…","wait");
+  }
+  if(isCurrentSinger() && S.localStream) callAllParticipants();
+}
+function updateCurrentDisplay(){
+  if(S.current){
+    S.currentSingerName=S.current.name;
+    showAudienceSong(S.current.videoId, S.current.title, S.current.channel, S.current.name);
+    if(!S.localStream && !S.remoteStream){
+      els.camEmpty.textContent=isCurrentSinger()
+        ? "Sua imagem aparece aqui ao preparar a câmera."
+        : "Aguardando "+S.current.name+" preparar câmera e microfone…";
+      els.camEmpty.style.display="flex";
+    }
+    if(S.judgeUntil<=Date.now()) setStageMode("karaoke");
+  } else if(!S.playing && S.judgeUntil<=Date.now()){
+    els.audienceSong.classList.add("hidden");
+    els.karaokeLabel.textContent="Karaokê";
+    setStageMode("waiting");
+  }
+  updateStageLabels();
+}
+function myQueueIndex(){
+  for(var i=0;i<S.queue.length;i++) if(S.queue[i].peerId===S.myPeerId) return i;
+  return -1;
+}
+function updateQueueButton(){
+  var queued=myQueueIndex()>=0;
+  var singing=isCurrentSinger();
+  els.joinQueueBtn.disabled=!S.selectedSong || queued || singing || !isConnected();
+  if(singing) els.myQueueStatus.textContent="Você está no palco agora. Depois de cantar, pode entrar na fila de novo.";
+  else if(queued) els.myQueueStatus.textContent="Você está na fila, na posição "+(myQueueIndex()+1)+"º. Para sair, toque em “Sair da fila” na lista acima.";
+  else if(!isConnected()) els.myQueueStatus.textContent=isHost()
+    ? "Abra a sala para entrar na fila." : "Entre na sala para entrar na fila.";
+  else if(S.selectedSong) els.myQueueStatus.textContent="Música pronta: toque em “Entrar na fila”.";
+  else els.myQueueStatus.textContent="";
+}
+function queueRow(entry, badge, badgeClass, posText){
+  var li=document.createElement("li");
+  li.className="queue-row"+(badgeClass ? " "+badgeClass : "");
+  var pos=document.createElement("div");
+  pos.className="queue-pos"; pos.textContent=posText;
+  var main=document.createElement("div");
+  if(badge){
+    var b=document.createElement("span");
+    b.className="queue-badge"+(badgeClass ? " "+badgeClass : "");
+    b.textContent=badge;
+    main.appendChild(b);
+    main.appendChild(document.createElement("br"));
+  }
+  var name=document.createElement("div");
+  name.className="queue-name";
+  name.textContent=entry.name+(entry.peerId===S.myPeerId ? " (você)" : "");
+  var song=document.createElement("div");
+  song.className="queue-song";
+  song.textContent=entry.title+(entry.channel ? " — "+entry.channel : "");
+  main.appendChild(name); main.appendChild(song);
+  li.appendChild(pos); li.appendChild(main);
+  var mine=entry.peerId===S.myPeerId;
+  if(badgeClass!=="now" && (mine || isHost())){
+    var btn=document.createElement("button");
+    btn.type="button"; btn.className="queue-remove";
+    btn.textContent=mine ? "Sair da fila" : "Remover";
+    btn.setAttribute("aria-label",(mine ? "Sair da fila: " : "Remover da fila: ")+entry.name);
+    (function(id){ btn.addEventListener("click", function(){ requestQueueRemove(id); }); })(entry.id);
+    li.appendChild(btn);
+  } else {
+    li.appendChild(document.createElement("span"));
+  }
+  return li;
+}
+function renderQueue(){
+  var has=!!S.current || S.queue.length>0;
+  els.queueEmpty.classList.toggle("hidden", has);
+  els.queueList.classList.toggle("hidden", !has);
+  els.queueList.innerHTML="";
+  if(S.current){
+    var badge=S.current.state==="playing" ? "Cantando agora"
+      : (S.current.ready ? "No palco — pronto para iniciar" : "É a vez — aguardando preparar");
+    els.queueList.appendChild(queueRow(S.current, badge, "now", "♪"));
+  }
+  S.queue.forEach(function(entry, i){
+    els.queueList.appendChild(queueRow(entry, i===0 ? "Próximo" : "", i===0 ? "next" : "", (i+1)+"º"));
+  });
+  els.callNextBtn.disabled=!isHost() || !!S.current || !S.queue.length || S.judgeUntil>Date.now();
+  els.skipCurrentBtn.disabled=!isHost() || !S.current;
+  els.skipCurrentBtn.textContent=(S.current && S.current.state==="playing")
+    ? "Concluir atual" : "Pular atual";
+  updateQueueButton();
+}
+function renderTurn(){
+  var mine=isCurrentSinger();
+  els.turnPanel.classList.toggle("hidden", !mine);
+  els.reactionsPanel.classList.toggle("hidden", mine);
+  if(!mine) return;
+  var playing=S.current.state==="playing";
+  els.turnTitle.textContent=playing ? "Você está cantando" : "É sua vez";
+  els.turnSong.textContent=S.current.title+(S.current.channel ? " — "+S.current.channel : "");
+  els.prepareTurnBtn.disabled=S.turnReady || playing;
+  els.prepareTurnBtn.textContent=S.turnReady || playing ? "Câmera e microfone prontos" : "Preparar câmera e cantar";
+  els.startBtn.disabled=!S.turnReady || playing;
+  els.stopBtn.disabled=!playing;
+}
+function scrollTurn(){
+  var reduce=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  els.turnPanel.scrollIntoView({ behavior:reduce ? "auto" : "smooth", block:"start" });
+}
+/* operações da fila (só o anfitrião altera; participante pede) */
+function participantName(peerId){
+  for(var i=0;i<S.participants.length;i++)
+    if(S.participants[i].peerId===peerId) return S.participants[i].name;
+  return "Participante";
+}
+function hostAddToQueue(peerId, song){
+  if(!song || !VIDEO_ID_RE.test(String(song.id||""))) return "Escolha uma música na busca antes de entrar na fila.";
+  if(S.current && S.current.peerId===peerId) return "Você já está no palco. Depois de cantar, pode entrar na fila de novo.";
+  for(var i=0;i<S.queue.length;i++)
+    if(S.queue[i].peerId===peerId) return "Você já está na fila (posição "+(i+1)+"º). Uma música aguardando por pessoa por vez.";
+  S.queueSeq++;
+  var entry={ id:"q"+Date.now()+"-"+S.queueSeq, peerId:peerId, name:participantName(peerId),
+              videoId:String(song.id), title:trunc100(cleanTitle(song.t))||"Música do YouTube",
+              channel:trunc100(song.c||"") };
+  S.queue.push(entry);
+  log(entry.name+" entrou na fila (posição "+S.queue.length+"º): "+entry.title+".");
+  syncRoom();
+  maybeCallNext();
+  return null;
+}
+function requestQueueJoin(){
+  if(!S.selectedSong){
+    setStatus("Escolha uma música na busca antes de entrar na fila.","bad");
+    els.songSearch.focus(); return;
+  }
+  if(!isConnected()){
+    setStatus(isHost() ? "Abra a sala primeiro, depois entre na fila."
+                       : "Entre na sala primeiro, depois entre na fila.","bad");
+    return;
+  }
+  var song={ id:S.selectedSong.id, t:S.selectedSong.t, c:S.selectedSong.c };
+  if(isHost()){
+    var err=hostAddToQueue(S.myPeerId, song);
+    if(err){ setStatus(err,"wait"); return; }
+  } else {
+    try{ S.singerConn.send({ type:"queue-join", song:song }); }
+    catch(e){ setStatus("Não consegui enviar seu pedido para a fila. Confira a ligação e tente de novo.","bad"); return; }
+  }
+  S.selectedSong=null;
+  els.selectedSong.classList.add("hidden");
+  setStatus(isCurrentSinger() ? "É sua vez de cantar." : "Você entrou na fila.","ok");
+  updateQueueButton();
+}
+function requestQueueRemove(entryId){
+  if(isHost()){
+    var idx=-1;
+    S.queue.forEach(function(q,i){ if(q.id===entryId) idx=i; });
+    if(idx<0) return;
+    log(S.queue[idx].name+" saiu da fila: "+S.queue[idx].title+".");
+    S.queue.splice(idx,1);
+    syncRoom();
+    maybeCallNext();
+  } else if(S.singerConn && S.singerConn.open){
+    try{ S.singerConn.send({ type:"queue-leave", entryId:entryId }); }catch(e){}
+  }
+}
+function maybeCallNext(){
+  if(!isHost() || S.current || S.playing || S.judgeUntil>Date.now()) return;
+  if(!S.queue.length){ syncRoom(); return; }
+  var entry=S.queue.shift();
+  S.current={ id:entry.id, peerId:entry.peerId, name:entry.name, videoId:entry.videoId,
+              title:entry.title, channel:entry.channel, state:"called", ready:false };
+  S.turnReady=false;
+  resetVotes(true);
+  resetEnergy(true);
+  updateCurrentDisplay();
+  syncRoom();
+  if(isCurrentSinger()){
+    setStatus("É sua vez de cantar: "+S.current.title+". Toque em “Preparar câmera e cantar”.","ok");
+    scrollTurn();
+  } else {
+    setStatus("É a vez de "+S.current.name+": "+S.current.title+". Aguardando preparar câmera e microfone…","wait");
+  }
+  log("Chamando para o palco: "+S.current.name+" — "+S.current.title+".");
+}
+function cancelCurrent(message){
+  if(!isHost() || !S.current) return;
+  var wasSinger=isCurrentSinger();
+  var name=S.current.name;
+  clearTimeout(S.playTimer);
+  clearInterval(S.driftTimer);
+  hideCountdown();
+  S.playing=null;
+  S.current=null;
+  S.turnReady=false;
+  if(S.ytReady){ try{ S.yt.pauseVideo(); }catch(e){} }
+  setStageMode("waiting");
+  if(wasSinger) stopTransmitting();
+  resetVotes(true);
+  resetEnergy(true);
+  broadcast({ type:"cancel", message:message });
+  log(message+" ("+name+" saiu do palco.)");
+  setStatus(message,"wait");
+  syncRoom();
+  maybeCallNext();
+}
+els.joinQueueBtn.addEventListener("click", requestQueueJoin);
+els.callNextBtn.addEventListener("click", function(){ maybeCallNext(); });
+els.skipCurrentBtn.addEventListener("click", function(){
+  if(!isHost() || !S.current) return;
+  if(S.current.state==="playing") finishPerformance("skip");
+  else cancelCurrent("O anfitrião pulou a vez de "+S.current.name+".");
+});
 function sendStateTo(conn){
   if(!conn.open) return;
   decayEnergy(); renderEnergy();
+  try{ conn.send(roomStateMsg()); }catch(e){}
   try{ conn.send({ type:"energy", level:Math.round(S.energy*10)/10 }); }catch(e){}
   try{ conn.send({ type:"ranking", ranking:S.ranking }); }catch(e){}
   if(S.playing){
     conn.send({ type:"state", videoId:S.playing.videoId, startAt:S.playing.startAt,
                 offsetMs:S.playing.offsetMs, title:S.playing.title, channel:S.playing.channel,
-                singerName:S.playing.singerName });
-    log("Celular entrou durante a música: enviei o ponto atual para ele sincronizar.");
-  }else if(S.selectedSong){
-    conn.send({ type:"song", videoId:S.selectedSong.id,
-                title:S.selectedSong.t, channel:S.selectedSong.c,
-                singerName:currentSingerName() });
-  }else{
-    try{ conn.send({ type:"singer", singerName:currentSingerName() }); }catch(e){}
+                singerName:S.playing.singerName, singerPeerId:S.playing.singerPeerId,
+                entryId:S.current ? S.current.id : "", performanceId:S.playing.performanceId });
+    log("Participante entrou durante a música: enviei fila, cantor atual e o ponto da música.");
   }
   try{ conn.send({ type:"votes", average:S.voteAverage, count:S.voteCount }); }catch(e){}
   if(S.lastResult && S.judgeUntil>Date.now()){
@@ -1905,13 +2311,15 @@ function sendStateTo(conn){
   }
 }
 function setupSingerDataConn(conn){
+  var goneDone=false;
   conn.on("open", function(){
     S.dataConns[conn.peer]=conn;
-    log("Plateia conectada. Total agora: "+Object.keys(S.dataConns).length+".");
-    setStatus("Sala "+S.code+" aberta — "+Object.keys(S.dataConns).length+" celular(es) na plateia.","ok");
-    callAudience(conn.peer);
+    S.participants.push({ peerId:conn.peer, name:"Participante", isHost:false });
+    log("Participante conectado. Pessoas na sala: "+S.participants.length+".");
+    setStatus("Sala "+S.code+" aberta — "+S.participants.length+" pessoa(s) na sala.","ok");
+    if(isCurrentSinger() && S.localStream) callParticipant(conn.peer);
     sendStateTo(conn);
-    updateStats();
+    syncRoom();
   });
   conn.on("data", function(msg){
     if(!msg || !msg.type) return;
@@ -1920,24 +2328,74 @@ function setupSingerDataConn(conn){
     } else if(msg.type==="stats"){
       S.audienceStats[conn.peer]={ rtt:msg.rtt, diff:msg.diff };
       updateStats();
+    } else if(msg.type==="hello" || msg.type==="name"){
+      var name=String(msg.name||"").trim().slice(0,40) || "Participante";
+      S.participants.forEach(function(pt){ if(pt.peerId===conn.peer) pt.name=name; });
+      S.queue.forEach(function(q){ if(q.peerId===conn.peer) q.name=name; });
+      if(S.current && S.current.peerId===conn.peer) S.current.name=name;
+      if(msg.type==="hello"){
+        log(name+" entrou na sala.");
+        sendStateTo(conn);
+      }
+      syncRoom();
     } else if(msg.type==="reaction"){
       receiveReaction(msg.kind, msg.value, conn.peer);
     } else if(msg.type==="vote"){
       receiveVote(conn.peer, msg.value);
-    } else if(msg.type==="hello"){
-      sendStateTo(conn);
+    } else if(msg.type==="queue-join"){
+      var err=hostAddToQueue(conn.peer, msg.song);
+      if(err){ try{ conn.send({ type:"queue-error", message:err }); }catch(e){} }
+    } else if(msg.type==="queue-leave"){
+      var idx=-1;
+      S.queue.forEach(function(q,i){ if(q.id===msg.entryId && q.peerId===conn.peer) idx=i; });
+      if(idx>=0){
+        log(S.queue[idx].name+" saiu da fila: "+S.queue[idx].title+".");
+        S.queue.splice(idx,1);
+        syncRoom();
+        maybeCallNext();
+      }
+    } else if(msg.type==="singer-ready"){
+      if(S.current && S.current.peerId===conn.peer && S.current.state==="called"){
+        S.current.ready=true;
+        setStatus(S.current.name+" preparou câmera e microfone. Aguardando iniciar a contagem…","ok");
+        log(S.current.name+" está pronto no palco.");
+        syncRoom();
+      }
+    } else if(msg.type==="start-request"){
+      if(S.current && S.current.peerId===conn.peer && S.current.state==="called"){
+        hostStartPerformance(Number(msg.offsetMs));
+      }
+    } else if(msg.type==="finish-request"){
+      if(S.current && S.current.peerId===conn.peer && S.playing){
+        finishPerformance(msg.reason==="video" ? "video" : "stop");
+      }
     }
   });
   function gone(){
+    if(goneDone) return;
+    goneDone=true;
+    var name=participantName(conn.peer);
     delete S.dataConns[conn.peer];
     delete S.audienceStats[conn.peer];
+    S.participants=S.participants.filter(function(pt){ return pt.peerId!==conn.peer; });
+    var before=S.queue.length;
+    S.queue=S.queue.filter(function(q){ return q.peerId!==conn.peer; });
+    if(S.queue.length<before) log(name+" saiu da sala e foi removido da fila.");
     if(Object.prototype.hasOwnProperty.call(S.votes, conn.peer)){
       delete S.votes[conn.peer];
       recomputeVotes();
       broadcastVotes();
     }
     if(S.mediaCalls[conn.peer]){ try{ S.mediaCalls[conn.peer].close(); }catch(e){} delete S.mediaCalls[conn.peer]; }
-    log("Um celular saiu da plateia. Total agora: "+Object.keys(S.dataConns).length+".");
+    log(name+" saiu da sala. Pessoas agora: "+S.participants.length+".");
+    if(S.current && S.current.peerId===conn.peer){
+      cancelCurrent(S.playing
+        ? "A ligação de "+name+" caiu durante a música. Apresentação encerrada e a sala chama o próximo."
+        : "A ligação de "+name+" caiu antes de cantar. A sala chama o próximo.");
+    } else {
+      syncRoom();
+      maybeCallNext();
+    }
     updateStats();
   }
   conn.on("close", gone);
@@ -1945,8 +2403,8 @@ function setupSingerDataConn(conn){
 }
 function peerErrorMessage(err){
   var t=err && err.type;
-  if(t==="unavailable-id") return "Esse código de sala já está em uso (outro cantor abriu a mesma sala). Gere um novo código e prepare de novo.";
-  if(t==="peer-unavailable") return "Sala não encontrada. Confira o código e veja se o cantor já preparou câmera e microfone.";
+  if(t==="unavailable-id") return "Esse código de sala já está em uso (outro anfitrião abriu a mesma sala). Gere um novo código e abra de novo.";
+  if(t==="peer-unavailable") return "Sala não encontrada. Confira o código e veja se o anfitrião já abriu a sala.";
   if(t==="browser-incompatible") return "Este navegador não suporta a chamada ao vivo (WebRTC). Tente no Chrome ou Safari atualizado.";
   if(t==="network" || t==="server-error" || t==="socket-error" || t==="socket-closed")
     return "Falha de conexão com o serviço de ligação do protótipo. Confira a internet e tente de novo.";
@@ -1961,15 +2419,18 @@ function createSingerPeer(){
   S.peerOpen=false;
   setStatus("Abrindo a sala "+S.code+"…","wait");
   S.peer=new Peer(singerPeerId(S.code), PEER_OPTS);
-  S.peer.on("open", function(){
+  S.peer.on("open", function(id){
     S.peerOpen=true;
-    els.startBtn.disabled=false;
-    setStatus("Sala "+S.code+" aberta. Envie o link da plateia e aguarde os celulares entrarem.","ok");
-    log("Sala aberta como "+singerPeerId(S.code)+". Aguardando plateia.");
-    updateStats();
+    S.myPeerId=id || singerPeerId(S.code);
+    S.participants=[{ peerId:S.myPeerId, name:myName(), isHost:true }];
+    els.prepareSingerBtn.disabled=true;
+    els.prepareSingerBtn.textContent="Sala aberta";
+    setStatus("Sala "+S.code+" aberta. Envie o link da sala; para cantar, entre na fila em “Quero cantar”.","ok");
+    log("Sala aberta como "+S.myPeerId+". Aguardando participantes.");
+    syncRoom();
   });
   S.peer.on("connection", setupSingerDataConn);
-  S.peer.on("call", function(call){ try{ call.close(); }catch(e){} });
+  S.peer.on("call", handleIncomingCall);
   S.peer.on("disconnected", function(){
     log("Conexão com o serviço caiu; tentando reconectar…");
     try{ S.peer.reconnect(); }catch(e){}
@@ -1977,7 +2438,10 @@ function createSingerPeer(){
   S.peer.on("error", function(err){
     var msg=peerErrorMessage(err);
     setStatus(msg,"bad"); log("ERRO: "+msg);
-    if(err && err.type==="unavailable-id") els.startBtn.disabled=true;
+    if(err && err.type==="unavailable-id"){
+      els.prepareSingerBtn.disabled=false;
+      els.prepareSingerBtn.textContent="Abrir sala";
+    }
   });
 }
 function acquireSingerMedia(){
@@ -1993,6 +2457,9 @@ function acquireSingerMedia(){
   return navigator.mediaDevices.getUserMedia(constraints).then(function(stream){
     if(S.localStream) S.localStream.getTracks().forEach(function(t){t.stop();});
     S.localStream=stream;
+    S.localPreview=true;
+    if(S.incomingCall){ try{ S.incomingCall.close(); }catch(e){} S.incomingCall=null; }
+    S.remoteStream=null;
     els.camVideo.srcObject=stream;
     els.camVideo.muted=true;
     els.camEmpty.style.display="none";
@@ -2002,23 +2469,33 @@ function acquireSingerMedia(){
   });
 }
 els.prepareSingerBtn.addEventListener("click", function(){
+  if(S.peerOpen) return;
+  requestWakeLock();
+  createSingerPeer();
+});
+els.prepareTurnBtn.addEventListener("click", function(){
+  if(!isCurrentSinger()) return;
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
     setStatus("Este navegador não libera câmera/microfone aqui. Abra a página em HTTPS no Chrome ou Safari.","bad");
     return;
   }
-  els.prepareSingerBtn.disabled=true;
+  els.prepareTurnBtn.disabled=true;
   setStatus("Pedindo permissão de câmera e microfone…","wait");
   acquireSingerMedia().then(function(){
     requestWakeLock();
+    S.turnReady=true;
+    if(S.current) S.current.ready=true;
+    callAllParticipants();
     updateStageLabels();
+    setStageMode("karaoke");
     scrollStage();
-    if(S.peerOpen){
-      // já estava na sala: reenvia a mídia nova para quem já entrou
-      Object.keys(S.dataConns).forEach(callAudience);
-      setStatus("Câmera e microfone atualizados na sala "+S.code+".","ok");
+    if(isHost()){
+      syncRoom();
     } else {
-      createSingerPeer();
+      try{ S.singerConn.send({ type:"singer-ready" }); }catch(e){}
+      renderTurn(); renderQueue();
     }
+    setStatus("Câmera e microfone prontos. Toque em “Iniciar contagem” quando quiser começar.","ok");
   }).catch(function(err){
     var msg="Não consegui acessar câmera/microfone.";
     if(err && (err.name==="NotAllowedError" || err.name==="SecurityError"))
@@ -2028,76 +2505,60 @@ els.prepareSingerBtn.addEventListener("click", function(){
     else if(err && err.name==="NotReadableError")
       msg="Câmera/microfone ocupado por outro aplicativo. Feche o outro app e tente de novo.";
     setStatus(msg,"bad"); log("ERRO: "+msg+" ("+(err && err.name)+")");
-  }).then(function(){ els.prepareSingerBtn.disabled=false; });
+    renderTurn();
+  });
 });
 els.foneToggle.addEventListener("change", function(){
   log("Fone "+(els.foneToggle.checked?"ligado":"desligado")+".");
-  if(S.localStream){
+  if(S.localStream && isCurrentSinger()){
     log("Reabrindo o microfone com o novo ajuste…");
     acquireSingerMedia().then(function(){
-      Object.keys(S.dataConns).forEach(callAudience);
+      for(var k in S.mediaCalls){ try{ S.mediaCalls[k].close(); }catch(e){} }
+      S.mediaCalls={};
+      callAllParticipants();
     }).catch(function(err){ log("ERRO ao reabrir microfone: "+(err && err.name)); });
   }
 });
-els.startBtn.addEventListener("click", function(){
-  if(!S.selectedSong){
-    setStatus("Escolha uma música na busca antes de iniciar.","bad");
-    els.songSearch.focus(); return;
-  }
-  var videoId=S.selectedSong.id;
-  if(!S.peerOpen || !S.localStream){
-    setStatus("Prepare câmera e microfone primeiro — é isso que abre a sala.","bad");
+function hostStartPerformance(offsetMs){
+  if(!isHost() || !S.current || S.current.state!=="called" || S.playing) return;
+  if(!S.current.ready){
+    setStatus("Aguardando "+S.current.name+" preparar câmera e microfone.","wait");
     return;
   }
-  cueVideo(videoId);
-  applyKaraokeVolume();
+  offsetMs=isNaN(offsetMs) ? 350 : Math.max(0, Math.min(1200, offsetMs));
   hideJudge();
-  var offsetMs=Number(els.offsetRange.value);
   var startAt=Date.now()+6000;
-  resetEnergy(true);   /* termômetro zera a cada música nova */
-  resetVotes(true);    /* votos e média zeram a cada música nova; ranking fica */
+  resetEnergy(true);
+  resetVotes(true);
   S.performanceSeq++;
   var performanceId=S.code+"-"+Date.now()+"-"+S.performanceSeq;
-  var singerName=currentSingerName();
-  S.singerName=singerName;
-  S.playing={ videoId:videoId, startAt:startAt, offsetMs:offsetMs,
-              title:S.selectedSong.t, channel:S.selectedSong.c,
-              singerName:singerName, performanceId:performanceId };
-  broadcast({ type:"start", videoId:videoId, startAt:startAt, offsetMs:offsetMs,
-              title:S.selectedSong.t, channel:S.selectedSong.c, singerName:singerName });
-  var n=Object.keys(S.dataConns).length;
-  log("Contagem iniciada: "+singerName+" canta "+S.selectedSong.t+" (karaokê "+videoId+" começa em 6 s aqui; na plateia, "+offsetMs+" ms depois). Plateia: "+n+" celular(es).");
-  setStatus("Contagem regressiva… o karaokê começa em 6 segundos.","wait");
-  els.stopBtn.disabled=false;
-  setStageMode("karaoke");
-  scrollStage();
-  showCountdown(startAt);
-  clearTimeout(S.playTimer);
-  S.playTimer=setTimeout(function(){
-    if(S.ytReady){ S.yt.seekTo(0,true); S.yt.playVideo(); }
-    if(isFileProtocol()){
-      setStatus("Contagem enviada, mas o karaokê não toca neste arquivo local (erro 153). Abra pelo link publicado: "+PUBLISHED_URL,"bad");
-      log("Início enviado à plateia; karaokê bloqueado neste aparelho por ser arquivo local (erro 153).");
-    } else {
-      setStatus("Cantando! Plateia ouvindo com karaokê atrasado em "+offsetMs+" ms.","ok");
-      log("Karaokê tocando no celular do cantor.");
-    }
-  }, Math.max(0,startAt-Date.now()));
+  var msg={ type:"start", videoId:S.current.videoId, startAt:startAt, offsetMs:offsetMs,
+            title:S.current.title, channel:S.current.channel, singerName:S.current.name,
+            singerPeerId:S.current.peerId, entryId:S.current.id, performanceId:performanceId };
+  broadcast(msg);
+  applyStartLocal(msg, false);
+  syncRoom();
+  log("Contagem iniciada: "+S.current.name+" canta "+S.current.title+
+      " (karaokê começa em 6 s para quem canta; nos outros celulares, "+offsetMs+" ms depois). Pessoas na sala: "+S.participants.length+".");
+}
+els.startBtn.addEventListener("click", function(){
+  if(!isCurrentSinger() || !S.turnReady) return;
+  var offsetMs=Number(els.offsetRange.value);
+  if(isHost()){
+    hostStartPerformance(offsetMs);
+  } else {
+    els.startBtn.disabled=true;
+    try{ S.singerConn.send({ type:"start-request", offsetMs:offsetMs }); }
+    catch(e){ setStatus("Não consegui pedir o início ao anfitrião. Confira a ligação e tente de novo.","bad"); renderTurn(); return; }
+    setStatus("Pedindo ao anfitrião para iniciar a contagem…","wait");
+  }
 });
 els.stopBtn.addEventListener("click", function(){
-  if(S.playing){ finishPerformance("stop"); return; }
-  clearTimeout(S.playTimer);
-  hideCountdown();
-  if(S.ytReady) S.yt.pauseVideo();
-  setStageMode("waiting");
-  broadcast({ type:"stop" });
-  els.stopBtn.disabled=true;
-  setStatus("Música parada aqui e na plateia. Escolha outra música e inicie quando quiser.","ok");
-  log("Música parada pelo cantor (plateia parada junto).");
+  if(S.playing && isCurrentSinger()) requestFinish("stop");
 });
 
 
-/* ---------- PLATEIA: som da voz ---------- */
+/* ---------- som da voz de quem canta ---------- */
 function initAudio(){
   try{
     if(!S.audioCtx){
@@ -2121,6 +2582,7 @@ function applyVoiceSettings(){
 }
 function attachRemoteStream(stream){
   S.remoteStream=stream;
+  S.localPreview=false;
   els.camVideo.srcObject=stream;
   els.camEmpty.style.display="none";
   // vídeo sempre mudo quando a voz passa pelo Web Audio (é ele que atrasa a voz);
@@ -2138,7 +2600,7 @@ function attachRemoteStream(stream){
       S.gainNode.connect(S.audioCtx.destination);
       S.voiceViaAudio=true;
       applyVoiceSettings();
-      log("Voz do cantor conectada (com ajuste de atraso disponível).");
+      log("Voz de quem está cantando conectada (com ajuste de atraso disponível).");
       return;
     }catch(e){ log("Web Audio falhou ("+e.message+"); usando som direto do vídeo."); }
   }
@@ -2170,31 +2632,37 @@ els.voiceDelay.addEventListener("input", function(){
   applyVoiceSettings();
 });
 
-/* ---------- PLATEIA: sincronização ---------- */
+/* ---------- sincronização do karaokê ----------
+   startAt está no relógio do anfitrião. Quem canta começa em startAt;
+   quem assiste começa offsetMs depois (compensação da voz), convertido
+   para o relógio local pela diferença medida no ping. */
 function expectedPositionSec(){
   if(!S.playing) return 0;
   return (Date.now() + S.clockDiff - S.playing.startAt - S.playing.offsetMs - S.extraShift)/1000;
 }
-function audiencePlayAt(startLocalMs){
+function schedulePlayback(startLocalMs){
   clearTimeout(S.playTimer);
   var wait=startLocalMs-Date.now();
   if(wait>250){
     showCountdown(startLocalMs);
-    setStatus("Contagem regressiva… o karaokê começa aqui em "+Math.ceil(wait/1000)+" s.","wait");
+    setStatus(isCurrentSinger()
+      ? "Contagem regressiva… prepare-se para cantar."
+      : "Contagem regressiva… o karaokê começa aqui em "+Math.ceil(wait/1000)+" s.","wait");
     S.playTimer=setTimeout(function(){
       if(S.ytReady && !isFileProtocol()){ S.yt.seekTo(0,true); S.yt.playVideo(); }
       if(isFileProtocol()){
         setStatus("O karaokê não toca neste arquivo local (erro 153). Abra pelo link publicado: "+PUBLISHED_URL,"bad");
         log("Karaokê bloqueado neste aparelho por ser arquivo local (erro 153).");
       } else {
-        setStatus("Tocando sincronizado com o cantor.","ok");
+        setStatus(isCurrentSinger() ? "Cantando! Todos estão vendo você no palco."
+                                    : "Tocando sincronizado com quem está cantando.","ok");
         log("Karaokê iniciado neste celular (relógio corrigido em "+fmtSigned(S.clockDiff)+", compensação "+S.playing.offsetMs+" ms).");
       }
     }, wait);
   } else {
     hideCountdown();
     var pos=Math.max(0, expectedPositionSec());
-    if(S.ytReady){ S.yt.seekTo(pos,true); S.yt.playVideo(); }
+    if(S.ytReady && !isFileProtocol()){ S.yt.seekTo(pos,true); S.yt.playVideo(); }
     setStatus("Você entrou no meio da música, já no ponto sincronizado.","ok");
     log("Entrada durante a música: karaokê posicionado em "+pos.toFixed(1)+" s.");
   }
@@ -2203,14 +2671,14 @@ function audiencePlayAt(startLocalMs){
 function startDriftCorrection(){
   clearInterval(S.driftTimer);
   S.driftTimer=setInterval(function(){
-    if(S.role!=="plateia" || !S.playing || !S.ytReady) return;
+    if(isCurrentSinger() || !S.playing || !S.ytReady) return;
     var expected=expectedPositionSec();
     if(expected<0) return;
     var actual;
     try{ actual=S.yt.getCurrentTime(); }catch(e){ return; }
     var state=null;
     try{ state=S.yt.getPlayerState(); }catch(e){}
-    if(state!==1 && state!==3) return; // só corrige tocando/carregando
+    if(state!==1 && state!==3) return;
     var diff=actual-expected;
     if(Math.abs(diff)>0.45){
       S.yt.seekTo(expected,true);
@@ -2218,49 +2686,66 @@ function startDriftCorrection(){
     }
   },2500);
 }
-function handleStartMessage(msg, isState){
-  if(!isState){ resetEnergy(false); resetVotes(false); hideJudge(); }   /* música nova: termômetro e notas zeram aqui também; ranking fica */
+function applyStartLocal(msg, isState){
+  if(!isState){ resetEnergy(false); resetVotes(false); hideJudge(); }
   S.playing={ videoId:msg.videoId, startAt:msg.startAt, offsetMs:msg.offsetMs||0,
               title:msg.title||"", channel:msg.channel||"",
-              singerName:String(msg.singerName||"Cantor").slice(0,40) || "Cantor" };
+              singerName:String(msg.singerName||"Cantor").slice(0,40) || "Cantor",
+              singerPeerId:String(msg.singerPeerId||""), performanceId:String(msg.performanceId||"") };
+  if(!S.current || S.current.id!==msg.entryId){
+    S.current={ id:String(msg.entryId||""), peerId:S.playing.singerPeerId,
+                name:S.playing.singerName, videoId:msg.videoId, title:S.playing.title,
+                channel:S.playing.channel, state:"playing", ready:true };
+  } else {
+    S.current.state="playing"; S.current.ready=true;
+  }
   S.currentSingerName=S.playing.singerName;
   showAudienceSong(msg.videoId, msg.title, msg.channel, msg.singerName);
   cueVideo(msg.videoId);
   setStageMode("karaoke");
   scrollStage();
-  renderVotes();   /* música tocando: botões de nota liberados */
+  renderQueue(); renderTurn(); renderVotes();
   applyKaraokeVolume();
-  // início aqui = startAt (relógio do cantor) convertido p/ este relógio + compensação + ajuste local
-  var startLocal = msg.startAt - S.clockDiff + S.playing.offsetMs + S.extraShift;
-  log((isState?"Estado atual recebido":"Início agendado pelo cantor")+
-      ": karaokê "+msg.videoId+", compensação "+S.playing.offsetMs+" ms, ajuste local "+fmtSigned(S.extraShift)+".");
-  audiencePlayAt(startLocal);
+  var startLocal = isCurrentSinger()
+    ? msg.startAt - S.clockDiff
+    : msg.startAt - S.clockDiff + S.playing.offsetMs + S.extraShift;
+  log((isState?"Estado atual recebido":"Início agendado pelo anfitrião")+
+      ": "+S.playing.singerName+" canta "+S.playing.title+", compensação "+S.playing.offsetMs+
+      " ms, ajuste local "+fmtSigned(S.extraShift)+".");
+  schedulePlayback(startLocal);
 }
-function handleStopMessage(){
+function handleCancelMessage(msg){
+  var wasSinger=isCurrentSinger();
   clearTimeout(S.playTimer);
   clearInterval(S.driftTimer);
   hideCountdown();
   S.playing=null;
-  if(S.ytReady) S.yt.pauseVideo();
+  S.current=null;
+  S.turnReady=false;
+  if(S.ytReady){ try{ S.yt.pauseVideo(); }catch(e){} }
   setStageMode("waiting");
-  resetVotes(false);   /* parar a música zera votos e média aqui também */
-  setStatus("O cantor parou a música. Aguardando a próxima…","ok");
-  log("Cantor parou: karaokê parado neste celular.");
+  if(wasSinger) stopTransmitting();
+  resetVotes(false);
+  resetEnergy(false);
+  renderQueue(); renderTurn(); renderVotes();
+  var message=String((msg && msg.message) || "A apresentação foi encerrada. A sala chama o próximo.");
+  setStatus(message,"wait");
+  log(message);
 }
 function shiftKaraoke(delta){
   S.extraShift=Math.max(-1500, Math.min(1500, S.extraShift+delta));
   els.shiftVal.textContent=fmtSigned(S.extraShift);
   log("Ajuste local do karaokê: "+fmtSigned(S.extraShift)+".");
-  if(S.playing && S.ytReady){
+  if(S.playing && S.ytReady && !isCurrentSinger()){
     var pos=expectedPositionSec();
     if(pos>=0){ S.yt.seekTo(pos,true); }
-    else audiencePlayAt(Date.now()-pos*1000);
+    else schedulePlayback(Date.now()-pos*1000);
   }
 }
 els.shiftMinus.addEventListener("click", function(){ shiftKaraoke(-100); });
 els.shiftPlus.addEventListener("click", function(){ shiftKaraoke(100); });
 
-/* ---------- PLATEIA: ping / relógio ---------- */
+/* ---------- ping / relógio com o anfitrião ---------- */
 function startPing(){
   clearInterval(S.pingTimer);
   function ping(){
@@ -2289,8 +2774,12 @@ function handlePong(msg){
   }
 }
 
-/* ---------- PLATEIA: entrar ---------- */
+/* ---------- participante: entrar na sala ---------- */
 els.joinBtn.addEventListener("click", function(){
+  if(!els.guestName.value.trim()){
+    setStatus("Informe seu nome para entrar na sala e na fila.","bad");
+    els.guestName.focus(); return;
+  }
   var code=els.joinCode.value.trim().toUpperCase();
   if(!/^[A-Z0-9]{6}$/.test(code)){
     setStatus("Digite o código da sala com 6 caracteres, igual ao que o cantor enviou.","bad");
@@ -2309,13 +2798,14 @@ els.joinBtn.addEventListener("click", function(){
   log("Entrando na sala "+code+"…");
 
   S.peer=new Peer(PEER_OPTS);
-  S.peer.on("open", function(){
+  S.peer.on("open", function(id){
+    S.myPeerId=id;
     var conn=S.peer.connect(singerPeerId(code), { reliable:true });
     S.singerConn=conn;
     clearTimeout(S.joinTimer);
     S.joinTimer=setTimeout(function(){
       if(!conn.open){
-        setStatus("Sala "+code+" não encontrada. Confira o código e veja se o cantor já preparou câmera e microfone.","bad");
+        setStatus("Sala "+code+" não encontrada. Confira o código e veja se o anfitrião já abriu a sala.","bad");
         log("ERRO: tempo esgotado procurando a sala "+code+".");
         els.joinBtn.disabled=false;
       }
@@ -2323,9 +2813,9 @@ els.joinBtn.addEventListener("click", function(){
     conn.on("open", function(){
       clearTimeout(S.joinTimer);
       els.joinBtn.disabled=false;
-      setStatus("Conectado à sala "+code+". Aguardando o cantor iniciar a música…","ok");
-      log("Conectado ao cantor. Medindo relógio e rede (ping)…");
-      try{ conn.send({ type:"hello" }); }catch(e){}
+      setStatus("Conectado à sala "+code+". Assista, reaja, vote — ou entre na fila em “Quero cantar”.","ok");
+      log("Conectado ao anfitrião. Medindo relógio e rede (ping)…");
+      try{ conn.send({ type:"hello", name:myName() }); }catch(e){}
       startPing();
       renderVotes();
       updateStats();
@@ -2333,30 +2823,30 @@ els.joinBtn.addEventListener("click", function(){
     conn.on("data", function(msg){
       if(!msg || !msg.type) return;
       if(msg.type==="pong") handlePong(msg);
-      else if(msg.type==="song"){
-        showAudienceSong(msg.videoId, msg.title, msg.channel, msg.singerName);
-        if(msg.title) log("Cantor escolheu: "+msg.title+(msg.channel?" — "+msg.channel:"")+".");
-      }
-      else if(msg.type==="singer"){
-        S.currentSingerName=String(msg.singerName||"Cantor").slice(0,40) || "Cantor";
-        els.audienceSinger.textContent="Cantor: "+S.currentSingerName;
+      else if(msg.type==="room") applyRoomState(msg);
+      else if(msg.type==="queue-error"){
+        setStatus(String(msg.message||"Não consegui entrar na fila."),"wait");
+        log("Fila: "+String(msg.message||"pedido recusado pelo anfitrião."));
+        updateQueueButton();
       }
       else if(msg.type==="ranking"){
         S.ranking=sanitizeRanking(msg.ranking);
         renderRanking();
       }
       else if(msg.type==="result") receiveResult(msg);
-      else if(msg.type==="reaction") receiveReaction(msg.kind, msg.value, "cantor");
+      else if(msg.type==="cancel") handleCancelMessage(msg);
+      else if(msg.type==="reaction") receiveReaction(msg.kind, msg.value, "anfitriao");
       else if(msg.type==="energy") setEnergyLevel(msg.level);
       else if(msg.type==="votes") receiveVoteSummary(msg);
-      else if(msg.type==="start") handleStartMessage(msg,false);
-      else if(msg.type==="state") handleStartMessage(msg,true);
-      else if(msg.type==="stop") handleStopMessage();
+      else if(msg.type==="start") applyStartLocal(msg,false);
+      else if(msg.type==="state") applyStartLocal(msg,true);
     });
     conn.on("close", function(){
       clearInterval(S.pingTimer);
-      setStatus("A ligação com o cantor caiu. Toque em “Preparar som e entrar” para voltar.","bad");
-      log("Ligação com o cantor encerrada.");
+      setStatus("A ligação com o anfitrião caiu. Toque em “Preparar som e entrar na sala” para voltar.","bad");
+      log("Ligação com o anfitrião encerrada.");
+      S.singerConn=null;
+      renderQueue(); renderTurn();
       renderVotes();
       updateStats();
     });
@@ -2364,17 +2854,7 @@ els.joinBtn.addEventListener("click", function(){
       log("Erro na ligação de dados: "+(err && err.message ? err.message : err));
     });
   });
-  S.peer.on("call", function(call){
-    call.answer();           // plateia só recebe: não envia câmera nem microfone
-    call.on("stream", function(stream){
-      attachRemoteStream(stream);
-      updateStageLabels();
-      scrollStage();
-      setStatus("Cantor ao vivo na tela. Aguardando a música…","ok");
-    });
-    call.on("close", function(){ log("Chamada de mídia encerrada."); });
-    call.on("error", function(err){ log("Erro na chamada de mídia: "+(err && err.message ? err.message : err)); });
-  });
+  S.peer.on("call", handleIncomingCall);
   S.peer.on("disconnected", function(){
     log("Conexão com o serviço caiu; tentando reconectar…");
     try{ S.peer.reconnect(); }catch(e){}
@@ -2392,8 +2872,9 @@ els.joinCode.addEventListener("input", function(){
 
 /* ---------- registro ---------- */
 els.copyLogBtn.addEventListener("click", function(){
-  var head="CantaAí — protótipo de sincronização\nPapel: "+(S.role||"—")+
-           (S.role==="cantor" ? " | Sala: "+S.code : "")+
+  var head="CantaAí — protótipo de sincronização\nPapel: "+
+           (S.role==="cantor" ? "anfitrião" : S.role==="plateia" ? "participante" : "—")+
+           (S.code ? " | Sala: "+S.code : "")+
            "\nRTT: "+fmtMs(S.rtt)+" | Diferença de relógio: "+fmtSigned(S.clockDiff)+"\n---\n";
   copyText(head+(els.logBox.textContent||"(registro vazio)"), "Registro do teste copiado.");
 });
@@ -2412,7 +2893,7 @@ els.clearLogBtn.addEventListener("click", function(){ els.logBox.textContent="";
   }
   if(papel==="plateia"){
     selectRole("plateia");
-    if(sala){ els.joinCode.value=sala; log("Código "+sala+" preenchido pelo link. Toque em “Preparar som e entrar”."); }
+    if(sala){ els.joinCode.value=sala; log("Código "+sala+" preenchido pelo link. Informe seu nome e toque em “Preparar som e entrar na sala”."); }
   } else {
     if(sala.length===6) S.code=sala;
     selectRole("cantor");
