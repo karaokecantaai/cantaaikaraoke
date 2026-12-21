@@ -92,9 +92,55 @@
   .dot.ok{background:var(--ok);box-shadow:0 0 12px rgba(52,211,153,.8)}
   .dot.wait{background:var(--gold);box-shadow:0 0 12px rgba(245,197,66,.8)}
   .dot.bad{background:var(--bad);box-shadow:0 0 12px rgba(251,113,133,.8)}
-  .stage{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-  @media(min-width:760px){.stage{grid-template-columns:minmax(0,1fr) 58px minmax(0,1.35fr)}}
-  /* termômetro ENERGIA DA PLATEIA (espírito do telão) */
+  /* palco único: YouTube de fundo + câmera do cantor na frente */
+  .stage{position:relative;aspect-ratio:16/9;background:#000;border-radius:18px;overflow:hidden;
+    border:1px solid var(--line);container-type:inline-size}
+  .stage-layer{position:absolute;right:0;bottom:0;width:100%;aspect-ratio:16/9;overflow:hidden;
+    background:#000;z-index:1;
+    transition:width .38s ease,right .38s ease,bottom .38s ease,border-radius .38s ease,
+      box-shadow .38s ease,opacity .3s ease,visibility .3s}
+  .stage-layer video,.stage-layer iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .stage-layer video{object-fit:cover}
+  /* janela da frente: grande e bem visível no canto inferior direito */
+  .stage.yt-main .layer-cam,.stage.cam-main .layer-yt{
+    width:min(38%,340px);right:14px;bottom:14px;z-index:4;border-radius:16px;
+    border:2px solid rgba(255,255,255,.88);
+    box-shadow:0 14px 38px rgba(0,0,0,.62),0 0 0 1px rgba(255,46,136,.35)}
+  /* antes da música: câmera grande, YouTube ainda fora do palco */
+  .stage.is-waiting .layer-cam{z-index:2}
+  .stage.is-waiting .layer-yt{opacity:0;visibility:hidden;pointer-events:none}
+  .layer-name{position:absolute;left:10px;bottom:10px;z-index:3;pointer-events:none;
+    max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    background:rgba(5,5,16,.72);border:1px solid rgba(255,255,255,.28);border-radius:999px;
+    padding:5px 12px;font-size:13.5px;font-weight:700;color:#fff;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .stage.yt-main .layer-cam .layer-name{font-size:12.5px;padding:4px 10px;left:8px;bottom:8px}
+  .karaoke-label{display:none}
+  .stage.cam-main .karaoke-label{display:block;font-size:12.5px;padding:4px 10px;left:8px;bottom:8px}
+  .pip-tap{position:absolute;inset:0;z-index:2;width:100%;height:100%;min-height:0;
+    background:transparent;border:0;border-radius:inherit;padding:0;cursor:pointer;display:none}
+  .stage.yt-main .layer-cam .pip-tap,.stage.cam-main .layer-yt .pip-tap{display:block}
+  .pip-tap:focus-visible{outline:3px solid var(--cyan);outline-offset:-3px}
+  .video-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:var(--muted);font-size:14px;text-align:center;padding:16px;line-height:1.5;background:#05050f}
+  .stage.yt-main .layer-cam .video-empty,.stage.cam-main .layer-yt .video-empty{font-size:11.5px;padding:8px}
+  .stage-tools{display:flex;gap:10px;margin-top:12px;align-items:stretch}
+  .stage-tools .thermo{flex:1 1 auto;min-width:0}
+  .swap-btn{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:48px;
+    border-radius:999px;padding:10px 18px;font-size:14.5px;
+    background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.045));
+    border:1px solid rgba(255,255,255,.20);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 14px rgba(0,0,0,.25);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .swap-btn svg{width:20px;height:20px;flex:0 0 auto}
+  .swap-btn[aria-pressed="true"]{border-color:rgba(255,46,136,.65);color:#ff7ab0}
+  @media(max-width:560px){
+    .stage.yt-main .layer-cam,.stage.cam-main .layer-yt{width:46%;right:10px;bottom:10px;border-radius:12px}
+    .stage-tools{flex-direction:column}
+    .swap-btn{justify-content:center;width:100%}
+  }
+  @media(prefers-reduced-motion:reduce){.stage-layer{transition:none}}
+  /* termômetro ENERGIA DA PLATEIA: barra abaixo do palco */
   .thermo{--energy:0%;display:flex;align-items:center;gap:10px;
     background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:9px 12px}
   .thermo-label{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;
@@ -110,22 +156,6 @@
     min-width:52px;text-align:right;flex:0 0 auto}
   .thermo.hot{border-color:rgba(255,46,136,.65);box-shadow:0 0 18px rgba(255,46,136,.30)}
   .thermo.hot .thermo-pct{color:var(--pink)}
-  @media(min-width:760px){
-    .thermo{flex-direction:column;gap:8px;padding:10px 7px}
-    .thermo-label{text-align:center;font-size:9.5px;letter-spacing:.6px}
-    .thermo-track{width:22px;height:auto;min-height:120px}
-    .thermo-fill{background:linear-gradient(0deg,#34d399,#a3e635 35%,#f5c542 60%,#ff7a18 82%,#ff2e88);
-      clip-path:inset(calc(100% - var(--energy)) 0 0 0)}
-    .thermo-ticks{background:repeating-linear-gradient(0deg,transparent 0 calc(10% - 1px),rgba(0,0,0,.45) calc(10% - 1px) 10%)}
-    .thermo-pct{min-width:0;text-align:center;font-size:15px}
-  }
-  .stage figure{margin:0}
-  .stage figcaption{font-size:12.5px;color:var(--muted);margin:0 0 6px;letter-spacing:.4px;text-transform:uppercase}
-  .video-box{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-  .video-box video,.video-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-  .video-box video{object-fit:cover}
-  .video-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    color:var(--muted);font-size:13.5px;text-align:center;padding:16px;line-height:1.5}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
   .stat{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center}
   .stat .n{font-size:20px;font-weight:800;font-family:ui-monospace,Menlo,Consolas,monospace}
@@ -187,7 +217,7 @@
     .choose-btn{padding:8px 12px}
   }
   /* reações da plateia */
-  #reactionLayer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+  #reactionLayer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:6}
   .float-reaction{
     position:absolute;bottom:10px;left:50%;line-height:1;white-space:nowrap;
     font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif;
@@ -211,7 +241,7 @@
     .float-reaction{animation-name:reaction-fade}
     @keyframes reaction-fade{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
   }
-  .reactions{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+  .reactions{}
   .reactions-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
   .reactions h2{font-size:16px;margin:0}
   .reactions-count{color:var(--muted);font-size:12.5px}
@@ -234,7 +264,7 @@
     .phrase-grid{grid-template-columns:repeat(4,1fr)}
   }
   /* votação: dar nota ao cantor */
-  .voting{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+  .voting{}
   .voting-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
   .voting h2{font-size:16px;margin:0}
   .voting-average{font-size:13.5px;font-weight:800;color:var(--gold);
@@ -284,38 +314,32 @@
     .ranking-average{font-size:18px}
   }
   /* jurado ao final da música */
-  .judge-overlay{position:absolute;top:12px;left:12px;right:12px;z-index:6;border-radius:var(--radius);overflow:hidden;
-    min-height:min(520px,calc(100% - 24px));
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
-    padding:18px 16px;text-align:center;
+  .judge-overlay{position:absolute;inset:0;z-index:10;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    padding:10px 14px;text-align:center;
     background:
       radial-gradient(560px 300px at 50% 0%,rgba(245,197,66,.22),transparent 65%),
       radial-gradient(560px 320px at 12% 100%,rgba(255,46,136,.20),transparent 65%),
       radial-gradient(560px 320px at 88% 100%,rgba(34,211,238,.16),transparent 65%),
-      rgba(5,5,16,.96)}
+      rgba(5,5,16,.97)}
   .judge-overlay.hidden{display:none}
-  .judge-stage{display:flex;align-items:flex-end;justify-content:center;gap:18px;width:100%;
+  .judge-stage{display:flex;align-items:flex-end;justify-content:center;gap:16px;width:100%;
     animation:judge-pop .45s cubic-bezier(.2,1.4,.4,1)}
-  .judge-img{max-height:300px;max-width:46%;width:auto;object-fit:contain;
+  .judge-img{max-height:min(280px,30cqw);max-width:42%;width:auto;object-fit:contain;
     filter:drop-shadow(0 14px 26px rgba(0,0,0,.55))}
   .judge-plate{flex:0 0 auto;background:linear-gradient(165deg,#ffffff,#e8e8f2);color:#14142a;
-    border-radius:18px;padding:16px 26px 14px;transform:rotate(-3deg);
+    border-radius:16px;padding:10px 22px 8px;transform:rotate(-3deg);
     box-shadow:0 16px 38px rgba(0,0,0,.55),inset 0 0 0 3px rgba(20,20,42,.10)}
-  .judge-plate-label{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#6a6a85}
-  .judge-plate-average{font-size:76px;font-weight:900;line-height:1.05;letter-spacing:-2px}
-  .judge-overlay.no-img .judge-plate-average{font-size:104px}
-  .judge-name{font-size:22px;font-weight:900;line-height:1.25;overflow-wrap:anywhere}
-  .judge-song{font-size:14.5px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
-  .judge-votes{font-size:13.5px;font-weight:700;color:var(--gold)}
+  .judge-plate-label{font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#6a6a85}
+  .judge-plate-average{font-size:clamp(36px,9cqw,76px);font-weight:900;line-height:1.05;letter-spacing:-2px}
+  .judge-overlay.no-img .judge-plate-average{font-size:clamp(48px,12cqw,104px)}
+  .judge-name{font-size:clamp(15px,2.6cqw,22px);font-weight:900;line-height:1.25;
+    max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .judge-song{font-size:clamp(11.5px,1.8cqw,14.5px);color:var(--muted);line-height:1.4;
+    max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .judge-votes{font-size:clamp(11.5px,1.7cqw,13.5px);font-weight:700;color:var(--gold)}
   @keyframes judge-pop{0%{transform:scale(.82) translateY(16px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
-  @media(max-width:560px){
-    .judge-stage{gap:10px}
-    .judge-img{max-height:210px;max-width:44%}
-    .judge-plate{padding:12px 18px 10px}
-    .judge-plate-average{font-size:54px}
-    .judge-overlay.no-img .judge-plate-average{font-size:80px}
-    .judge-name{font-size:19px}
-  }
+  @media(max-width:560px){.judge-stage{gap:10px}.judge-plate{padding:8px 16px 6px}}
   @media(prefers-reduced-motion:reduce){.judge-stage{animation:none}}
   .hidden{display:none !important}
   @media(max-width:420px){
@@ -356,10 +380,59 @@
     <div class="status"><span id="statusDot" class="dot"></span><span id="statusText">Escolha seu papel para começar o teste.</span></div>
   </section>
 
+  <!-- PALCO ÚNICO: YouTube de fundo + câmera do cantor na frente -->
+  <section class="card" id="stageCard" aria-label="Palco">
+    <div class="stage is-waiting" id="stage">
+      <div class="stage-layer layer-yt" id="ytLayer">
+        <div id="ytPlayer"></div>
+        <div class="video-empty" id="ytEmpty">O karaokê entra neste palco quando a música for escolhida.</div>
+        <span class="layer-name karaoke-label" id="karaokeLabel">Karaokê</span>
+        <button type="button" class="pip-tap" id="ytPipTap" disabled
+                aria-label="Trocar destaque: ampliar o karaokê"></button>
+      </div>
+      <div class="stage-layer layer-cam" id="camLayer">
+        <video id="camVideo" autoplay playsinline muted></video>
+        <div class="video-empty" id="camEmpty">A imagem do cantor aparece aqui.</div>
+        <span class="layer-name" id="camName">Cantor</span>
+        <button type="button" class="pip-tap" id="camPipTap" disabled
+                aria-label="Trocar destaque: ampliar a câmera do cantor"></button>
+      </div>
+      <div id="reactionLayer" aria-hidden="true"></div>
+      <div class="judge-overlay hidden" id="judgeOverlay" role="status" aria-live="polite" aria-label="Resultado da apresentação">
+        <div class="judge-stage">
+          <img class="judge-img" id="judgeImg" alt="Jurado do CantaAí levantando a placa" />
+          <div class="judge-plate">
+            <div class="judge-plate-label">Média da plateia</div>
+            <div class="judge-plate-average" id="judgeAverage">—</div>
+          </div>
+        </div>
+        <div class="judge-name" id="judgeName"></div>
+        <div class="judge-song" id="judgeSong"></div>
+        <div class="judge-votes" id="judgeVotes"></div>
+      </div>
+    </div>
+    <div class="stage-tools">
+      <div class="thermo" id="thermo" role="meter" aria-label="Energia da plateia"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="thermo-label">Energia da plateia</div>
+        <div class="thermo-track" aria-hidden="true">
+          <div class="thermo-fill"></div>
+          <div class="thermo-ticks"></div>
+        </div>
+        <div class="thermo-pct" id="thermoPct">0%</div>
+      </div>
+      <button type="button" id="swapStageBtn" class="swap-btn" disabled aria-pressed="false"
+              title="Inverte o palco: câmera grande e karaokê na janela, ou o contrário">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="13" height="11" rx="2"></rect><rect x="13" y="13" width="8" height="6" rx="1.5"></rect><path d="m8 21 3-3M11 18v3H8"></path></svg>
+        Trocar destaque
+      </button>
+    </div>
+  </section>
+
   <!-- CANTOR -->
   <section class="card hidden" id="cantorPanel">
     <h2>Cantor</h2>
-    <p class="hint">1) Prepare câmera e microfone. 2) Envie o código (ou o link, na página publicada) para a plateia. 3) Escolha a música na busca e inicie a contagem. As reações da plateia flutuam sobre a sua câmera e as notas aparecem abaixo do palco — só a média e a quantidade de votos. Ao final da música, o jurado levanta a placa com a média e o resultado entra no ranking da sala.</p>
+    <p class="hint">1) Prepare câmera e microfone. 2) Envie o código (ou o link, na página publicada) para a plateia. 3) Escolha a música na busca e inicie a contagem. O palco é um só: o karaokê do YouTube fica de fundo e a sua câmera na frente, na janela do canto (toque em “Trocar destaque” ou na janela para inverter). As reações da plateia flutuam sobre o palco e as notas aparecem abaixo dele — só a média e a quantidade de votos. Ao final da música, o jurado levanta a placa com a média e o resultado entra no ranking da sala.</p>
 
     <label class="field"><span>Seu nome no ranking</span>
       <input type="text" id="singerName" maxlength="40" placeholder="Cantor" autocomplete="off" />
@@ -473,67 +546,24 @@
     </div>
   </section>
 
-  <!-- PALCO -->
-  <section class="card" id="stageCard">
-    <div class="stage">
-      <figure>
-        <figcaption id="camLabel">Câmera</figcaption>
-        <div class="video-box">
-          <video id="camVideo" autoplay playsinline muted></video>
-          <div class="video-empty" id="camEmpty">A imagem do cantor aparece aqui.</div>
-          <div id="reactionLayer" aria-hidden="true"></div>
-        </div>
-      </figure>
-      <div class="thermo" id="thermo" role="meter" aria-label="Energia da plateia"
-           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <div class="thermo-label">Energia da plateia</div>
-        <div class="thermo-track" aria-hidden="true">
-          <div class="thermo-fill"></div>
-          <div class="thermo-ticks"></div>
-        </div>
-        <div class="thermo-pct" id="thermoPct">0%</div>
-      </div>
-      <figure>
-        <figcaption id="karaokeLabel">Karaokê (YouTube)</figcaption>
-        <div class="video-box">
-          <div id="ytPlayer"></div>
-          <div class="video-empty" id="ytEmpty">O karaokê aparece aqui quando a música começar.</div>
-        </div>
-      </figure>
+  <section class="card voting hidden" id="votingPanel" aria-label="Notas">
+    <div class="voting-head">
+      <h2 id="votingTitle">Dar nota ao cantor</h2>
+      <span class="voting-average empty" id="voteAverage" aria-live="polite">Aguardando notas</span>
     </div>
+    <p class="hint" id="votingHint">Toque em uma nota de 0 a 10. Vale um voto por pessoa em cada música — tocar em outra nota troca o seu voto. Só a média e a quantidade de votos aparecem.</p>
+    <div class="vote-grid" id="voteGrid" role="group" aria-label="Dar nota de 0 a 10 ao cantor"></div>
+    <p class="my-vote hidden" id="myVote" aria-live="polite"></p>
+  </section>
 
-    <div class="judge-overlay hidden" id="judgeOverlay" role="status" aria-live="polite" aria-label="Resultado da apresentação">
-      <div class="judge-stage">
-        <img class="judge-img" id="judgeImg" alt="Jurado do CantaAí levantando a placa" />
-        <div class="judge-plate">
-          <div class="judge-plate-label">Média da plateia</div>
-          <div class="judge-plate-average" id="judgeAverage">—</div>
-        </div>
-      </div>
-      <div class="judge-name" id="judgeName"></div>
-      <div class="judge-song" id="judgeSong"></div>
-      <div class="judge-votes" id="judgeVotes"></div>
+  <section class="card reactions hidden" id="reactionsPanel" aria-label="Reações da plateia">
+    <div class="reactions-head">
+      <h2>Reações da plateia</h2>
+      <span class="reactions-count" id="reactionCount" aria-live="polite"></span>
     </div>
-
-    <div class="voting hidden" id="votingPanel">
-      <div class="voting-head">
-        <h2 id="votingTitle">Dar nota ao cantor</h2>
-        <span class="voting-average empty" id="voteAverage" aria-live="polite">Aguardando notas</span>
-      </div>
-      <p class="hint" id="votingHint">Toque em uma nota de 0 a 10. Vale um voto por pessoa em cada música — tocar em outra nota troca o seu voto. Só a média e a quantidade de votos aparecem.</p>
-      <div class="vote-grid" id="voteGrid" role="group" aria-label="Dar nota de 0 a 10 ao cantor"></div>
-      <p class="my-vote hidden" id="myVote" aria-live="polite"></p>
-    </div>
-
-    <div class="reactions hidden" id="reactionsPanel">
-      <div class="reactions-head">
-        <h2>Reações da plateia</h2>
-        <span class="reactions-count" id="reactionCount" aria-live="polite"></span>
-      </div>
-      <p class="hint">Toque para reagir: a reação sobe flutuando sobre o vídeo do cantor, na sua tela, na tela dele e nas outras telas da plateia — e esquenta o termômetro Energia da plateia.</p>
-      <div class="emoji-grid" id="emojiGrid" role="group" aria-label="Reagir com emoji"></div>
-      <div class="phrase-grid" id="phraseGrid" role="group" aria-label="Reagir com uma frase"></div>
-    </div>
+    <p class="hint">Toque para reagir: a reação sobe flutuando sobre o palco — o karaokê de fundo com o cantor na frente — na sua tela, na tela dele e nas outras telas da plateia — e esquenta o termômetro Energia da plateia.</p>
+    <div class="emoji-grid" id="emojiGrid" role="group" aria-label="Reagir com emoji"></div>
+    <div class="phrase-grid" id="phraseGrid" role="group" aria-label="Reagir com uma frase"></div>
   </section>
 
   <section class="card" id="rankingCard" aria-label="Ranking da sala">
@@ -599,7 +629,8 @@ var els = {
   judgeOverlay:$("judgeOverlay"), judgeImg:$("judgeImg"), judgeAverage:$("judgeAverage"),
   judgeName:$("judgeName"), judgeSong:$("judgeSong"), judgeVotes:$("judgeVotes"),
   rankingCard:$("rankingCard"), rankingEmpty:$("rankingEmpty"), rankingList:$("rankingList"),
-  stageCard:$("stageCard"),
+  stageCard:$("stageCard"), stage:$("stage"), swapStageBtn:$("swapStageBtn"),
+  camName:$("camName"), camPipTap:$("camPipTap"), ytPipTap:$("ytPipTap"),
   karaokeLabel:$("karaokeLabel"),
   offsetRange:$("offsetRange"), offsetVal:$("offsetVal"),
   prepareSingerBtn:$("prepareSingerBtn"), startBtn:$("startBtn"), stopBtn:$("stopBtn"),
@@ -609,7 +640,7 @@ var els = {
   voiceDelay:$("voiceDelay"), voiceDelayVal:$("voiceDelayVal"),
   shiftMinus:$("shiftMinus"), shiftPlus:$("shiftPlus"), shiftVal:$("shiftVal"),
   directSoundBtn:$("directSoundBtn"),
-  camVideo:$("camVideo"), camEmpty:$("camEmpty"), camLabel:$("camLabel"),
+  camVideo:$("camVideo"), camEmpty:$("camEmpty"),
   reactionLayer:$("reactionLayer"), reactionsPanel:$("reactionsPanel"),
   thermo:$("thermo"), thermoPct:$("thermoPct"),
   emojiGrid:$("emojiGrid"), phraseGrid:$("phraseGrid"), reactionCount:$("reactionCount"),
@@ -641,6 +672,7 @@ var S = {
   ranking:[], performanceSeq:0, finishedPerformanceId:null,
   jurorSeq:0, judgeTimer:null, lastResult:null, lastJuror:1, judgeUntil:0,
   energy:0, energyUpdatedAt:Date.now(), lastEnergyBroadcast:0, lastEnergySentLevel:0,
+  stageMode:"waiting",   /* waiting | karaoke (YouTube de fundo) | singer (câmera grande) */
   selectedSong:null,      // {id,t,c} escolhido na busca (ou pelo link)
   songSearch:{ q:"", items:[], more:false }, songBusy:false,
   catalogoCache:null, catalogoEm:0, sb:null, sbTried:false
@@ -1033,6 +1065,7 @@ function currentSingerName(){
 }
 els.singerName.addEventListener("input", function(){
   S.singerName=currentSingerName();
+  updateStageLabels();
   if(S.role==="cantor" && S.peerOpen && !S.playing){
     broadcast({ type:"singer", singerName:S.singerName });
   }
@@ -1048,6 +1081,9 @@ function selectSong(item){
   resetEnergy(true);  /* e o termômetro também; o ranking da sala fica */
   hideJudge();
   cueVideo(item.id);
+  els.karaokeLabel.textContent="Karaokê — "+S.selectedSong.t;
+  setStageMode("karaoke");
+  scrollStage();
   setSongMsg("");
   log("Música escolhida: "+S.selectedSong.t+(S.selectedSong.c?" — "+S.selectedSong.c:"")+" ("+item.id+").");
   setStatus("Música escolhida: "+S.selectedSong.t+". "+
@@ -1067,6 +1103,8 @@ function showAudienceSong(videoId,title,channel,singerName){
   els.audienceSinger.textContent="Cantor: "+S.currentSingerName;
   els.audienceSong.classList.remove("hidden");
   els.karaokeLabel.textContent="Karaokê — "+title;
+  if(videoId && VIDEO_ID_RE.test(videoId)) cueVideo(videoId);
+  setStageMode("karaoke");
 }
 els.songSearchBtn.addEventListener("click",function(){ doSongSearch(false); });
 els.songSearch.addEventListener("keydown",function(e){
@@ -1078,6 +1116,9 @@ els.changeSongBtn.addEventListener("click",function(){
   resetVotes(true);   /* trocar a música zera votos e média */
   resetEnergy(true);
   hideJudge();
+  if(S.ytReady){ try{ S.yt.pauseVideo(); }catch(e){} }
+  els.karaokeLabel.textContent="Karaokê";
+  setStageMode("waiting");
   els.selectedSong.classList.add("hidden");
   els.songSearch.focus();
   setSongMsg("Busque outra música e toque em “Escolher”.");
@@ -1634,6 +1675,7 @@ function finishPerformance(reason){
   hideCountdown();
   S.playing=null;
   if(S.ytReady){ try{ S.yt.pauseVideo(); }catch(e){} }
+  setStageMode("waiting");
   els.stopBtn.disabled=true;
   S.ranking=sanitizeRanking(S.ranking.concat([entry]));
   S.jurorSeq++;
@@ -1661,6 +1703,7 @@ function receiveResult(msg){
   hideCountdown();
   S.playing=null;
   if(S.ytReady){ try{ S.yt.pauseVideo(); }catch(e){} }
+  setStageMode("waiting");
   renderRanking();
   renderVotes();
   if(entry){
@@ -1674,6 +1717,44 @@ function receiveResult(msg){
   }
 }
 renderRanking();
+
+
+/* ---------- palco único ----------
+   Um palco só: o YouTube ocupa o fundo e a câmera do cantor fica na
+   frente, em janela grande no canto inferior direito. "Trocar destaque"
+   (ou tocar na janela) inverte — é escolha local de cada aparelho e não
+   mexe em vídeo, voz, contagem nem sincronização: só muda o tamanho das
+   camadas. Antes da música, a câmera fica grande e o YouTube fora. */
+function updateStageLabels(){
+  var name = S.role==="cantor" ? currentSingerName() : (S.currentSingerName || "Cantor");
+  els.camName.textContent = name;
+}
+function setStageMode(mode){
+  S.stageMode = mode;
+  els.stage.classList.toggle("is-waiting", mode==="waiting");
+  els.stage.classList.toggle("yt-main", mode==="karaoke");
+  els.stage.classList.toggle("cam-main", mode==="singer");
+  els.swapStageBtn.disabled = mode==="waiting";
+  els.swapStageBtn.setAttribute("aria-pressed", mode==="singer" ? "true" : "false");
+  els.camPipTap.disabled = mode!=="karaoke";
+  els.ytPipTap.disabled = mode!=="singer";
+  updateStageLabels();
+}
+function swapStage(){
+  if(S.stageMode==="waiting") return;
+  setStageMode(S.stageMode==="karaoke" ? "singer" : "karaoke");
+  log("Destaque trocado neste aparelho: "+
+      (S.stageMode==="singer" ? "câmera do cantor grande, karaokê na janela."
+                              : "karaokê de fundo, câmera do cantor na janela.")+
+      " Vídeo, voz e sincronização continuam.");
+}
+els.swapStageBtn.addEventListener("click", swapStage);
+els.camPipTap.addEventListener("click", swapStage);
+els.ytPipTap.addEventListener("click", swapStage);
+function scrollStage(){
+  var reduce=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  els.stageCard.scrollIntoView({ behavior:reduce ? "auto" : "smooth", block:"start" });
+}
 
 /* ---------- papéis / reset ---------- */
 function resetConnection(keepRole){
@@ -1693,7 +1774,8 @@ function resetConnection(keepRole){
   els.camVideo.srcObject=null;
   els.camEmpty.style.display="flex";
   els.audienceSong.classList.add("hidden");
-  els.karaokeLabel.textContent="Karaokê (YouTube)";
+  els.karaokeLabel.textContent="Karaokê";
+  setStageMode("waiting");
   if(S.ytReady){ try{ S.yt.pauseVideo(); }catch(e){} }
   els.startBtn.disabled=true; els.stopBtn.disabled=true;
   if(!keepRole) S.role=null;
@@ -1716,7 +1798,6 @@ function selectRole(role){
   els.reactionCount.textContent="";
   els.reactionLayer.innerHTML="";
   resetEnergy(false);
-  els.camLabel.textContent = role==="cantor" ? "Sua câmera" : "Cantor ao vivo";
   els.camEmpty.textContent = role==="cantor"
     ? "Sua imagem aparece aqui ao preparar a câmera."
     : "A imagem do cantor aparece aqui ao entrar na sala.";
@@ -1729,6 +1810,7 @@ function selectRole(role){
     log("Papel: plateia.");
   }
   applyKaraokeVolume();
+  updateStageLabels();
   updateStats();
 }
 function setRoomCode(code){
@@ -1928,6 +2010,8 @@ els.prepareSingerBtn.addEventListener("click", function(){
   setStatus("Pedindo permissão de câmera e microfone…","wait");
   acquireSingerMedia().then(function(){
     requestWakeLock();
+    updateStageLabels();
+    scrollStage();
     if(S.peerOpen){
       // já estava na sala: reenvia a mídia nova para quem já entrou
       Object.keys(S.dataConns).forEach(callAudience);
@@ -1985,6 +2069,8 @@ els.startBtn.addEventListener("click", function(){
   log("Contagem iniciada: "+singerName+" canta "+S.selectedSong.t+" (karaokê "+videoId+" começa em 6 s aqui; na plateia, "+offsetMs+" ms depois). Plateia: "+n+" celular(es).");
   setStatus("Contagem regressiva… o karaokê começa em 6 segundos.","wait");
   els.stopBtn.disabled=false;
+  setStageMode("karaoke");
+  scrollStage();
   showCountdown(startAt);
   clearTimeout(S.playTimer);
   S.playTimer=setTimeout(function(){
@@ -2003,6 +2089,7 @@ els.stopBtn.addEventListener("click", function(){
   clearTimeout(S.playTimer);
   hideCountdown();
   if(S.ytReady) S.yt.pauseVideo();
+  setStageMode("waiting");
   broadcast({ type:"stop" });
   els.stopBtn.disabled=true;
   setStatus("Música parada aqui e na plateia. Escolha outra música e inicie quando quiser.","ok");
@@ -2139,6 +2226,8 @@ function handleStartMessage(msg, isState){
   S.currentSingerName=S.playing.singerName;
   showAudienceSong(msg.videoId, msg.title, msg.channel, msg.singerName);
   cueVideo(msg.videoId);
+  setStageMode("karaoke");
+  scrollStage();
   renderVotes();   /* música tocando: botões de nota liberados */
   applyKaraokeVolume();
   // início aqui = startAt (relógio do cantor) convertido p/ este relógio + compensação + ajuste local
@@ -2153,6 +2242,7 @@ function handleStopMessage(){
   hideCountdown();
   S.playing=null;
   if(S.ytReady) S.yt.pauseVideo();
+  setStageMode("waiting");
   resetVotes(false);   /* parar a música zera votos e média aqui também */
   setStatus("O cantor parou a música. Aguardando a próxima…","ok");
   log("Cantor parou: karaokê parado neste celular.");
@@ -2278,6 +2368,8 @@ els.joinBtn.addEventListener("click", function(){
     call.answer();           // plateia só recebe: não envia câmera nem microfone
     call.on("stream", function(stream){
       attachRemoteStream(stream);
+      updateStageLabels();
+      scrollStage();
       setStatus("Cantor ao vivo na tela. Aguardando a música…","ok");
     });
     call.on("close", function(){ log("Chamada de mídia encerrada."); });
