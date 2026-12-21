@@ -323,23 +323,34 @@
       radial-gradient(560px 320px at 88% 100%,rgba(34,211,238,.16),transparent 65%),
       rgba(5,5,16,.97)}
   .judge-overlay.hidden{display:none}
-  .judge-stage{display:flex;align-items:flex-end;justify-content:center;gap:16px;width:100%;
+  .judge-stage{display:flex;align-items:center;justify-content:center;width:100%;
     animation:judge-pop .45s cubic-bezier(.2,1.4,.4,1)}
-  .judge-img{max-height:min(280px,30cqw);max-width:42%;width:auto;object-fit:contain;
+  /* a nota fica DENTRO da placa branca que o jurado segura (igual ao telão):
+     a figura é quadrada e o número é posicionado em % sobre a placa de
+     cada jurado (coordenadas calibradas em JURADO_PLACAS, no script) */
+  .judge-figure{position:relative;flex:0 0 auto;aspect-ratio:1/1;container-type:inline-size;
+    width:min(42cqw,calc(56.25cqw - 92px),400px);
     filter:drop-shadow(0 14px 26px rgba(0,0,0,.55))}
-  .judge-plate{flex:0 0 auto;background:linear-gradient(165deg,#ffffff,#e8e8f2);color:#14142a;
+  .judge-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:14px}
+  .judge-plate-num{position:absolute;display:grid;place-items:center;color:#111;
+    font-weight:900;line-height:1;letter-spacing:-.02em;font-size:19cqw;pointer-events:none}
+  .judge-label{font-size:clamp(10.5px,1.6cqw,13px);font-weight:800;letter-spacing:1.4px;
+    text-transform:uppercase;color:var(--gold);margin-top:4px}
+  /* sem a imagem do jurado, a placa desenhada segura a tela sozinha */
+  .judge-plate{display:none;flex:0 0 auto;background:linear-gradient(165deg,#ffffff,#e8e8f2);color:#14142a;
     border-radius:16px;padding:10px 22px 8px;transform:rotate(-3deg);
     box-shadow:0 16px 38px rgba(0,0,0,.55),inset 0 0 0 3px rgba(20,20,42,.10)}
   .judge-plate-label{font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#6a6a85}
-  .judge-plate-average{font-size:clamp(36px,9cqw,76px);font-weight:900;line-height:1.05;letter-spacing:-2px}
-  .judge-overlay.no-img .judge-plate-average{font-size:clamp(48px,12cqw,104px)}
+  .judge-plate-average{font-size:clamp(48px,12cqw,104px);font-weight:900;line-height:1.05;letter-spacing:-2px}
+  .judge-overlay.no-img .judge-figure,.judge-overlay.no-img .judge-label{display:none}
+  .judge-overlay.no-img .judge-plate{display:block}
   .judge-name{font-size:clamp(15px,2.6cqw,22px);font-weight:900;line-height:1.25;
     max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .judge-song{font-size:clamp(11.5px,1.8cqw,14.5px);color:var(--muted);line-height:1.4;
     max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .judge-votes{font-size:clamp(11.5px,1.7cqw,13.5px);font-weight:700;color:var(--gold)}
   @keyframes judge-pop{0%{transform:scale(.82) translateY(16px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
-  @media(max-width:560px){.judge-stage{gap:10px}.judge-plate{padding:8px 16px 6px}}
+  @media(max-width:560px){.judge-overlay{padding:6px 10px;gap:0}.judge-plate{padding:8px 16px 6px}}
   @media(prefers-reduced-motion:reduce){.judge-stage{animation:none}}
   /* fila da sala + vez de cantar */
   .queue-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -423,12 +434,16 @@
       <div id="reactionLayer" aria-hidden="true"></div>
       <div class="judge-overlay hidden" id="judgeOverlay" role="status" aria-live="polite" aria-label="Resultado da apresentação">
         <div class="judge-stage">
-          <img class="judge-img" id="judgeImg" alt="Jurado do CantaAí levantando a placa" />
+          <div class="judge-figure">
+            <img class="judge-img" id="judgeImg" alt="Jurado do CantaAí levantando a placa com a média" />
+            <div class="judge-plate-num" id="judgePlateNum" aria-hidden="true">—</div>
+          </div>
           <div class="judge-plate">
             <div class="judge-plate-label">Média da plateia</div>
             <div class="judge-plate-average" id="judgeAverage">—</div>
           </div>
         </div>
+        <div class="judge-label">Média da plateia</div>
         <div class="judge-name" id="judgeName"></div>
         <div class="judge-song" id="judgeSong"></div>
         <div class="judge-votes" id="judgeVotes"></div>
@@ -687,6 +702,7 @@ var els = {
   callNextBtn:$("callNextBtn"), skipCurrentBtn:$("skipCurrentBtn"),
   wantPanel:$("wantPanel"), joinQueueBtn:$("joinQueueBtn"), myQueueStatus:$("myQueueStatus"),
   judgeOverlay:$("judgeOverlay"), judgeImg:$("judgeImg"), judgeAverage:$("judgeAverage"),
+  judgePlateNum:$("judgePlateNum"),
   judgeName:$("judgeName"), judgeSong:$("judgeSong"), judgeVotes:$("judgeVotes"),
   rankingCard:$("rankingCard"), rankingEmpty:$("rankingEmpty"), rankingList:$("rankingList"),
   stageCard:$("stageCard"), stage:$("stage"), swapStageBtn:$("swapStageBtn"),
@@ -1685,6 +1701,13 @@ function renderRanking(){
     els.rankingList.appendChild(li);
   });
 }
+/* Posição da placa branca em cada jurado1.webp … jurado8.webp
+   [left, top, width, height] em % da imagem quadrada — as mesmas
+   coordenadas calibradas do telão, para a nota cair dentro da placa
+   que o jurado segura, sem cobrir as mãos. */
+var JURADO_PLACAS=[[24.5,64.5,51.7,28.3],[23.6,66.1,52.3,28.6],[24.2,64.7,52.1,28.5],
+  [23.2,64.1,52.1,28.7],[23.4,66.0,53.5,28.6],[21.9,65.9,54.0,28.9],
+  [24.4,67.2,51.8,27.6],[24.0,69.1,50.5,25.6]];
 function hideJudge(){
   clearTimeout(S.judgeTimer);
   S.judgeUntil=0;
@@ -1696,8 +1719,15 @@ function showJudge(result, jurorIndex, durationMs){
   var juror=(typeof jurorIndex==="number" && jurorIndex>=1 && jurorIndex<=8)
     ? Math.floor(jurorIndex) : 1;
   S.lastResult=entry; S.lastJuror=juror;
-  els.judgeAverage.textContent=(typeof entry.average==="number")
+  var averageText=(typeof entry.average==="number")
     ? formatAverage(entry.average) : "—";
+  els.judgeAverage.textContent=averageText;
+  els.judgePlateNum.textContent=averageText;
+  var placa=JURADO_PLACAS[juror-1];
+  els.judgePlateNum.style.left=placa[0]+"%";
+  els.judgePlateNum.style.top=placa[1]+"%";
+  els.judgePlateNum.style.width=placa[2]+"%";
+  els.judgePlateNum.style.height=placa[3]+"%";
   els.judgeName.textContent=entry.name;
   els.judgeSong.textContent=entry.title;
   els.judgeVotes.textContent=entry.votes===0
