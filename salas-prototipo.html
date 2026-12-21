@@ -233,6 +233,33 @@
     .emoji-grid{grid-template-columns:repeat(10,1fr)}
     .phrase-grid{grid-template-columns:repeat(4,1fr)}
   }
+  /* votação: dar nota ao cantor */
+  .voting{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+  .voting-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .voting h2{font-size:16px;margin:0}
+  .voting-average{font-size:13.5px;font-weight:800;color:var(--gold);
+    background:rgba(245,197,66,.09);border:1px solid rgba(245,197,66,.38);
+    border-radius:999px;padding:7px 13px;white-space:nowrap}
+  .voting-average.empty{color:var(--muted);background:rgba(255,255,255,.05);border-color:var(--line);font-weight:600}
+  .voting .hint{margin:6px 0 12px}
+  .vote-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .vote-btn{min-height:54px;padding:8px 2px;border-radius:14px;
+    font-size:18px;font-weight:800;line-height:1;
+    background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.045));
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 14px rgba(0,0,0,.25);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    display:flex;align-items:center;justify-content:center}
+  .vote-btn:hover:not(:disabled){border-color:rgba(245,197,66,.65);color:var(--gold)}
+  .vote-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .vote-btn.selected{background:linear-gradient(135deg,#f5c542,#ff9f1a);border-color:transparent;color:#2a1d00;
+    box-shadow:0 0 0 1px rgba(245,197,66,.7),0 6px 18px rgba(245,197,66,.28)}
+  .my-vote{margin:12px 0 0;font-size:15px;font-weight:700;color:var(--gold)}
+  .my-vote span{color:var(--muted);font-weight:400;font-size:13px}
+  @media(min-width:760px){
+    .vote-grid{grid-template-columns:repeat(11,1fr)}
+    .vote-btn{min-height:56px}
+  }
   .hidden{display:none !important}
   @media(max-width:420px){
     .room-code{font-size:27px;letter-spacing:4px}
@@ -275,7 +302,7 @@
   <!-- CANTOR -->
   <section class="card hidden" id="cantorPanel">
     <h2>Cantor</h2>
-    <p class="hint">1) Prepare câmera e microfone. 2) Envie o código (ou o link, na página publicada) para a plateia. 3) Escolha a música na busca e inicie a contagem. As reações da plateia flutuam sobre a sua câmera.</p>
+    <p class="hint">1) Prepare câmera e microfone. 2) Envie o código (ou o link, na página publicada) para a plateia. 3) Escolha a música na busca e inicie a contagem. As reações da plateia flutuam sobre a sua câmera e as notas aparecem abaixo do palco — só a média e a quantidade de votos, sem dizer quem votou.</p>
 
     <div class="code-box">
       <div class="room-code" id="roomCode" aria-label="Código da sala">------</div>
@@ -413,6 +440,16 @@
       </figure>
     </div>
 
+    <div class="voting hidden" id="votingPanel">
+      <div class="voting-head">
+        <h2 id="votingTitle">Dar nota ao cantor</h2>
+        <span class="voting-average empty" id="voteAverage" aria-live="polite">Aguardando notas</span>
+      </div>
+      <p class="hint" id="votingHint">Toque em uma nota de 0 a 10. Vale um voto por pessoa em cada música — tocar em outra nota troca o seu voto. A votação é anônima: só a média e a quantidade de votos aparecem.</p>
+      <div class="vote-grid" id="voteGrid" role="group" aria-label="Dar nota de 0 a 10 ao cantor"></div>
+      <p class="my-vote hidden" id="myVote" aria-live="polite"></p>
+    </div>
+
     <div class="reactions hidden" id="reactionsPanel">
       <div class="reactions-head">
         <h2>Reações da plateia</h2>
@@ -490,6 +527,8 @@ var els = {
   reactionLayer:$("reactionLayer"), reactionsPanel:$("reactionsPanel"),
   thermo:$("thermo"), thermoPct:$("thermoPct"),
   emojiGrid:$("emojiGrid"), phraseGrid:$("phraseGrid"), reactionCount:$("reactionCount"),
+  votingPanel:$("votingPanel"), votingTitle:$("votingTitle"), votingHint:$("votingHint"),
+  voteGrid:$("voteGrid"), voteAverage:$("voteAverage"), myVote:$("myVote"),
   ytEmpty:$("ytEmpty"),
   statAudience:$("statAudience"), statRtt:$("statRtt"), statClock:$("statClock"),
   logBox:$("logBox"), copyLogBtn:$("copyLogBtn"), clearLogBtn:$("clearLogBtn"),
@@ -511,6 +550,7 @@ var S = {
   audioCtx:null, voiceSource:null, delayNode:null, gainNode:null,
   voiceViaAudio:false, wakeLock:null,
   reactionTotal:0, lastReactionSentAt:0, lastReactionFrom:{},
+  votes:{}, voteCount:0, voteAverage:null, myVote:null,
   energy:0, energyUpdatedAt:Date.now(), lastEnergyBroadcast:0, lastEnergySentLevel:0,
   selectedSong:null,      // {id,t,c} escolhido na busca (ou pelo link)
   songSearch:{ q:"", items:[], more:false }, songBusy:false,
@@ -905,6 +945,7 @@ function selectSong(item){
   els.selectedTitle.textContent=S.selectedSong.t;
   els.selectedChannel.textContent=S.selectedSong.c;
   els.selectedSong.classList.remove("hidden");
+  resetVotes(true);   /* música nova escolhida: votos e média zeram */
   cueVideo(item.id);
   setSongMsg("");
   log("Música escolhida: "+S.selectedSong.t+(S.selectedSong.c?" — "+S.selectedSong.c:"")+" ("+item.id+").");
@@ -930,6 +971,7 @@ els.songSearch.addEventListener("keydown",function(e){
 els.moreResultsBtn.addEventListener("click",function(){ doSongSearch(true); });
 els.changeSongBtn.addEventListener("click",function(){
   S.selectedSong=null;
+  resetVotes(true);   /* trocar a música zera votos e média */
   els.selectedSong.classList.add("hidden");
   els.songSearch.focus();
   setSongMsg("Busque outra música e toque em “Escolher”.");
@@ -1206,6 +1248,134 @@ function receiveReaction(kind, value, fromPeerId){
   });
 })();
 
+/* ---------- votação: dar nota ao cantor ----------
+   Plateia vota de 0 a 10, um voto por pessoa em cada música (tocar em
+   outra nota troca o voto, sem contar duas vezes). O cantor agrega os
+   votos pela ligação de dados que já existe e retransmite só a média e
+   a quantidade — nunca quem deu cada nota (anônimo). Quem entra no meio
+   recebe média/contagem atuais junto do estado da sala. Iniciar, parar
+   ou trocar a música zera votos e média. */
+function isValidVote(value){
+  return typeof value==="number" && Number.isInteger(value) && value>=0 && value<=10;
+}
+function formatAverage(avg){
+  return avg.toFixed(1).replace(".", ",");
+}
+function renderVotes(){
+  var count=S.voteCount;
+  if(count>0 && typeof S.voteAverage==="number"){
+    els.voteAverage.textContent="Média da plateia: "+formatAverage(S.voteAverage)+
+      " \u00b7 "+count+(count===1 ? " voto" : " votos");
+    els.voteAverage.classList.remove("empty");
+  }else{
+    els.voteAverage.textContent="Aguardando notas";
+    els.voteAverage.classList.add("empty");
+  }
+  var isCantor=S.role==="cantor";
+  els.votingTitle.textContent=isCantor ? "Notas da plateia" : "Dar nota ao cantor";
+  els.voteGrid.classList.toggle("hidden", isCantor);
+  if(isCantor){
+    els.votingHint.textContent="A plateia vota de 0 a 10 durante a música. Você vê só a média e a quantidade de votos — a votação é anônima.";
+  }else if(S.playing){
+    els.votingHint.textContent="Toque em uma nota de 0 a 10. Vale um voto por pessoa nesta música — tocar em outra nota troca o seu voto. Só a média e a quantidade de votos aparecem, sem dizer quem votou.";
+  }else{
+    els.votingHint.textContent="As notas abrem quando a música começar. Vale um voto por pessoa em cada música, de 0 a 10, e a votação é anônima: só a média e a quantidade de votos aparecem.";
+  }
+  var canVote=S.role==="plateia" && !!S.playing && !!(S.singerConn && S.singerConn.open);
+  for(var i=0;i<els.voteGrid.children.length;i++){
+    var btn=els.voteGrid.children[i];
+    var value=Number(btn.getAttribute("data-vote"));
+    btn.disabled=!canVote;
+    btn.classList.toggle("selected", S.myVote===value);
+    btn.setAttribute("aria-pressed", S.myVote===value ? "true" : "false");
+  }
+  if(S.role==="plateia" && S.myVote!==null){
+    els.myVote.innerHTML="";
+    els.myVote.appendChild(document.createTextNode("Sua nota: "+S.myVote+" "));
+    var span=document.createElement("span");
+    span.textContent="\u00b7 toque em outra nota para trocar";
+    els.myVote.appendChild(span);
+    els.myVote.classList.remove("hidden");
+  }else{
+    els.myVote.textContent="";
+    els.myVote.classList.add("hidden");
+  }
+}
+function recomputeVotes(){
+  var sum=0, count=0;
+  for(var k in S.votes){ sum+=S.votes[k]; count++; }
+  S.voteCount=count;
+  S.voteAverage=count ? Math.round((sum/count)*10)/10 : null;
+}
+function broadcastVotes(){
+  renderVotes();
+  if(S.role==="cantor" && S.peerOpen){
+    broadcast({ type:"votes", average:S.voteAverage, count:S.voteCount });
+  }
+}
+function resetVotes(notify){
+  S.votes={}; S.voteCount=0; S.voteAverage=null; S.myVote=null;
+  if(notify) broadcastVotes(); else renderVotes();
+}
+function sendVote(value){
+  if(S.role!=="plateia" || !isValidVote(value)) return;
+  if(!S.playing){
+    setStatus("As notas abrem quando a música começar.","wait");
+    return;
+  }
+  if(!S.singerConn || !S.singerConn.open){
+    setStatus("Entre na sala para a sua nota valer.","wait");
+    return;
+  }
+  S.myVote=value;
+  renderVotes();
+  try{
+    S.singerConn.send({ type:"vote", value:value });
+    log("Sua nota: "+value+" (anônima). Toque em outra nota para trocar.");
+  }catch(e){
+    setStatus("Não consegui enviar a sua nota. Confira a ligação com a sala e tente de novo.","bad");
+  }
+}
+function receiveVote(peerId, value){
+  if(S.role!=="cantor") return;
+  if(!isValidVote(value)){
+    log("Nota inválida ignorada (só vale número inteiro de 0 a 10).");
+    return;
+  }
+  if(!S.playing) return;   /* fora da música não entra; iniciar/parar/trocar zera tudo */
+  S.votes[peerId]=value;   /* um voto por pessoa: votar de novo troca, não soma */
+  recomputeVotes();
+  broadcastVotes();
+  log("Nota da plateia recebida (anônima). Média da plateia: "+
+      formatAverage(S.voteAverage)+" \u00b7 "+S.voteCount+(S.voteCount===1 ? " voto." : " votos."));
+}
+function receiveVoteSummary(msg){
+  var count=msg.count, average=msg.average;
+  if(typeof count!=="number" || !Number.isInteger(count) || count<0) return;
+  if(count===0){
+    S.voteCount=0; S.voteAverage=null; S.myVote=null;
+  }else{
+    if(typeof average!=="number" || !isFinite(average) || average<0 || average>10) return;
+    S.voteCount=count;
+    S.voteAverage=Math.round(average*10)/10;
+  }
+  renderVotes();
+}
+(function buildVoteButtons(){
+  for(var value=0; value<=10; value++){
+    (function(v){
+      var btn=document.createElement("button");
+      btn.type="button"; btn.className="vote-btn"; btn.textContent=String(v);
+      btn.setAttribute("data-vote", String(v));
+      btn.setAttribute("aria-label", "Dar nota "+v+" ao cantor");
+      btn.setAttribute("aria-pressed", "false");
+      btn.addEventListener("click", function(){ sendVote(v); });
+      els.voteGrid.appendChild(btn);
+    })(value);
+  }
+  renderVotes();
+})();
+
 /* ---------- papéis / reset ---------- */
 function resetConnection(keepRole){
   clearTimeout(S.playTimer); clearTimeout(S.joinTimer);
@@ -1226,6 +1396,7 @@ function resetConnection(keepRole){
   if(S.ytReady){ try{ S.yt.pauseVideo(); }catch(e){} }
   els.startBtn.disabled=true; els.stopBtn.disabled=true;
   if(!keepRole) S.role=null;
+  resetVotes(false);
   updateStats();
 }
 function selectRole(role){
@@ -1238,6 +1409,8 @@ function selectRole(role){
   els.plateiaPanel.classList.toggle("hidden", role!=="plateia");
   /* botões de reagir só na plateia; no cantor as reações só flutuam */
   els.reactionsPanel.classList.toggle("hidden", role!=="plateia");
+  els.votingPanel.classList.remove("hidden");
+  renderVotes();
   S.reactionTotal=0; S.lastReactionFrom={};
   els.reactionCount.textContent="";
   els.reactionLayer.innerHTML="";
@@ -1337,6 +1510,7 @@ function sendStateTo(conn){
     conn.send({ type:"song", videoId:S.selectedSong.id,
                 title:S.selectedSong.t, channel:S.selectedSong.c });
   }
+  try{ conn.send({ type:"votes", average:S.voteAverage, count:S.voteCount }); }catch(e){}
 }
 function setupSingerDataConn(conn){
   conn.on("open", function(){
@@ -1356,6 +1530,8 @@ function setupSingerDataConn(conn){
       updateStats();
     } else if(msg.type==="reaction"){
       receiveReaction(msg.kind, msg.value, conn.peer);
+    } else if(msg.type==="vote"){
+      receiveVote(conn.peer, msg.value);
     } else if(msg.type==="hello"){
       sendStateTo(conn);
     }
@@ -1363,6 +1539,11 @@ function setupSingerDataConn(conn){
   function gone(){
     delete S.dataConns[conn.peer];
     delete S.audienceStats[conn.peer];
+    if(Object.prototype.hasOwnProperty.call(S.votes, conn.peer)){
+      delete S.votes[conn.peer];
+      recomputeVotes();
+      broadcastVotes();
+    }
     if(S.mediaCalls[conn.peer]){ try{ S.mediaCalls[conn.peer].close(); }catch(e){} delete S.mediaCalls[conn.peer]; }
     log("Um celular saiu da plateia. Total agora: "+Object.keys(S.dataConns).length+".");
     updateStats();
@@ -1479,6 +1660,7 @@ els.startBtn.addEventListener("click", function(){
   var offsetMs=Number(els.offsetRange.value);
   var startAt=Date.now()+6000;
   resetEnergy(true);   /* termômetro zera a cada música nova */
+  resetVotes(true);    /* votos e média zeram a cada música nova */
   S.playing={ videoId:videoId, startAt:startAt, offsetMs:offsetMs,
               title:S.selectedSong.t, channel:S.selectedSong.c };
   broadcast({ type:"start", videoId:videoId, startAt:startAt, offsetMs:offsetMs,
@@ -1505,6 +1687,7 @@ els.stopBtn.addEventListener("click", function(){
   hideCountdown();
   S.playing=null;
   if(S.ytReady) S.yt.pauseVideo();
+  resetVotes(true);    /* parar a música zera votos e média */
   broadcast({ type:"stop" });
   els.stopBtn.disabled=true;
   setStatus("Música parada aqui e na plateia. Escolha outra música e inicie quando quiser.","ok");
@@ -1634,11 +1817,12 @@ function startDriftCorrection(){
   },2500);
 }
 function handleStartMessage(msg, isState){
-  if(!isState) resetEnergy(false);   /* música nova: termômetro zera aqui também */
+  if(!isState){ resetEnergy(false); resetVotes(false); }   /* música nova: termômetro e notas zeram aqui também */
   S.playing={ videoId:msg.videoId, startAt:msg.startAt, offsetMs:msg.offsetMs||0,
               title:msg.title||"", channel:msg.channel||"" };
   showAudienceSong(msg.videoId, msg.title, msg.channel);
   cueVideo(msg.videoId);
+  renderVotes();   /* música tocando: botões de nota liberados */
   applyKaraokeVolume();
   // início aqui = startAt (relógio do cantor) convertido p/ este relógio + compensação + ajuste local
   var startLocal = msg.startAt - S.clockDiff + S.playing.offsetMs + S.extraShift;
@@ -1652,6 +1836,7 @@ function handleStopMessage(){
   hideCountdown();
   S.playing=null;
   if(S.ytReady) S.yt.pauseVideo();
+  resetVotes(false);   /* parar a música zera votos e média aqui também */
   setStatus("O cantor parou a música. Aguardando a próxima…","ok");
   log("Cantor parou: karaokê parado neste celular.");
 }
@@ -1735,6 +1920,7 @@ els.joinBtn.addEventListener("click", function(){
       log("Conectado ao cantor. Medindo relógio e rede (ping)…");
       try{ conn.send({ type:"hello" }); }catch(e){}
       startPing();
+      renderVotes();
       updateStats();
     });
     conn.on("data", function(msg){
@@ -1746,6 +1932,7 @@ els.joinBtn.addEventListener("click", function(){
       }
       else if(msg.type==="reaction") receiveReaction(msg.kind, msg.value, "cantor");
       else if(msg.type==="energy") setEnergyLevel(msg.level);
+      else if(msg.type==="votes") receiveVoteSummary(msg);
       else if(msg.type==="start") handleStartMessage(msg,false);
       else if(msg.type==="state") handleStartMessage(msg,true);
       else if(msg.type==="stop") handleStopMessage();
@@ -1754,6 +1941,7 @@ els.joinBtn.addEventListener("click", function(){
       clearInterval(S.pingTimer);
       setStatus("A ligação com o cantor caiu. Toque em “Preparar som e entrar” para voltar.","bad");
       log("Ligação com o cantor encerrada.");
+      renderVotes();
       updateStats();
     });
     conn.on("error", function(err){
