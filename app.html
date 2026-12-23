@@ -688,6 +688,8 @@ button{max-width:100%;min-width:0}
 #acessosOverlay .acesso-acoes button{position:relative;z-index:2;min-height:44px}
 .rename-modal{z-index:1002!important}.qr-modal{z-index:1001!important}.scan-modal{z-index:1003!important}
 .pub-input-oculto{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
+/* v166: marcador discreto de versao no Feed, para confirmar no aparelho */
+.pub-versao{margin-left:auto;font-size:.68rem;font-weight:700;letter-spacing:.04em;color:rgba(255,233,168,.55);align-self:center}
 /* v147: camera+ do Feed restaurada como era (label nativo) e sempre tocavel */
 .pub-launcher{pointer-events:auto!important}
 #pubAbrir,.pub-nativo{pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;position:relative;z-index:31}
@@ -868,9 +870,10 @@ button{max-width:100%;min-width:0}
           <label class="pub-nativo" for="pubVideoInput" aria-label="Gravar vídeo" title="Gravar vídeo"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-video"></use></svg></label>
           <label class="pub-nativo" for="pubArquivo" aria-label="Escolher da galeria" title="Galeria"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-image"></use></svg></label>
         </div>
-        <input id="pubFotoInput" type="file" accept="image/*" capture="environment" hidden>
-        <input id="pubVideoInput" type="file" accept="video/mp4,video/webm" capture="environment" hidden>
-        <input id="pubArquivo" type="file" accept="image/*,video/mp4,video/webm" hidden>
+        <span class="pub-versao" aria-label="Versão v166">v166</span>
+        <input id="pubFotoInput" class="pub-input-oculto" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+        <input id="pubVideoInput" class="pub-input-oculto" type="file" accept="video/mp4,video/webm" capture="environment" tabindex="-1" aria-hidden="true">
+        <input id="pubArquivo" class="pub-input-oculto" type="file" accept="image/*,video/mp4,video/webm" tabindex="-1" aria-hidden="true">
       </div>
       <section class="card" id="pubForm" hidden aria-label="Publicar">
         <div id="pubPreview"></div>
@@ -1023,6 +1026,9 @@ button{max-width:100%;min-width:0}
   </div>
 </main>
 
+<!-- v166: modais antes dos scripts (antes ficavam depois do script principal e o derrubavam) -->
+<div class="rename-modal" id="renameModal" hidden role="dialog" aria-modal="true" aria-labelledby="renameTitulo"><form class="rename-card" id="renameForm"><h3 id="renameTitulo">Editar nome do bar / evento</h3><p>O QR code e o link continuam os mesmos — muda só o nome que aparece.</p><input id="renameNome" name="nome-evento" type="text" maxlength="80" autocomplete="off" autocapitalize="words" data-lpignore="true" data-1p-ignore="true" data-form-type="other" aria-label="Novo nome do bar ou evento"><div class="rename-acoes"><button type="button" id="renameCancelar">Cancelar</button><button type="submit" class="prim" id="renameSalvar">Salvar nome</button></div><p class="rename-msg" id="renameMsg" role="status"></p></form></div>
+<div class="qr-modal" id="qrEventoModal" hidden role="dialog" aria-label="QR code do evento"><div class="qr-card"><h3 id="qrEventoNome">Evento</h3><p class="qr-sub">Aponte a câmera para entrar neste evento</p><div class="qr-img"><img id="qrEventoImg" alt="QR code deste evento"></div><p class="qr-link" id="qrEventoLink"></p><div class="qr-acoes"><a class="prim" id="qrEventoBaixar" download="qr-evento.png">Baixar</a><button type="button" id="qrEventoImprimir">Imprimir</button><button type="button" id="qrEventoCopiar">Copiar link</button><button type="button" id="qrEventoFechar">Fechar</button></div></div></div>
 <script>
 /* v143: engrenagem NOVA do organizador — implementacao nova e direta.
    Um caminho so: tocar na engrenagem (ou no botao Acessos) abre a tela e
@@ -1353,6 +1359,256 @@ button{max-width:100%;min-width:0}
   m.hidden=!m.hidden;
   b.setAttribute("aria-expanded",String(!m.hidden));
  },true);
+
+ /* v166: PUBLICAR NO FEED independente do script principal.
+    O script inicial (este, antes do Supabase) registra escolher
+    foto/video/galeria e o botao Publicar. Se o script principal
+    falhar, a previa aparece na hora e publicar usa a sessao salva
+    direto no banco. Se o principal estiver vivo, ele entra como
+    ponte (compressao de video, post no Feed/perfil, mencoes). */
+ var pubEstado={pendente:null,preparando:false,publicando:false,geracao:0,ultimo:"",previewTemp:null};
+ window.cantaaiPubEstado=pubEstado;
+ function pubEl(id){return document.getElementById(id)}
+ function pubAvisar(t,rolar){
+  var el=pubEl("pubMsg");if(!el)return;
+  el.textContent=t||"";el.hidden=!t;
+  if(t&&rolar){try{el.scrollIntoView({block:"nearest"})}catch(e){}}
+ }
+ function pubBotao(){var b=pubEl("pubPublicar");if(b)b.disabled=pubEstado.publicando}
+ function pubRevogar(url){if(url){try{URL.revokeObjectURL(url)}catch(e){}}}
+ function pubMostrarPrevia(tipo,url){
+  var box=pubEl("pubPreview");if(!box)return;
+  box.innerHTML=(tipo==="video"
+    ?'<video src="'+url+'" controls playsinline></video>'
+    :'<img src="'+url+'" alt="Foto escolhida">')
+    +'<button class="pub-remover" id="pubRemover" type="button" aria-label="Remover e escolher outra" title="Remover"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-trash"></use></svg></button>';
+  var rm=pubEl("pubRemover");
+  if(rm)rm.addEventListener("click",function(){
+   if(pubEstado.pendente)pubRevogar(pubEstado.pendente.previewUrl);
+   pubRevogar(pubEstado.previewTemp);
+   pubEstado.pendente=null;pubEstado.previewTemp=null;pubEstado.geracao++;pubEstado.ultimo="";pubEstado.preparando=false;
+   box.innerHTML="";pubAvisar("");pubBotao();
+   var form=pubEl("pubForm"),menu=pubEl("pubMenu"),abrir=pubEl("pubAbrir");
+   if(form)form.hidden=true;if(menu)menu.hidden=false;if(abrir)abrir.setAttribute("aria-expanded","true");
+  });
+ }
+ function pubTipoArquivo(f){
+  var t=(f&&f.type)||"";
+  if(/^image\//.test(t))return "foto";
+  if(t==="video/mp4"||t==="video/webm")return "video";
+  var nome=((f&&f.name)||"").toLowerCase();
+  if(/\.(jpe?g|png|webp|heic|heif|gif|bmp)$/.test(nome))return "foto";
+  if(/\.(mp4|webm|mov|m4v)$/.test(nome))return "video";
+  return "";
+ }
+ function pubExtFoto(f){
+  var t=(f&&f.type)||"",nome=((f&&f.name)||"").toLowerCase();
+  if(t==="image/png"||/\.png$/.test(nome))return "png";
+  if(t==="image/webp"||/\.webp$/.test(nome))return "webp";
+  return "jpg";
+ }
+ /* reserva sem script principal: foto leve vai original; pesada comprime aqui */
+ async function pubPrepararFotoDireto(f){
+  var LIMITE=4*1024*1024,tipoOk=["image/jpeg","image/png","image/webp"].indexOf(f.type)>=0;
+  if(tipoOk&&f.size<=LIMITE)return {tipo:"foto",blob:f,ext:pubExtFoto(f),contentType:f.type,previewUrl:URL.createObjectURL(f)};
+  var bmp=null;
+  if(window.createImageBitmap){try{bmp=await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){try{bmp=await createImageBitmap(f)}catch(e2){bmp=null}}}
+  if(!bmp){
+   bmp=await new Promise(function(ok,err){
+    var img=new Image(),url=URL.createObjectURL(f);
+    img.onload=function(){URL.revokeObjectURL(url);ok(img)};
+    img.onerror=function(){URL.revokeObjectURL(url);err(new Error("img"))};
+    img.src=url;
+   });
+  }
+  var largura=bmp.width,altura=bmp.height,blob=null;
+  var tentativas=[[1920,0.9],[1920,0.8],[1600,0.8],[1280,0.75],[1024,0.7]];
+  for(var i=0;i<tentativas.length;i++){
+   var escala=Math.min(1,tentativas[i][0]/Math.max(largura,altura));
+   var cv=document.createElement("canvas");
+   cv.width=Math.max(1,Math.round(largura*escala));cv.height=Math.max(1,Math.round(altura*escala));
+   cv.getContext("2d").drawImage(bmp,0,0,cv.width,cv.height);
+   blob=await new Promise(function(ok){cv.toBlob(ok,"image/jpeg",tentativas[i][1])});
+   if(blob&&blob.size<=LIMITE)break;
+  }
+  if(bmp.close)bmp.close();
+  if(!blob)throw new Error("foto");
+  return {tipo:"foto",blob:blob,ext:"jpg",contentType:"image/jpeg",previewUrl:URL.createObjectURL(blob)};
+ }
+ /* reserva sem script principal: video curto e leve vai original */
+ async function pubPrepararVideoDireto(f){
+  var LIMITE=4*1024*1024,url=URL.createObjectURL(f);
+  var dur=await new Promise(function(ok,err){
+   var v=document.createElement("video"),pronto=false;
+   v.preload="metadata";v.muted=true;v.playsInline=true;
+   function fim(d){if(!pronto){pronto=true;ok(d)}}
+   v.onloadedmetadata=function(){
+    if(isFinite(v.duration)&&v.duration>0)fim(v.duration);
+    else{v.ondurationchange=function(){if(isFinite(v.duration)&&v.duration>0)fim(v.duration)};
+     try{v.currentTime=1e7}catch(e){fim(v.duration)}
+     setTimeout(function(){fim(v.duration)},3000)}
+   };
+   v.onerror=function(){if(!pronto){pronto=true;err(new Error("video"))}};
+   v.src=url;
+  }).catch(function(e){URL.revokeObjectURL(url);throw e});
+  var ehWebm=f.type==="video/webm"||/\.webm$/i.test(f.name||"");
+  if(f.size<=LIMITE&&isFinite(dur)&&dur<=10.5)
+   return {tipo:"video",blob:f,ext:ehWebm?"webm":"mp4",contentType:ehWebm?"video/webm":"video/mp4",previewUrl:url};
+  URL.revokeObjectURL(url);
+  throw new Error(f.size>LIMITE?"grande":"longo");
+ }
+ async function pubTratarArquivo(e){
+  var inp=e.target,f=inp.files&&inp.files[0];
+  try{inp.value=""}catch(err){}
+  if(!f)return;
+  /* change+input disparam juntos no Android: mesmo arquivo, uma vez so */
+  var chave=(inp.id||"")+"|"+f.name+"|"+f.size+"|"+(f.lastModified||0),agora=Date.now();
+  if(chave===pubEstado.ultimo.split("@")[0]&&agora-Number(pubEstado.ultimo.split("@")[1]||0)<3000)return;
+  pubEstado.ultimo=chave+"@"+agora;
+  var geracao=++pubEstado.geracao;
+  var tipo=pubTipoArquivo(f);
+  /* previa e formulario NA HORA, antes de qualquer preparo */
+  var menu=pubEl("pubMenu"),abrir=pubEl("pubAbrir"),form=pubEl("pubForm");
+  if(menu)menu.hidden=true;if(abrir)abrir.setAttribute("aria-expanded","false");if(form)form.hidden=false;
+  if(pubEstado.pendente)pubRevogar(pubEstado.pendente.previewUrl);
+  pubRevogar(pubEstado.previewTemp);pubEstado.previewTemp=null;
+  pubEstado.pendente=null;pubEstado.preparando=true;pubBotao();
+  if(tipo){pubEstado.previewTemp=URL.createObjectURL(f);pubMostrarPrevia(tipo,pubEstado.previewTemp)}
+  pubAvisar("Preparando…",true);
+  try{
+   var pronto=null,ponte=window.cantaaiPubBridge;
+   if(ponte&&ponte.preparar)pronto=await ponte.preparar(f,function(pct){
+    if(geracao===pubEstado.geracao)pubAvisar("⏳ Preparando vídeo… "+pct+"%")});
+   else if(tipo==="foto")pronto=await pubPrepararFotoDireto(f);
+   else if(tipo==="video")pronto=await pubPrepararVideoDireto(f);
+   else{pubEstado.preparando=false;pubBotao();
+    pubAvisar("Escolha uma foto ou um vídeo MP4 de até 10 segundos.",true);return}
+   if(geracao!==pubEstado.geracao)return; /* escolheu outro no meio */
+   pubEstado.pendente=pronto;pubEstado.preparando=false;pubBotao();
+   if(pronto.previewUrl&&pronto.previewUrl!==pubEstado.previewTemp){
+    pubMostrarPrevia(pronto.tipo,pronto.previewUrl);
+    pubRevogar(pubEstado.previewTemp);pubEstado.previewTemp=null;
+   }
+   var aviso=pronto.cortado?" Cortamos nos primeiros 10 segundos.":pronto.comprimido?" Deixamos o vídeo mais leve para publicar.":"";
+   pubAvisar((pronto.tipo==="video"?"Vídeo pronto!":"Foto pronta!")+aviso+" Escreva a descrição, marque com @ e toque em Publicar.",true);
+   var leg=pubEl("pubLegenda");if(leg){try{leg.focus()}catch(e2){}}
+  }catch(err){
+   if(geracao!==pubEstado.geracao)return;
+   pubEstado.pendente=null;pubEstado.preparando=false;pubBotao();
+   pubAvisar(err&&err.message==="grande"?"Esse vídeo ficou pesado demais (passa de 4 MB). Grave um vídeo mais curto ou baixe a qualidade na câmera do celular e tente de novo."
+    :err&&err.message==="longo"?"Esse vídeo passa de 10 segundos. Grave um vídeo mais curtinho, de até 10 segundos."
+    :"Não consegui ler esse arquivo. Tente outra foto ou vídeo.",true);
+   if(menu)menu.hidden=false;if(abrir)abrir.setAttribute("aria-expanded","true");
+  }
+ }
+ ["pubFotoInput","pubVideoInput","pubArquivo"].forEach(function(id){
+  var inp=pubEl(id);if(!inp)return;
+  inp.addEventListener("change",pubTratarArquivo);
+  inp.addEventListener("input",function(){if(inp.files&&inp.files.length)pubTratarArquivo({target:inp})});
+  inp.addEventListener("cancel",function(){
+   if(!pubEstado.pendente&&!pubEstado.preparando)
+    pubAvisar("Nenhuma foto ou vídeo escolhido. Toque na câmera para tentar de novo.",true);
+  });
+ });
+ function pubUidSessao(){
+  var t=token();if(!t)return null;
+  try{var p=JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));return p&&p.sub||null}catch(e){return null}
+ }
+ function pubFetchTempo(url,opcoes,ms){
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},ms):null;
+  var op=Object.assign({},opcoes||{});
+  if(ctrl)op.signal=ctrl.signal;
+  return fetch(url,op).then(function(r){if(timer)clearTimeout(timer);return r},
+   function(e){if(timer)clearTimeout(timer);
+    if(e&&e.name==="AbortError")throw new Error("CANTAI_TEMPO_ESGOTADO");throw e});
+ }
+ async function pubErroResposta(r){
+  var txt="";try{txt=await r.text()}catch(e){}
+  var dados=null;try{dados=txt?JSON.parse(txt):null}catch(e){}
+  var msg=(dados&&(dados.message||dados.msg||dados.hint||dados.error))||txt||("HTTP "+r.status);
+  var cod=(dados&&(dados.code||dados.statusCode))||("HTTP "+r.status);
+  return new Error(cod+": "+msg);
+ }
+ /* reserva sem script principal: sobe a midia e grava o post direto,
+    com a sessao salva no aparelho (mesma conta logada) */
+ async function pubPublicarDireto(pendente,legenda){
+  var t=token(),uid=pubUidSessao();
+  if(!t||!uid)throw new Error("SEM_SESSAO");
+  var caminho=uid+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+pendente.ext;
+  var cab={apikey:KEY_,Authorization:"Bearer "+t};
+  var up=await pubFetchTempo(URL_+"/storage/v1/object/publicacoes/"+caminho,{
+   method:"POST",
+   headers:Object.assign({},cab,{"Content-Type":pendente.contentType||(pendente.blob&&pendente.blob.type)||(pendente.tipo==="video"?"video/mp4":"image/jpeg"),"x-upsert":"false"}),
+   body:pendente.blob},90000);
+  if(!up.ok)throw await pubErroResposta(up);
+  var ins=await pubFetchTempo(URL_+"/rest/v1/publicacoes",{
+   method:"POST",
+   headers:Object.assign({},cab,{"Content-Type":"application/json",Prefer:"return=representation"}),
+   body:JSON.stringify({user_id:uid,tipo:pendente.tipo,midia:caminho,legenda:legenda||null})},45000);
+  if(!ins.ok){
+   var erro=await pubErroResposta(ins);
+   try{await fetch(URL_+"/storage/v1/object/publicacoes",{method:"DELETE",
+    headers:Object.assign({},cab,{"Content-Type":"application/json"}),
+    body:JSON.stringify({prefixes:[caminho]})})}catch(e){}
+   throw erro;
+  }
+  var linhas=null;try{linhas=await ins.json()}catch(e){}
+  return (linhas&&linhas[0])||{id:"novo-"+Date.now(),user_id:uid,tipo:pendente.tipo,midia:caminho,legenda:legenda||null};
+ }
+ function pubMostrarPostDireto(post,legenda){
+  var lista=pubEl("feedLista");if(!lista||!post)return;
+  var midia=URL_+"/storage/v1/object/public/publicacoes/"+post.midia;
+  var art=document.createElement("article");
+  art.className="post";art.setAttribute("data-post-article",String(post.id));
+  art.innerHTML=(post.tipo==="video"
+    ?'<video src="'+midia+'" controls playsinline style="width:100%;border-radius:14px;display:block;max-height:70vh;object-fit:contain;background:#000"></video>'
+    :'<img src="'+midia+'" alt="Foto publicada" style="width:100%;border-radius:14px;display:block;max-height:70vh;object-fit:contain;background:#000">')
+    +(legenda?'<p style="margin:8px 2px 0">'+esc(legenda)+'</p>':"");
+  var vazio=lista.querySelector(".skel-post")||(!lista.querySelector("[data-post-article]")?lista.firstElementChild:null);
+  if(vazio&&vazio.parentNode===lista)lista.replaceChild(art,vazio);
+  else lista.insertBefore(art,lista.firstChild);
+ }
+ function pubErroTextoDireto(err){
+  var m=((err&&err.message)||"")+" "+((err&&err.code)||"");
+  if(/SEM_SESSAO/.test(m))return "Entre na sua conta para publicar.";
+  if(/CANTAI_TEMPO_ESGOTADO/.test(m))return "Demorou demais e não confirmou. Confira o Feed: se não apareceu, toque em Publicar de novo.";
+  if(/CANTAI_CONTA_BAR_SO_TELAO/.test(m))return "O banco barrou esta conta como conta de bar/telão. Rode o arquivo feed-publicar-v165.sql no Supabase e tente de novo.";
+  if(/row-level security|permission denied|42501|JWT|token|not authenticated|401|403/i.test(m))return "Sua entrada venceu ou o banco não autorizou. Saia e entre de novo na sua conta, depois publique outra vez.";
+  if(/failed to fetch|network|load failed/i.test(m))return "Sem internet agora. Confira a conexão e toque em Publicar de novo.";
+  return "Não consegui publicar agora. Toque em Publicar de novo; se continuar, me mande um print desta mensagem.";
+ }
+ var pubBtnPublicar=pubEl("pubPublicar");
+ if(pubBtnPublicar)pubBtnPublicar.addEventListener("click",async function(){
+  /* todo toque tem retorno visivel, nunca sai em silencio */
+  if(pubEstado.publicando){pubAvisar("Publicando… aguarde um instante.",true);return}
+  if(pubEstado.preparando){pubAvisar("Preparando o arquivo… aguarde ficar pronto e toque em Publicar.",true);return}
+  if(!pubEstado.pendente){
+   pubAvisar("Escolha uma foto ou vídeo primeiro: toque na câmera acima.",true);
+   var menu=pubEl("pubMenu"),abrir=pubEl("pubAbrir");
+   if(menu&&menu.hidden){menu.hidden=false;if(abrir)abrir.setAttribute("aria-expanded","true")}
+   return;
+  }
+  var pendente=pubEstado.pendente;
+  var legEl=pubEl("pubLegenda"),legenda=legEl?legEl.value.trim().slice(0,300):"";
+  pubEstado.publicando=true;pubBotao();pubAvisar("Publicando…",true);
+  try{
+   var ponte=window.cantaaiPubBridge,post=null;
+   if(ponte&&ponte.publicar)post=await ponte.publicar(pendente,legenda);
+   else{post=await pubPublicarDireto(pendente,legenda);pubMostrarPostDireto(post,legenda)}
+   if(pubEstado.pendente===pendente)pubEstado.pendente=null;
+   pubRevogar(pendente.previewUrl);pubRevogar(pubEstado.previewTemp);pubEstado.previewTemp=null;
+   if(legEl)legEl.value="";
+   var box=pubEl("pubPreview");if(box)box.innerHTML="";
+   var form=pubEl("pubForm"),menu2=pubEl("pubMenu"),abrir2=pubEl("pubAbrir");
+   if(form)form.hidden=true;if(menu2)menu2.hidden=true;if(abrir2)abrir2.setAttribute("aria-expanded","false");
+   pubAvisar("Publicado! Já está aqui no Feed e no seu perfil.",true);
+  }catch(err){
+   var form2=pubEl("pubForm");if(form2)form2.hidden=false; /* mantem foto/legenda p/ tentar de novo */
+   pubAvisar(pubErroTextoDireto(err),true);
+  }
+  pubEstado.publicando=false;pubBotao();
+ });
 
 })();
 </script>
@@ -4645,9 +4901,9 @@ button{max-width:100%;min-width:0}
   /* ---------- v129: editar nome do bar/evento (QR/link nao mudam) ---------- */
   var renameUserId=null,meuEventoAcesso=null;
   function abrirRenomear(userId,nome){renameUserId=userId;$("renameNome").value=nome||"";$("renameMsg").textContent="";$("renameModal").hidden=false;setTimeout(function(){$("renameNome").focus();$("renameNome").select()},50)}
-  $("renameCancelar").addEventListener("click",function(){$("renameModal").hidden=true});
-  $("renameModal").addEventListener("click",function(e){if(e.target===this)this.hidden=true});
-  $("renameForm").addEventListener("submit",async function(e){
+  var renameCancelarEl=$("renameCancelar");if(renameCancelarEl)renameCancelarEl.addEventListener("click",function(){$("renameModal").hidden=true});
+  var renameModalEl=$("renameModal");if(renameModalEl)renameModalEl.addEventListener("click",function(e){if(e.target===this)this.hidden=true});
+  var renameFormEl=$("renameForm");if(renameFormEl)renameFormEl.addEventListener("submit",async function(e){
     e.preventDefault();
     var nome=$("renameNome").value.trim();
     if(nome.length<2){$("renameMsg").textContent="Escreva o nome do bar ou evento.";return}
@@ -5006,44 +5262,15 @@ button{max-width:100%;min-width:0}
       throw new Error(blob.size>VIDEO_MAX_BYTES?"grande":"longo");
     }
   }
-  async function tratarArquivoPub(e){
-    var f=e.target.files&&e.target.files[0];e.target.value="";
-    if(!f)return;
-    /* v165: change+input disparam juntos no Android; o mesmo arquivo
-       processa UMA vez (antes a 2a chamada podia limpar o pendente). */
-    var chave=(e.target.id||"")+"|"+f.name+"|"+f.size+"|"+(f.lastModified||0);
-    var agora=Date.now();
-    if(chave===pubUltimoArquivo.split("@")[0]&&agora-Number(pubUltimoArquivo.split("@")[1]||0)<3000)return;
-    pubUltimoArquivo=chave+"@"+agora;
-    var geracao=++pubGeracao;
-    $("pubMenu").hidden=true;$("pubAbrir").setAttribute("aria-expanded","false");$("pubForm").hidden=false;
-    pubPendente=null;pubPreparando=true;pubPronta();
-    pubMsg("Preparando…",true);
-    try{
-      var pronto=null;
-      if(/^image\//.test(f.type))pronto=await prepararFotoPub(f);
-      else if(f.type==="video/mp4"||f.type==="video/webm")pronto=await prepararVideoPub(f,f.type==="video/mp4"?"mp4":"webm",null,function(pct){if(geracao===pubGeracao)pubMsg("⏳ Preparando vídeo… "+pct+"%")});
-      else{pubPreparando=false;pubMsg("Escolha uma foto ou um vídeo MP4 de até 10 segundos.",true);return}
-      if(geracao!==pubGeracao)return; /* escolheu outro arquivo no meio */
-      pubPendente=pronto;pubPreparando=false;
-      pubPronta();
-      var avisoPub=pubPendente.cortado?" Cortamos nos primeiros 10 segundos.":pubPendente.comprimido?" Deixamos o vídeo mais leve para publicar.":"";
-      pubMsg((pubPendente.tipo==="video"?"Vídeo pronto!":"Foto pronta!")+avisoPub+" Escreva a descrição, marque com @ e toque em Publicar.",true);
-      $("pubLegenda").focus();
-    }catch(err){
-      if(geracao!==pubGeracao)return;
-      pubPendente=null;pubPreparando=false;pubPronta();
-      pubMsg(err&&err.message==="grande"?"Esse vídeo ficou pesado demais (passa de 4 MB). Grave um vídeo mais curto ou baixe a qualidade na câmera do celular e tente de novo."
-        :err&&err.message==="longo"?"Esse vídeo passa de 10 segundos. Grave um vídeo mais curtinho, de até 10 segundos."
-        :"Não consegui ler esse arquivo. Tente outra foto ou vídeo.",true);
-      $("pubMenu").hidden=false;$("pubAbrir").setAttribute("aria-expanded","true");
-    }
-  }
-  ["pubFotoInput","pubVideoInput","pubArquivo"].forEach(function(id){
-    var inp=$(id);if(!inp)return;
-    inp.addEventListener("change",tratarArquivoPub);
-    inp.addEventListener("input",function(){if(inp.files&&inp.files.length)tratarArquivoPub({target:inp})});
-  });
+  /* v166: quem registra escolher/publicar e o script inicial (independente);
+     aqui fica so a ponte de preparo (compressao foto/video) para ele usar. */
+  window.cantaaiPubBridge=window.cantaaiPubBridge||{};
+  window.cantaaiPubBridge.preparar=async function(f,aoProgresso){
+    var tipo=/^image\//.test(f.type||"")||/\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(f.name||"")?"foto":"video";
+    if(tipo==="foto")return prepararFotoPub(f);
+    var ehWebm=f.type==="video/webm"||/\.webm$/i.test(f.name||"");
+    return prepararVideoPub(f,ehWebm?"webm":"mp4",null,aoProgresso);
+  };
   var pubAbrir=$("pubAbrir"),pubForm=$("pubForm"),pubMenu=$("pubMenu"); /* v147: abrir/fechar ligado no script inicial, independente */
   /* v147: Tirar foto/Gravar video/Galeria sao label nativo (for=), como era antes */
   /* v165: post novo entra na tela na hora (Feed + grade do perfil),
@@ -5084,40 +5311,28 @@ button{max-width:100%;min-width:0}
     if(/failed to fetch|network|load failed/i.test(m))return "Sem internet agora. Confira a conexão e toque em Publicar de novo.";
     return "Não consegui publicar agora. Toque em Publicar de novo; se continuar, me mande um print desta mensagem.";
   }
-  $("pubPublicar").addEventListener("click",async function(){
-    /* v165: todo toque tem retorno visivel, nunca sai em silencio */
-    if(pubPublicando){pubMsg("Publicando… aguarde um instante.",true);return}
-    if(!me){pubMsg("Entre na sua conta para publicar.",true);return}
-    if(pubPreparando){pubMsg("Preparando o arquivo… aguarde ficar pronto e toque em Publicar.",true);return}
-    if(!pubPendente){pubMsg("Escolha uma foto ou vídeo primeiro: toque na câmera acima.",true);return}
-    var pendente=pubPendente;
-    pubPublicando=true;pubPronta();pubMsg("Publicando…",true);
+  /* v166: ponte de publicar para o script inicial: sobe a midia, grava o
+     post, mostra na hora no Feed/perfil e avisa mencoes. A tela (mensagem,
+     formulario) quem cuida e o script inicial, mesmo se este falhar. */
+  window.cantaaiPubBridge=window.cantaaiPubBridge||{};
+  window.cantaaiPubBridge.publicar=async function(pendente,legenda){
+    if(!me)throw new Error("SEM_SESSAO");
     var caminho=me.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+pendente.ext;
-    try{
-      var up=await pubComTempo(sb.storage.from("publicacoes").upload(caminho,pendente.blob,{contentType:pendente.blob.type||(pendente.tipo==="video"?"video/webm":"image/jpeg"),upsert:false}),90000);
-      if(up.error)throw up.error;
-      var legenda=$("pubLegenda").value.trim().slice(0,300);
-      var ins=await pubComTempo(sb.from("publicacoes").insert({user_id:me.id,tipo:pendente.tipo,midia:caminho,legenda:legenda||null}).select("id,user_id,tipo,midia,legenda,criado_em").single(),45000);
-      if(ins.error){
-        try{await sb.storage.from("publicacoes").remove([caminho])}catch(e2){}
-        throw ins.error;
-      }
-      var post=ins.data;
-      notificarMencoes(legenda,post.id,false);
-      if(pubPendente===pendente)pubPendente=null;
-      if(pendente.previewUrl){try{URL.revokeObjectURL(pendente.previewUrl)}catch(e3){}}
-      pubPublicando=false;pubPronta();$("pubLegenda").value="";fecharMencoes();
-      if(pubForm){pubForm.hidden=true;pubMenu.hidden=true;pubAbrir.setAttribute("aria-expanded","false")}
-      mostrarPostNovo(post);
-      pubMsg("Publicado! Já está aqui no Feed e no seu perfil.",true);
-      feedCarregado=false;meuSocialEm=0;
-      loadFeed(true);loadMeuSocial(true);
-    }catch(err){
-      pubPublicando=false;pubPronta();
-      if(pubForm)pubForm.hidden=false; /* mantem foto/legenda p/ tentar de novo */
-      pubMsg(pubErroTexto(err),true);
+    var up=await pubComTempo(sb.storage.from("publicacoes").upload(caminho,pendente.blob,{contentType:pendente.contentType||pendente.blob.type||(pendente.tipo==="video"?"video/webm":"image/jpeg"),upsert:false}),90000);
+    if(up.error)throw up.error;
+    var ins=await pubComTempo(sb.from("publicacoes").insert({user_id:me.id,tipo:pendente.tipo,midia:caminho,legenda:legenda||null}).select("id,user_id,tipo,midia,legenda,criado_em").single(),45000);
+    if(ins.error){
+      try{await sb.storage.from("publicacoes").remove([caminho])}catch(e2){}
+      throw ins.error;
     }
-  });
+    var post=ins.data;
+    notificarMencoes(legenda,post.id,false);
+    fecharMencoes();
+    mostrarPostNovo(post);
+    feedCarregado=false;meuSocialEm=0;
+    loadFeed(true);loadMeuSocial(true);
+    return post;
+  };
 
 
   /* ---------- instalar como app ---------- */
@@ -5135,8 +5350,6 @@ button{max-width:100%;min-width:0}
   }
 })();
 </script>
-<div class="rename-modal" id="renameModal" hidden role="dialog" aria-modal="true" aria-labelledby="renameTitulo"><form class="rename-card" id="renameForm"><h3 id="renameTitulo">Editar nome do bar / evento</h3><p>O QR code e o link continuam os mesmos — muda só o nome que aparece.</p><input id="renameNome" name="nome-evento" type="text" maxlength="80" autocomplete="off" autocapitalize="words" data-lpignore="true" data-1p-ignore="true" data-form-type="other" aria-label="Novo nome do bar ou evento"><div class="rename-acoes"><button type="button" id="renameCancelar">Cancelar</button><button type="submit" class="prim" id="renameSalvar">Salvar nome</button></div><p class="rename-msg" id="renameMsg" role="status"></p></form></div>
-<div class="qr-modal" id="qrEventoModal" hidden role="dialog" aria-label="QR code do evento"><div class="qr-card"><h3 id="qrEventoNome">Evento</h3><p class="qr-sub">Aponte a câmera para entrar neste evento</p><div class="qr-img"><img id="qrEventoImg" alt="QR code deste evento"></div><p class="qr-link" id="qrEventoLink"></p><div class="qr-acoes"><a class="prim" id="qrEventoBaixar" download="qr-evento.png">Baixar</a><button type="button" id="qrEventoImprimir">Imprimir</button><button type="button" id="qrEventoCopiar">Copiar link</button><button type="button" id="qrEventoFechar">Fechar</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 </body>
 </html>
