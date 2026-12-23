@@ -876,9 +876,9 @@ button{max-width:100%;min-width:0}
         <div id="pubPreview"></div>
         <label for="pubLegenda">Descrição</label>
         <textarea id="pubLegenda" name="legenda" maxlength="300" rows="3" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Conta como foi o show… marque com @"></textarea>
-        <button class="btn full" id="pubPublicar" type="button" disabled aria-label="Publicar" title="Publicar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg></button>
-        <p class="msg" id="pubMsg" role="status"></p>
+        <button class="btn full" id="pubPublicar" type="button" aria-label="Publicar" title="Publicar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-send"></use></svg></button>
       </section>
+      <p class="msg" id="pubMsg" role="status" hidden></p>
       <div id="feedLista" aria-busy="true"><div class="post skel-post" aria-hidden="true"><div class="skel skel-avatar"></div><div class="skel skel-midia"></div><div class="skel skel-linha"></div></div></div>
     </div>
   </div>
@@ -1627,7 +1627,7 @@ button{max-width:100%;min-width:0}
      nem aparece no publico (membros/busca/feed/sugestoes/ranking).
      O id do evento de um bar e o id da conta dele: da para filtrar. */
   var contasBarIds={};
-  function ehContaBarId(uid){return !!(uid&&contasBarIds[uid])}
+  function ehContaBarId(uid){return !!(uid&&contasBarIds[uid]&&!(me&&uid===me.id))} /* v165: o proprio post nunca some do Feed/perfil */
   function registraContasBar(lista){(lista||[]).forEach(function(l){if(l&&l.venue_id&&l.venue_id!=="principal")contasBarIds[l.venue_id]=true});
     Object.keys(contasBarIds).forEach(function(uid){delete perfis[uid];try{delete membros[uid]}catch(e){}})}
   function loadPerfis(force){
@@ -2319,10 +2319,17 @@ button{max-width:100%;min-width:0}
   var seguindo={},meSeguem={},membros={},membrosEm=0,feedEm=0,feedCarregado=false,meuSocialEm=0,perfilAbertoId=null;
   var abaAtual="inicio",navPilha=[{tipo:"auth",modo:"login"}],navSessao=1,navAplicando=false,navVoltando=false;
   var postsPorId={},curtidasPorPost={},comentariosPorPost={},pubPendente=null,postAbertoId=null;
+  var pubRecentes=[]; /* v165: posts proprios recem-publicados nesta sessao */
+  function mesclarRecentes(posts,uid){
+    var lista=(posts||[]).slice(),vistos={};
+    lista.forEach(function(x){vistos[x.id]=true});
+    pubRecentes.forEach(function(x){if(x.user_id===uid&&!vistos[x.id])lista.unshift(x)});
+    return lista;
+  }
   var VIDEO_MAX_BYTES=4*1024*1024,VIDEO_MAX_SEG=10.5;
   function socialReset(restaurar){
     souOrganizadorApp=false;acessosPendentes=0;atualizarBadgeAcessos();
-    seguindo={};meSeguem={};seguindoEm=0;membros={};membrosEm=0;atualizarBadge(0);atualizarDirectBadge(0);directConversas=[];directOcultas={};directOcultasEm=0;directPremium=null;directPremiumEm=0;conversaAbertaId=null;pararChatPoll();sugestoesLista=[];sugestoesEm=0;sugestoesCarregado=false;estilosCache={};estilosPendentes={};feedEm=0;feedCarregado=false;meuSocialEm=0;postsPorId={};curtidasPorPost={};comentariosPorPost={};pubPendente=null;postAbertoId=null;favoritos=[];favoritosBanco=null;favoritosUid=null;renderFavoritos();
+    seguindo={};meSeguem={};seguindoEm=0;membros={};membrosEm=0;atualizarBadge(0);atualizarDirectBadge(0);directConversas=[];directOcultas={};directOcultasEm=0;directPremium=null;directPremiumEm=0;conversaAbertaId=null;pararChatPoll();sugestoesLista=[];sugestoesEm=0;sugestoesCarregado=false;estilosCache={};estilosPendentes={};feedEm=0;feedCarregado=false;meuSocialEm=0;postsPorId={};curtidasPorPost={};comentariosPorPost={};pubPendente=null;postAbertoId=null;pubRecentes=[];pubPreparando=false;pubPublicando=false;pubUltimoArquivo="";favoritos=[];favoritosBanco=null;favoritosUid=null;renderFavoritos();
     // Recarregou (puxar para atualizar/F5): volta para a mesma tela salva.
     // Login novo apos sair nao restaura: sair limpa o estado salvo.
     var salvo=restaurar&&me&&navFoiRecarregamento()?lerEstadoNav(me.id):null;
@@ -3632,10 +3639,11 @@ button{max-width:100%;min-width:0}
     var r=await sb.from("publicacoes").select("id,user_id,tipo,midia,legenda,criado_em").in("user_id",ids).order("criado_em",{ascending:false}).limit(20);
     if(r.error){
       $("feedLista").removeAttribute("aria-busy");
-      $("feedLista").innerHTML='<section class="card"><p class="muted" style="margin:0">'+(semTabelaSocial(r.error)?MSG_SEM_SOCIAL:"Não consegui carregar o feed agora. Tente de novo.")+'</p></section>';
+      if(!$("feedLista").querySelector("[data-post-article]"))
+        $("feedLista").innerHTML='<section class="card"><p class="muted" style="margin:0">'+(semTabelaSocial(r.error)?MSG_SEM_SOCIAL:"Não consegui carregar o feed agora. Tente de novo.")+'</p></section>';
       return;
     }
-    r.data=(r.data||[]).filter(function(x){return !ehContaBarId(x.user_id)});
+    r.data=mesclarRecentes((r.data||[]).filter(function(x){return !ehContaBarId(x.user_id)}),me.id).slice(0,20);
     await carregarInteracoes(r.data||[]);
     feedCarregado=true;feedEm=Date.now();$("feedLista").removeAttribute("aria-busy");
     var feedHtml=(r.data&&r.data.length)?r.data.map(postHtml).join(""):null;
@@ -3825,7 +3833,7 @@ button{max-width:100%;min-width:0}
       postsPromise
     ]);
     for(var i=0;i<res.length-1;i++)if(res[i].error&&semTabelaSocial(res[i].error))throw res[i].error;
-    var posts=res[7].posts,postsErro=res[7].postsErro;
+    var posts=meuPerfil?mesclarRecentes(res[7].posts,uid):res[7].posts,postsErro=res[7].postsErro;
     await carregarInteracoes(posts);
     return {
       musicas:res[0].count||0,seguidores:res[1].count||0,seguindo:res[2].count||0,
@@ -4756,9 +4764,14 @@ button{max-width:100%;min-width:0}
   window.addEventListener("focus",function(){if(me){if(souOrganizadorApp)loadAcessosBadge();else verificarOrganizador()}});
 
   /* ---------- nova publicacao ---------- */
-  function pubMsg(t){$("pubMsg").textContent=t}
+  var pubPreparando=false,pubPublicando=false,pubGeracao=0,pubUltimoArquivo="";
+  function pubMsg(t,rolar){
+    var el=$("pubMsg");if(!el)return;
+    el.textContent=t||"";el.hidden=!t;
+    if(t&&rolar){try{el.scrollIntoView({block:"nearest"})}catch(e){}}
+  }
   function pubPronta(){
-    $("pubPublicar").disabled=!pubPendente;
+    $("pubPublicar").disabled=pubPublicando; /* v165: sempre tocavel p/ dar retorno; so trava publicando */
     if(!pubPendente){$("pubPreview").innerHTML="";return}
     $("pubPreview").innerHTML=(pubPendente.tipo==="video"
       ?'<video src="'+pubPendente.previewUrl+'" controls playsinline></video>'
@@ -4766,7 +4779,7 @@ button{max-width:100%;min-width:0}
       +'<button class="pub-remover" id="pubRemover" type="button" aria-label="Remover e escolher outra" title="Remover"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-trash"></use></svg></button>';
     $("pubRemover").addEventListener("click",function(){
       if(pubPendente&&pubPendente.previewUrl)URL.revokeObjectURL(pubPendente.previewUrl);
-      pubPendente=null;pubPronta();pubMsg("");$("pubForm").hidden=true;$("pubMenu").hidden=false;$("pubAbrir").setAttribute("aria-expanded","true");
+      pubPendente=null;pubGeracao++;pubUltimoArquivo="";pubPronta();pubMsg("");$("pubForm").hidden=true;$("pubMenu").hidden=false;$("pubAbrir").setAttribute("aria-expanded","true");
     });
   }
   async function prepararFotoPub(f){
@@ -4996,22 +5009,33 @@ button{max-width:100%;min-width:0}
   async function tratarArquivoPub(e){
     var f=e.target.files&&e.target.files[0];e.target.value="";
     if(!f)return;
+    /* v165: change+input disparam juntos no Android; o mesmo arquivo
+       processa UMA vez (antes a 2a chamada podia limpar o pendente). */
+    var chave=(e.target.id||"")+"|"+f.name+"|"+f.size+"|"+(f.lastModified||0);
+    var agora=Date.now();
+    if(chave===pubUltimoArquivo.split("@")[0]&&agora-Number(pubUltimoArquivo.split("@")[1]||0)<3000)return;
+    pubUltimoArquivo=chave+"@"+agora;
+    var geracao=++pubGeracao;
     $("pubMenu").hidden=true;$("pubAbrir").setAttribute("aria-expanded","false");$("pubForm").hidden=false;
-    pubPendente=null;pubPronta();
-    pubMsg("Preparando…");
+    pubPendente=null;pubPreparando=true;pubPronta();
+    pubMsg("Preparando…",true);
     try{
-      if(/^image\//.test(f.type))pubPendente=await prepararFotoPub(f);
-      else if(f.type==="video/mp4"||f.type==="video/webm")pubPendente=await prepararVideoPub(f,f.type==="video/mp4"?"mp4":"webm",null,function(pct){pubMsg("⏳ Preparando vídeo… "+pct+"%")});
-      else{pubMsg("Escolha uma foto ou um vídeo MP4 de até 10 segundos.");return}
+      var pronto=null;
+      if(/^image\//.test(f.type))pronto=await prepararFotoPub(f);
+      else if(f.type==="video/mp4"||f.type==="video/webm")pronto=await prepararVideoPub(f,f.type==="video/mp4"?"mp4":"webm",null,function(pct){if(geracao===pubGeracao)pubMsg("⏳ Preparando vídeo… "+pct+"%")});
+      else{pubPreparando=false;pubMsg("Escolha uma foto ou um vídeo MP4 de até 10 segundos.",true);return}
+      if(geracao!==pubGeracao)return; /* escolheu outro arquivo no meio */
+      pubPendente=pronto;pubPreparando=false;
       pubPronta();
       var avisoPub=pubPendente.cortado?" Cortamos nos primeiros 10 segundos.":pubPendente.comprimido?" Deixamos o vídeo mais leve para publicar.":"";
-      pubMsg((pubPendente.tipo==="video"?"Vídeo pronto!":"Foto pronta!")+avisoPub+" Escreva a descrição, marque com @ e toque em 📤.");
+      pubMsg((pubPendente.tipo==="video"?"Vídeo pronto!":"Foto pronta!")+avisoPub+" Escreva a descrição, marque com @ e toque em Publicar.",true);
       $("pubLegenda").focus();
     }catch(err){
-      pubPendente=null;pubPronta();
+      if(geracao!==pubGeracao)return;
+      pubPendente=null;pubPreparando=false;pubPronta();
       pubMsg(err&&err.message==="grande"?"Esse vídeo ficou pesado demais (passa de 4 MB). Grave um vídeo mais curto ou baixe a qualidade na câmera do celular e tente de novo."
         :err&&err.message==="longo"?"Esse vídeo passa de 10 segundos. Grave um vídeo mais curtinho, de até 10 segundos."
-        :"Não consegui ler esse arquivo. Tente outra foto ou vídeo.");
+        :"Não consegui ler esse arquivo. Tente outra foto ou vídeo.",true);
       $("pubMenu").hidden=false;$("pubAbrir").setAttribute("aria-expanded","true");
     }
   }
@@ -5022,28 +5046,77 @@ button{max-width:100%;min-width:0}
   });
   var pubAbrir=$("pubAbrir"),pubForm=$("pubForm"),pubMenu=$("pubMenu"); /* v147: abrir/fechar ligado no script inicial, independente */
   /* v147: Tirar foto/Gravar video/Galeria sao label nativo (for=), como era antes */
+  /* v165: post novo entra na tela na hora (Feed + grade do perfil),
+     sem depender da recarga; a recarga depois confirma pelo banco. */
+  function mostrarPostNovo(post){
+    if(!post||!post.id)return;
+    postsPorId[post.id]=post;
+    if(!curtidasPorPost[post.id])curtidasPorPost[post.id]={total:0,eu:false};
+    if(!comentariosPorPost[post.id])comentariosPorPost[post.id]=[];
+    if(!pubRecentes.some(function(x){return x.id===post.id}))pubRecentes.unshift(post);
+    var lista=$("feedLista");
+    if(lista&&!lista.querySelector('[data-post-article="'+post.id+'"]')){
+      var vazio=lista.querySelector(".skel-post")||(!lista.querySelector("[data-post-article]")?lista.firstElementChild:null);
+      var caixa=document.createElement("div");caixa.innerHTML=postHtml(post);
+      var art=caixa.firstChild;
+      if(vazio&&vazio.parentNode===lista)lista.replaceChild(art,vazio);else lista.insertBefore(art,lista.firstChild);
+      observarMidias(lista);
+      try{var fh=lista.innerHTML;if(fh.length<400000)localStorage.setItem("cantaai_feed_"+me.id,fh)}catch(e){}
+    }
+    var grade=document.querySelector("#meuSocial .perfil-grade");
+    if(grade&&!grade.querySelector('[data-abrir-post="'+post.id+'"]')){
+      var cx=document.createElement("div");cx.innerHTML=gradePostHtml(post);
+      grade.insertBefore(cx.firstChild,grade.firstChild);
+      observarMidias(grade);
+    }
+  }
+  function pubComTempo(promessa,ms){
+    return Promise.race([promessa,new Promise(function(_,rej){
+      setTimeout(function(){rej(new Error("CANTAI_TEMPO_ESGOTADO"))},ms);
+    })]);
+  }
+  function pubErroTexto(err){
+    var m=((err&&err.message)||"")+" "+((err&&err.code)||"");
+    if(/CANTAI_TEMPO_ESGOTADO/.test(m))return "Demorou demais e não confirmou. Confira o Feed: se não apareceu, toque em Publicar de novo.";
+    if(/CANTAI_CONTA_BAR_SO_TELAO/.test(m))return "O banco barrou esta conta como conta de bar/telão. Rode o arquivo feed-publicar-v165.sql no Supabase e tente de novo.";
+    if(semTabelaSocial(err)||/bucket|storage/i.test(m))return MSG_SEM_SOCIAL;
+    if(/row-level security|permission denied|42501|JWT|token|not authenticated|401|403/i.test(m))return "Sua entrada venceu ou o banco não autorizou. Saia e entre de novo na sua conta, depois publique outra vez.";
+    if(/failed to fetch|network|load failed/i.test(m))return "Sem internet agora. Confira a conexão e toque em Publicar de novo.";
+    return "Não consegui publicar agora. Toque em Publicar de novo; se continuar, me mande um print desta mensagem.";
+  }
   $("pubPublicar").addEventListener("click",async function(){
-    if(!me||!pubPendente)return;
-    var btn=$("pubPublicar");btn.disabled=true;pubMsg("Publicando…");
-    var caminho=me.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+pubPendente.ext;
+    /* v165: todo toque tem retorno visivel, nunca sai em silencio */
+    if(pubPublicando){pubMsg("Publicando… aguarde um instante.",true);return}
+    if(!me){pubMsg("Entre na sua conta para publicar.",true);return}
+    if(pubPreparando){pubMsg("Preparando o arquivo… aguarde ficar pronto e toque em Publicar.",true);return}
+    if(!pubPendente){pubMsg("Escolha uma foto ou vídeo primeiro: toque na câmera acima.",true);return}
+    var pendente=pubPendente;
+    pubPublicando=true;pubPronta();pubMsg("Publicando…",true);
+    var caminho=me.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+pendente.ext;
     try{
-      var up=await sb.storage.from("publicacoes").upload(caminho,pubPendente.blob,{contentType:pubPendente.blob.type||(pubPendente.tipo==="video"?"video/webm":"image/jpeg"),upsert:false});
+      var up=await pubComTempo(sb.storage.from("publicacoes").upload(caminho,pendente.blob,{contentType:pendente.blob.type||(pendente.tipo==="video"?"video/webm":"image/jpeg"),upsert:false}),90000);
       if(up.error)throw up.error;
       var legenda=$("pubLegenda").value.trim().slice(0,300);
-      var ins=await sb.from("publicacoes").insert({user_id:me.id,tipo:pubPendente.tipo,midia:caminho,legenda:legenda||null}).select("id,user_id,tipo,midia,legenda,criado_em").single();
+      var ins=await pubComTempo(sb.from("publicacoes").insert({user_id:me.id,tipo:pendente.tipo,midia:caminho,legenda:legenda||null}).select("id,user_id,tipo,midia,legenda,criado_em").single(),45000);
       if(ins.error){
         try{await sb.storage.from("publicacoes").remove([caminho])}catch(e2){}
         throw ins.error;
       }
-      notificarMencoes(legenda,ins.data.id,false);pubPendente=null;pubPronta();$("pubLegenda").value="";fecharMencoes();
-      pubMsg("Publicado! 🎉 Já aparece no seu perfil e no feed de quem te segue.");
-      feedCarregado=false;meuSocialEm=0;
+      var post=ins.data;
+      notificarMencoes(legenda,post.id,false);
+      if(pubPendente===pendente)pubPendente=null;
+      if(pendente.previewUrl){try{URL.revokeObjectURL(pendente.previewUrl)}catch(e3){}}
+      pubPublicando=false;pubPronta();$("pubLegenda").value="";fecharMencoes();
       if(pubForm){pubForm.hidden=true;pubMenu.hidden=true;pubAbrir.setAttribute("aria-expanded","false")}
+      mostrarPostNovo(post);
+      pubMsg("Publicado! Já está aqui no Feed e no seu perfil.",true);
+      feedCarregado=false;meuSocialEm=0;
       loadFeed(true);loadMeuSocial(true);
     }catch(err){
-      pubMsg(semTabelaSocial(err)||/bucket|storage/i.test((err&&err.message)||"")?MSG_SEM_SOCIAL:"Não consegui publicar agora. Verifique a internet e tente de novo.");
+      pubPublicando=false;pubPronta();
+      if(pubForm)pubForm.hidden=false; /* mantem foto/legenda p/ tentar de novo */
+      pubMsg(pubErroTexto(err),true);
     }
-    btn.disabled=!pubPendente;
   });
 
 
