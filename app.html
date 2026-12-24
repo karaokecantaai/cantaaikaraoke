@@ -177,7 +177,9 @@ label.btn{cursor:pointer;text-align:center}
 .comentario .txt{flex:1;min-width:0}
 .comentario .apagar{background:none;border:0;color:#ffb3a7;padding:0}
 .comentar-row{display:flex;gap:8px;margin-top:8px}
-.mencao-link{background:none;border:0;color:#ffd54d;font:inherit;font-weight:900;padding:0;cursor:pointer}
+.mencao-link{background:none;border:0;color:#ffd54d;font:inherit;font-weight:900;padding:2px 1px;margin:-2px -1px;min-height:28px;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,213,79,.45);text-underline-offset:3px;-webkit-tap-highlight-color:transparent}
+.mencao-link:active{color:#fff}
+.mencao-aviso{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:300;background:#2a0514;color:#fff;border:1px solid rgba(255,213,79,.6);border-radius:999px;padding:10px 16px;font-weight:700;box-shadow:0 14px 36px rgba(0,0,0,.55);max-width:calc(100vw - 32px);text-align:center}
 .mencao-lista{position:fixed;z-index:120;background:#2a0514;border:1px solid rgba(255,213,79,.55);border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.55);max-height:min(280px,45dvh);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin}
 .mencao-item{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:#fff;text-align:left;padding:10px 12px;font:inherit;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .mencao-item:active,.mencao-item:hover{background:rgba(255,213,79,.14)}
@@ -309,6 +311,33 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
 #results li{gap:10px}
 .resultado-info{flex:1;min-width:0;overflow-wrap:anywhere}
 .resultado-acoes{display:flex;flex-direction:column;gap:7px;flex:0 0 auto}
+/* v172: previa de 20s na busca/favoritos (esboco aprovado) */
+#results li.resultado-item{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:13px 2px}
+.resultado-top{display:flex;gap:11px;align-items:flex-start;min-width:0}
+.resultado-thumb{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:11px;border:1px solid rgba(255,213,79,.35);background:#1c0710;flex:0 0 auto}
+.resultado-info{flex:1;min-width:0;font-weight:700;line-height:1.3}
+.resultado-info small{display:block;color:var(--muted);font-weight:600;margin-top:4px}
+.resultado-botoes{display:flex;gap:9px;align-items:stretch}
+.btn-previa,.btn-entrar-fila{flex:1 1 0;min-width:0;min-height:46px;border-radius:999px;padding:10px 12px;font-weight:900;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn-previa{border:1px solid rgba(255,213,79,.65);background:rgba(8,1,5,.55);color:#ffe9a8;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.btn-previa .ico-svg{color:#ffd54d;flex:0 0 auto}
+.btn-previa.tocando{background:linear-gradient(135deg,#ff4081,#ff5c8a);border-color:transparent;color:#fff}
+.btn-previa.tocando .ico-svg{color:#fff}
+.btn-entrar-fila{border:1px solid rgba(255,213,79,.75);background:linear-gradient(135deg,#ffd54d,#ff9800);color:#2a1500;box-shadow:0 8px 22px rgba(255,152,0,.32),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn-entrar-fila:disabled{opacity:.5;box-shadow:none;cursor:default}
+.btn-previa:active,.btn-entrar-fila:active{transform:scale(.97)}
+.btn-previa:focus-visible,.btn-entrar-fila:focus-visible{outline:2px solid #ffd54d;outline-offset:2px}
+.previa-slot{border:1px solid rgba(255,213,79,.35);border-radius:14px;padding:10px;background:rgba(8,1,5,.45)}
+.previa-slot[hidden]{display:none!important}
+.previa-player{aspect-ratio:16/9;width:100%;border-radius:10px;overflow:hidden;background:#000}
+.previa-player iframe{width:100%;height:100%;border:0;display:block}
+.previa-status{display:flex;justify-content:space-between;gap:10px;color:#ffd54d;font-weight:900;font-size:.92rem;margin:0 0 7px}
+.previa-barra{height:7px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden;margin:0 0 10px}
+.previa-barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd54d,#ff9800);border-radius:999px;transition:width .25s linear}
+.previa-aviso{margin:0;color:#ffc4bc;font-weight:700}
+.fav-botoes{display:flex;gap:9px;align-items:stretch}
+.fav-botoes .fav-entrar{flex:1 1 0;width:auto}
+@media(max-width:374px){.resultado-thumb{width:86px}.btn-previa,.btn-entrar-fila{font-size:.88rem;padding:9px 8px}}
 .btn-favoritar{border:1px solid rgba(255,92,138,.65);background:rgba(255,64,129,.10);color:#ffb3cb;border-radius:999px;padding:7px 13px;font-weight:800;font-size:.9rem;white-space:nowrap}
 .btn-favoritar.favorito{background:linear-gradient(135deg,#ff4081,#ff7a59);color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(255,64,129,.45)}
 /* v121: aba Evento (escolher bar/evento) — botões minimalistas profissionais */
@@ -730,7 +759,7 @@ button{max-width:100%;min-width:0}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></symbol><symbol id="i-comment" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2M6.5 7l.8 12a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8L17.5 7M10 11v6M14 11v6"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.6"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17.5l5-5 3.5 3.5L16 12.5l4.5 4.5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8 21 3z"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11L12 15.5 16.5 11M5 19.5h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-1.8 3h15.6L18 16zM10 21a2.2 2.2 0 0 0 4 0"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16M9.9 6.2A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3 3.7M6.6 8A16.9 16.9 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.2 3.3-.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2L20 3.5M16.5 7l3 3M13.8 9.7l2.4 2.4"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/></symbol><symbol id="i-install" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 7v7M9 11.5L12 14.5l3-3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5V8h-4.5"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M16.8 4.2a2.1 2.1 0 0 1 3 3L8.5 18.5 4 20l1.5-4.5L16.8 4.2z"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10.5 16.5L15 12l-4.5-4.5M15 12H3.5"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol><symbol id="i-news" viewBox="0 0 24 24"><rect x="3.5" y="5" width="15" height="14" rx="2"/><path d="M18.5 9H20a.5.5 0 0 1 .5.5V17a2 2 0 0 1-2 2M7 9.5h8M7 13h8M7 16.5h5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5S5 15.8 5 10a7 7 0 0 1 14 0c0 5.8-7 11.5-7 11.5z"/><circle cx="12" cy="10" r="2.8"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></symbol><symbol id="i-comment" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2M6.5 7l.8 12a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8L17.5 7M10 11v6M14 11v6"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.6"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17.5l5-5 3.5 3.5L16 12.5l4.5 4.5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8 21 3z"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11L12 15.5 16.5 11M5 19.5h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-1.8 3h15.6L18 16zM10 21a2.2 2.2 0 0 0 4 0"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16M9.9 6.2A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3 3.7M6.6 8A16.9 16.9 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.2 3.3-.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2L20 3.5M16.5 7l3 3M13.8 9.7l2.4 2.4"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/></symbol><symbol id="i-install" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 7v7M9 11.5L12 14.5l3-3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5V8h-4.5"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M16.8 4.2a2.1 2.1 0 0 1 3 3L8.5 18.5 4 20l1.5-4.5L16.8 4.2z"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10.5 16.5L15 12l-4.5-4.5M15 12H3.5"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol><symbol id="i-news" viewBox="0 0 24 24"><rect x="3.5" y="5" width="15" height="14" rx="2"/><path d="M18.5 9H20a.5.5 0 0 1 .5.5V17a2 2 0 0 1-2 2M7 9.5h8M7 13h8M7 16.5h5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5S5 15.8 5 10a7 7 0 0 1 14 0c0 5.8-7 11.5-7 11.5z"/><circle cx="12" cy="10" r="2.8"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol></defs></svg>
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <main class="app">
   <header class="top">
@@ -870,7 +899,7 @@ button{max-width:100%;min-width:0}
           <label class="pub-nativo" for="pubVideoInput" aria-label="Gravar vídeo" title="Gravar vídeo"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-video"></use></svg></label>
           <label class="pub-nativo" for="pubArquivo" aria-label="Escolher da galeria" title="Galeria"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-image"></use></svg></label>
         </div>
-        <span class="pub-versao" aria-label="Versão v168">v168</span>
+        <span class="pub-versao" aria-label="Versão v172">v172</span>
         <input id="pubFotoInput" class="pub-input-oculto" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
         <input id="pubVideoInput" class="pub-input-oculto" type="file" accept="video/mp4,video/webm" capture="environment" tabindex="-1" aria-hidden="true">
         <input id="pubArquivo" class="pub-input-oculto" type="file" accept="image/*,video/mp4,video/webm" tabindex="-1" aria-hidden="true">
@@ -2287,6 +2316,71 @@ button{max-width:100%;min-width:0}
     $("last").textContent=(r.data&&r.data[0])?("Sua última nota: "+fmt(r.data[0].nota_final)+" ("+r.data[0].musica+")"):"";
   }
 
+  /* ---------- v171: busca SOMENTE karaokê COMPLETO ----------
+     A consulta pedir "karaokê" não basta: o YouTube devolve clipe/áudio
+     do próprio cantor e versões cortadas/curtas. Todo resultado
+     (catálogo, cache, YouTube e "Ver mais") passa por este filtro:
+     karaokê + sem marca de corte no título + duração >= 90s quando
+     conhecida (contentDetails em lote, custo baixo). Link colado e
+     favoritos já salvos não são bloqueados. */
+  // BUSCA-KARAOKE-PURA-INICIO
+  var DURACAO_MINIMA_KARAOKE=90; /* abaixo disso é corte/trecho, não música */
+  function parseDuracaoISO(iso){
+    var m=String(iso||"").match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
+    if(!m)return 0;
+    return (+(m[1]||0))*3600+(+(m[2]||0))*60+(+(m[3]||0));
+  }
+  function ehVersaoCortada(item){
+    if(!item)return true;
+    var bruto=norm(String(item.t||""));
+    var titulo=bruto.replace(/#\S+/g," ");
+    var canal=norm(String(item.c||"")).replace(/#\S+/g," ");
+    /* duração real manda: menos de 90s não é música completa */
+    var d=Number(item.d||0);
+    if(d>0&&d<DURACAO_MINIMA_KARAOKE)return true;
+    /* shorts no título/hashtag ou canal de trechos */
+    if(/\bshorts?\b/.test(bruto)||/\b(karaoke shorts|trechos|cortadas?)\b/.test(canal))return true;
+    /* marcas explícitas de corte no título */
+    if(/\b(cortad[ao]s?|trecho|sample|previa|preview|snippet|teaser)\b/.test(titulo))return true;
+    if(/(versao curta|curta versao|short version|versao short|short karaoke|karaoke short|versao reduzida|versao resumida|mini versao|versao mini|versao compacta|tv size|tv edit|versao tv|opening version)/.test(titulo))return true;
+    /* edit só quando é edição da música, não nome de canal */
+    if(/(radio edit|edit version|edited version|versao editada|\[edit\]|\(edit\))/.test(titulo))return true;
+    if(/\b(sped up|speed up|nightcore|slowed)\b/.test(titulo))return true;
+    /* fragmento numerado: parte 1, pt.2, part 1 (não "parte de mim") */
+    if(/\b(parte|pt|part)\.?\s*[12]\b/.test(titulo))return true;
+    /* só um pedaço da música */
+    if(/\b(so|apenas|somente)\s+(o\s+|a\s+)?(refrao|intro|introducao|comeco|final)\b/.test(titulo))return true;
+    if(/\b(chorus only|intro only|refrao apenas)\b/.test(titulo))return true;
+    /* duração curta anunciada no título junto de karaokê/versão */
+    if(/(karaoke|versao)[^0-9]{0,20}\b(30|45|60|90)\s*(s|seg|segundos)\b/.test(titulo))return true;
+    if(/\b(1|um)\s*minuto\b/.test(titulo)&&/(karaoke|versao)/.test(titulo))return true;
+    var dm=titulo.match(/\((\d+)[:](\d{2})\)/);
+    if(dm&&((+dm[1])*60+(+dm[2]))<DURACAO_MINIMA_KARAOKE)return true;
+    return false;
+  }
+  function ehKaraoke(item){
+    if(!item)return false;
+    var titulo=norm(String(item.t||"")).replace(/#\S+/g," ");
+    var canal=norm(String(item.c||"")).replace(/#\S+/g," ");
+    var hay=titulo+" "+canal;
+    var indica=/karaoke/.test(hay)||/\bkarafun\b/.test(hay);
+    if(!indica)return false;
+    var forte=/(karaoke version|versao karaoke|playback karaoke|karaoke playback|instrumental karaoke|karaoke instrumental|fundo musical karaoke|karaoke com letra|karaoke lyric)/.test(titulo);
+    if(/\b(react|reaction|reagindo)\b/.test(hay))return false;
+    if(!forte&&/(official (music )?video|official audio|clipe oficial|video oficial|audio oficial)/.test(titulo))return false;
+    if(!forte&&/(\(live\)|\[live\]|live at |live in |live performance|ao vivo|show completo)/.test(titulo))return false;
+    if(ehVersaoCortada(item))return false; /* v171: sem versão cortada */
+    return true;
+  }
+  function soKaraoke(items){
+    var seen={},out=[];
+    (items||[]).forEach(function(i){
+      if(i&&i.id&&!seen[i.id]&&ehKaraoke(i)){seen[i.id]=1;out.push(i)}
+    });
+    return out;
+  }
+  // BUSCA-KARAOKE-PURA-FIM
+
   /* ---------- catálogo local do CantaAí (não gasta busca do YouTube) ---------- */
   var catalogoCache=null,catalogoEm=0;
   async function loadCatalogo(){
@@ -2297,7 +2391,8 @@ button{max-width:100%;min-width:0}
       sb.from("buscas").select("resultados").limit(200).then(function(r){return r},function(){return {data:[]}})
     ]);
     (fontes[0].data||[]).forEach(function(r){if(r.youtube_id&&ID.test(r.youtube_id)&&!seen[r.youtube_id]){seen[r.youtube_id]=1;out.push({id:r.youtube_id,t:r.musica||"",c:r.artista||""})}});
-    (fontes[1].data||[]).forEach(function(b){(b.resultados||[]).forEach(function(i){if(i&&i.id&&ID.test(i.id)&&!seen[i.id]){seen[i.id]=1;out.push({id:i.id,t:i.t||"",c:i.c||""})}})});
+    (fontes[1].data||[]).forEach(function(b){(b.resultados||[]).forEach(function(i){if(i&&i.id&&ID.test(i.id)&&!seen[i.id]){seen[i.id]=1;out.push({id:i.id,t:i.t||"",c:i.c||"",d:Number(i.d||0)||undefined})}})});
+    out=soKaraoke(out); /* v171: catálogo/cache antigo sem karaokê ou cortado não volta */
     out.forEach(function(i){i.h=norm((i.t||"")+" "+(i.c||""))}); // normaliza 1 vez, nao a cada busca
     if(out.length){catalogoCache=out;catalogoEm=Date.now()}
     return out;
@@ -2321,28 +2416,70 @@ button{max-width:100%;min-width:0}
     }
     if(!hits.length)return null;
     hits.sort(function(a,b){return b.m-a.m});
-    return hits.slice(0,25).map(function(h){return h.i});
+    var achados=hits.slice(0,25).map(function(h){return h.i});
+    await enriquecerDuracoes(achados); /* v171: cortada antiga do catálogo sai */
+    achados=soKaraoke(achados);
+    return achados.length?achados:null;
   }
 
   /* ---------- busca no YouTube ---------- */
-  async function ytFetch(q,ck){
-    var c=await sb.from("buscas").select("resultados").eq("consulta",ck).maybeSingle();
-    if(c.data&&c.data.resultados&&c.data.resultados.length)return c.data.resultados;
-    var res=await fetch("https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=25&q="+encodeURIComponent(q)+"&key="+encodeURIComponent(YOUTUBE_API_KEY));
+  /* v171: duração real em lote (videos.list = 1 unidade, contra 100 da
+     busca) para tirar versão cortada curta mesmo sem marca no título.
+     Se falhar, mantém o filtro de título e não quebra a busca. */
+  async function enriquecerDuracoes(items){
+    var sem=(items||[]).filter(function(i){return i&&i.id&&!(Number(i.d)>0)});
+    if(!sem.length)return items;
+    try{
+      for(var k=0;k<sem.length;k+=50){
+        var lote=sem.slice(k,k+50);
+        var url="https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id="+lote.map(function(i){return i.id}).join(",")+"&key="+encodeURIComponent(YOUTUBE_API_KEY);
+        var res=await fetch(url);var j=await res.json();
+        if(j.error)break;
+        var dur={};(j.items||[]).forEach(function(v){dur[v.id]=parseDuracaoISO(v.contentDetails&&v.contentDetails.duration)});
+        lote.forEach(function(i){if(dur[i.id])i.d=dur[i.id]});
+      }
+    }catch(e){}
+    return items;
+  }
+  async function ytPagina(q,pageToken){
+    var url="https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=25&q="+encodeURIComponent(q)+(pageToken?"&pageToken="+encodeURIComponent(pageToken):"")+"&key="+encodeURIComponent(YOUTUBE_API_KEY);
+    var res=await fetch(url);
     var j=await res.json();
     if(j.error)throw j.error;
     var out=(j.items||[]).map(function(i){return {id:i.id&&i.id.videoId,t:dec(i.snippet.title),c:dec(i.snippet.channelTitle)}}).filter(function(x){return x.id&&ID.test(x.id)});
-    if(out.length)sb.from("buscas").insert({consulta:ck,resultados:out}).then(function(){});
+    out=soKaraoke(out); /* título/canal primeiro, p/ não gastar duração à toa */
+    await enriquecerDuracoes(out);
+    return {items:soKaraoke(out),next:j.nextPageToken||""}; /* agora com duração */
+  }
+  async function ytFetch(q,ck){
+    var c=await sb.from("buscas").select("resultados").eq("consulta",ck).maybeSingle();
+    if(c.data&&c.data.resultados&&c.data.resultados.length){
+      var doCache=soKaraoke(c.data.resultados); /* v171: cache contaminado/cortado não volta */
+      if(doCache.length)return doCache;
+    }
+    var pag=await ytPagina(q,"");
+    var out=pag.items;
+    /* Poucos karaokês na 1a página: só então gasta mais 1 página da
+       mesma consulta (sem busca nova desnecessária). */
+    if(out.length<6&&pag.next){
+      try{
+        var pag2=await ytPagina(q,pag.next);
+        out=soKaraoke(out.concat(pag2.items));
+      }catch(e2){if(!out.length)throw e2}
+    }
+    out=out.slice(0,25);
+    if(out.length)sb.from("buscas").insert({consulta:ck,resultados:out}).then(function(){}); /* cache só guarda karaokê completo (com duração) */
     return out;
   }
   async function ytSearch(raw,more){
     var base=norm(raw).replace(/\s+/g," ").trim();
-    var q=more?raw+" karaoke letra":(/karaok/i.test(raw)?raw:"karaokê "+raw);
-    return ytFetch(q,((more?"v2b:":"v2:")+base).slice(0,80));
+    var q=more?raw+" karaoke com letra":(/karaok/i.test(raw)?raw:raw+" karaoke");
+    return ytFetch(q,((more?"v4b:":"v4:")+base).slice(0,80)); /* v4: cache antigo (com cortadas) ignorado */
   }
   async function doSearch(more){
     var raw=more?yt.q:$("busca").value.trim();
     if(raw.length<2||busy)return;
+    if(!more)pararPreviaMusica(); /* buscar de novo para a previa */
     busy=true;$("msg").textContent="Buscando…";var doCatalogo=false;
     try{
       var linkId=!more&&(raw.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/)||raw.match(/^([A-Za-z0-9_-]{11})$/));
@@ -2364,18 +2501,22 @@ button{max-width:100%;min-width:0}
       }else{
         items=await ytSearch(raw,more);
       }
+      if(!linkId)items=soKaraoke(items); /* v171: nenhuma fonte escapa do filtro */
       if(more){
-        var seen={};yt.items.forEach(function(i){seen[i.id]=1});
+        var seen={},antes=yt.items.length;yt.items.forEach(function(i){seen[i.id]=1});
         yt={q:raw,items:yt.items.concat(items.filter(function(i){return !seen[i.id]})),more:true};
-      }else{yt={q:raw,items:items,more:false}}
-      $("msg").textContent=doCatalogo?"Encontrada no catálogo do CantaAí, sem gastar busca do YouTube. Se não for essa, toque em “Ver mais resultados”.":(yt.items.length?"":"Nenhum vídeo encontrado. Tente outro nome.");
+        $("msg").textContent=yt.items.length>antes?"":"Não achei mais versões karaokê dessa música.";
+      }else{
+        yt={q:raw,items:items,more:false};
+        $("msg").textContent=doCatalogo?"Encontrada no catálogo do CantaAí, sem gastar busca do YouTube. Se não for essa, toque em “Ver mais resultados”.":(yt.items.length?"":"Não achei versão karaokê dessa música. Tente incluir o nome do cantor ou outra grafia.");
+      }
     }catch(e){
       var rs=e&&e.errors&&e.errors[0]&&e.errors[0].reason;
       var catFb=null;
       if(!more&&rs==="quotaExceeded"){try{catFb=await catalogoBusca(raw)}catch(e3){}}
       if(catFb&&catFb.length){
         yt={q:raw,items:catFb,more:false};
-        $("msg").textContent="O limite de buscas de hoje acabou, mas achei no catálogo do CantaAí. Se não for essa, cole o link do vídeo do YouTube.";
+        $("msg").textContent="O limite de buscas de hoje acabou, mas achei versão completa de karaokê no catálogo do CantaAí. Se não for essa, cole o link do vídeo do YouTube.";
       }else{
         if(!more)yt={q:"",items:[],more:false};
         $("msg").textContent=rs==="quotaExceeded"?"O limite de buscas de hoje acabou. Cole o link do vídeo do YouTube aqui na busca que funciona na hora.":"Não foi possível buscar agora. Tente de novo.";
@@ -2383,14 +2524,201 @@ button{max-width:100%;min-width:0}
     }
     busy=false;renderResults();
   }
+
+  /* ---------- v172: previa de 20s (busca, Ver mais e Favoritos) ----------
+     So para conferir a versao: NAO entra na fila, nao conta pedido e
+     nao gasta cota de busca. Uma previa por vez. */
+  // PREVIA-PURA-INICIO
+  var PREVIA_SEGUNDOS=20;
+  function previaInicio(duracao){
+    var d=Number(duracao||0);
+    if(d>0&&d<=35)return 0; /* curta: comeca do inicio para caber a previa */
+    return 15; /* pula a introducao inicial para reconhecer a versao */
+  }
+  function previaTempo(seg){
+    var v=Math.max(0,Math.min(PREVIA_SEGUNDOS,Math.floor(Number(seg||0))));
+    return "0:"+(v<10?"0":"")+v;
+  }
+  function previaDuracaoTxt(duracao){
+    var d=Math.floor(Number(duracao||0));
+    if(!(d>0))return "";
+    var m=Math.floor(d/60),r=d%60;
+    return m+":"+(r<10?"0":"")+r;
+  }
+  // PREVIA-PURA-FIM
+  var previaAtual=null,previaGeracao=0,ytApiPromise=null;
+  function botaoPreviaHtml(vid,duracao){
+    if(!vid||!/^[A-Za-z0-9_-]{11}$/.test(vid))return "";
+    return '<button type="button" class="btn-previa" data-previa="'+esc(vid)+'" data-previa-dur="'+esc(duracao||"")+'" aria-label="Ouvir prévia de 20 segundos" title="Ouvir 20s">'+ico("play")+'<span>Ouvir 20s</span></button>';
+  }
+  function slotPreviaHtml(vid){
+    return '<div class="previa-slot" data-previa-slot="'+esc(vid)+'" hidden></div>';
+  }
+  function restaurarBotaoPrevia(btn){
+    if(!btn)return;
+    btn.classList.remove("tocando");
+    btn.innerHTML=ico("play")+'<span>Ouvir 20s</span>';
+    btn.setAttribute("aria-label","Ouvir prévia de 20 segundos");btn.title="Ouvir 20s";
+  }
+  function pararPreviaMusica(manterAviso){
+    previaGeracao++;
+    if(!previaAtual)return;
+    var atual=previaAtual;previaAtual=null;
+    if(atual.timer)clearInterval(atual.timer);
+    if(atual.player&&atual.player.destroy){try{atual.player.destroy()}catch(e){}}
+    restaurarBotaoPrevia(atual.btn);
+    if(atual.slot&&!manterAviso){atual.slot.hidden=true;atual.slot.innerHTML=""}
+    /* redesenha listas que ficaram congeladas durante a previa */
+    try{renderResults()}catch(e){}
+    try{renderFavoritos()}catch(e){}
+  }
+  function erroPreviaMusica(geracao){
+    if(!previaAtual||geracao!==previaGeracao)return;
+    var atual=previaAtual;
+    if(atual.timer)clearInterval(atual.timer);
+    if(atual.player&&atual.player.destroy){try{atual.player.destroy()}catch(e){}}
+    previaAtual=null;previaGeracao++;
+    restaurarBotaoPrevia(atual.btn);
+    if(atual.slot){
+      atual.slot.hidden=false;
+      atual.slot.innerHTML='<p class="previa-aviso" role="status">Não consegui tocar a prévia desta versão. Você ainda pode entrar na fila.</p>';
+    }
+  }
+  function atualizarProgressoPrevia(decorrido){
+    if(!previaAtual||!previaAtual.slot)return;
+    var tempo=previaAtual.slot.querySelector(".previa-tempo");
+    var barra=previaAtual.slot.querySelector(".previa-barra i");
+    var rotulo=previaAtual.slot.querySelector(".previa-rotulo");
+    if(rotulo)rotulo.textContent="Tocando prévia…";
+    if(tempo)tempo.textContent=previaTempo(decorrido)+" / 0:20";
+    if(barra)barra.style.width=Math.min(100,Math.max(0,decorrido/PREVIA_SEGUNDOS*100))+"%";
+  }
+  function carregarYtApi(){
+    if(window.YT&&window.YT.Player)return Promise.resolve(window.YT);
+    if(ytApiPromise)return ytApiPromise;
+    ytApiPromise=new Promise(function(resolve,reject){
+      var pronto=false;
+      var antes=window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady=function(){
+        if(antes){try{antes()}catch(e){}}
+        if(!pronto){pronto=true;resolve(window.YT)}
+      };
+      var tag=document.createElement("script");
+      tag.src="https://www.youtube.com/iframe_api";
+      tag.onerror=function(){if(!pronto){pronto=true;reject(new Error("yt-api"))}};
+      document.head.appendChild(tag);
+      setTimeout(function(){if(!pronto){pronto=true;reject(new Error("yt-api-timeout"))}},8000);
+    });
+    ytApiPromise.catch(function(){ytApiPromise=null});
+    return ytApiPromise;
+  }
+  function iniciarTimerPrevia(geracao,comecoRelogio){
+    if(!previaAtual||geracao!==previaGeracao)return;
+    if(previaAtual.timer)clearInterval(previaAtual.timer);
+    previaAtual.timer=setInterval(function(){
+      if(!previaAtual||geracao!==previaGeracao)return;
+      var decorrido=null;
+      var player=previaAtual.player;
+      if(player&&player.getCurrentTime){
+        try{
+          var estado=player.getPlayerState?player.getPlayerState():1;
+          if(estado===1||estado===3){ /* tocando ou carregando */
+            decorrido=Number(player.getCurrentTime()||0)-previaAtual.inicioTrecho;
+          }else if(previaAtual.decorrido!=null){
+            decorrido=previaAtual.decorrido; /* pausado nos controles: congela */
+          }
+        }catch(e){}
+      }
+      if(decorrido==null)decorrido=(Date.now()-comecoRelogio)/1000;
+      decorrido=Math.max(0,decorrido);
+      previaAtual.decorrido=decorrido;
+      atualizarProgressoPrevia(decorrido);
+      if(decorrido>=PREVIA_SEGUNDOS)pararPreviaMusica();
+    },250);
+  }
+  async function tocarPreviaMusica(btn){
+    var vid=btn.getAttribute("data-previa");
+    if(!vid||!/^[A-Za-z0-9_-]{11}$/.test(vid))return;
+    if(previaAtual&&previaAtual.id===vid&&previaAtual.btn===btn){pararPreviaMusica();return}
+    pararPreviaMusica();
+    var item=btn.closest("li,.fav-item");
+    var slot=item?item.querySelector('[data-previa-slot="'+vid+'"]'):null;
+    if(!slot)return;
+    var vista=btn.closest("#viewFavoritos")?"favoritos":"inicio";
+    var inicioTrecho=previaInicio(btn.getAttribute("data-previa-dur"));
+    var geracao=++previaGeracao;
+    previaAtual={id:vid,btn:btn,slot:slot,vista:vista,inicioTrecho:inicioTrecho,player:null,timer:null,decorrido:0};
+    btn.classList.add("tocando");
+    btn.innerHTML=ico("stop")+'<span>Parar prévia</span>';
+    btn.setAttribute("aria-label","Parar prévia");btn.title="Parar prévia";
+    slot.hidden=false;
+    slot.innerHTML='<p class="previa-status"><span class="previa-rotulo">Carregando prévia…</span><span class="previa-tempo">0:00 / 0:20</span></p>'
+      +'<div class="previa-barra" aria-hidden="true"><i></i></div>'
+      +'<div class="previa-player" id="previaPlayer"></div>';
+    var comecoRelogio=Date.now();
+    try{
+      var YT=await carregarYtApi();
+      if(!previaAtual||geracao!==previaGeracao)return;
+      var vars={autoplay:1,start:inicioTrecho,end:inicioTrecho+PREVIA_SEGUNDOS,rel:0,playsinline:1,controls:1,modestbranding:1};
+      if(/^https?:$/.test(location.protocol))vars.origin=location.origin;
+      previaAtual.player=new YT.Player("previaPlayer",{
+        videoId:vid,playerVars:vars,
+        events:{
+          onReady:function(ev){
+            if(!previaAtual||geracao!==previaGeracao)return;
+            try{ev.target.playVideo()}catch(e){}
+            iniciarTimerPrevia(geracao,Date.now());
+          },
+          onStateChange:function(ev){
+            if(!previaAtual||geracao!==previaGeracao)return;
+            if(ev.data===0)pararPreviaMusica(); /* terminou o trecho */
+          },
+          onError:function(){erroPreviaMusica(geracao)}
+        }
+      });
+      /* se o player nao responder, nao deixa tocando sem controle */
+      setTimeout(function(){
+        if(previaAtual&&geracao===previaGeracao&&!previaAtual.timer)erroPreviaMusica(geracao);
+      },12000);
+    }catch(e){
+      if(!previaAtual||geracao!==previaGeracao)return;
+      /* reserva sem API: embed direto com start/end do YouTube */
+      var caixa=slot.querySelector(".previa-player");
+      if(!caixa){erroPreviaMusica(geracao);return}
+      var iframe=document.createElement("iframe");
+      iframe.src="https://www.youtube.com/embed/"+encodeURIComponent(vid)
+        +"?autoplay=1&start="+inicioTrecho+"&end="+(inicioTrecho+PREVIA_SEGUNDOS)
+        +"&rel=0&playsinline=1&controls=1";
+      iframe.title="Prévia da música";
+      iframe.setAttribute("allow","autoplay; encrypted-media; picture-in-picture");
+      iframe.setAttribute("allowfullscreen","");
+      iframe.onerror=function(){erroPreviaMusica(geracao)};
+      caixa.appendChild(iframe);
+      previaAtual.player=null;
+      iniciarTimerPrevia(geracao,comecoRelogio);
+    }
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest("[data-previa]"):null;
+    if(b)tocarPreviaMusica(b);
+  });
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden)pararPreviaMusica();
+  });
   function renderResults(){
+    if(previaAtual&&previaAtual.vista==="inicio")return; /* nao apaga o player da previa */
     $("fechar").hidden=!yt.items.length;
     if(!yt.items.length){if(htmlCache.results){htmlCache.results="";$("results").innerHTML=""}return}
     var h=yt.items.map(function(i){
       var t=trunc(clean(i.t)),done=me&&(rows.some(function(r){return r.user_id===me.id&&r.youtube_id===i.id})||reserve.some(function(r){return r.youtube_id===i.id}));
-      return '<li><span class="resultado-info">'+esc(t)+'<small>'+esc(i.c)+'</small></span><span class="resultado-acoes">'
-        +botaoFavoritarHtml(i.id,t,trunc(i.c))
-        +'<button class="sm" type="button" data-id="'+esc(i.id)+'" data-t="'+esc(t)+'" data-a="'+esc(trunc(i.c))+'"'+(done?' disabled':'')+' aria-label="'+(done?'Já está na fila':'Pedir agora')+'" title="'+(done?'Já está na fila':'Pedir agora')+'">'+ico(done?'check':'mic')+'</button></span></li>';
+      var dur=previaDuracaoTxt(i.d);
+      return '<li class="resultado-item"><div class="resultado-top">'
+        +'<img class="resultado-thumb" src="https://i.ytimg.com/vi/'+esc(i.id)+'/mqdefault.jpg" alt="" loading="lazy">'
+        +'<span class="resultado-info">'+esc(t)+'<small>'+esc(i.c)+(dur?' · '+dur:'')+'</small></span>'
+        +botaoFavoritarHtml(i.id,t,trunc(i.c))+'</div>'
+        +slotPreviaHtml(i.id)
+        +'<div class="resultado-botoes">'+botaoPreviaHtml(i.id,i.d)
+        +'<button class="btn-entrar-fila" type="button" data-id="'+esc(i.id)+'" data-t="'+esc(t)+'" data-a="'+esc(trunc(i.c))+'"'+(done?' disabled':'')+' aria-label="'+(done?'Já está na fila':'Entrar na fila')+'" title="'+(done?'Já está na fila':'Entrar na fila')+'">'+ico(done?'check':'mic')+'<span>'+(done?'Já está na fila':'Entrar na fila')+'</span></button></div></li>';
     }).join("");
     if(yt.items.length&&!yt.more)h+='<li style="justify-content:center"><button class="sm" type="button" data-more="1" aria-label="Ver mais resultados" title="Ver mais"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-plus"></use></svg></button></li>';
     definirHtml("results",h);
@@ -2398,9 +2726,10 @@ button{max-width:100%;min-width:0}
   $("buscar").addEventListener("click",function(){doSearch(false)});
   $("results").addEventListener("click",function(e){if(e.target.closest("button[data-more]"))doSearch(true)});
   $("busca").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();doSearch(false)}});
-  $("fechar").addEventListener("click",function(){yt={q:"",items:[]};$("msg").textContent="";renderResults()});
+  $("fechar").addEventListener("click",function(){pararPreviaMusica();yt={q:"",items:[]};$("msg").textContent="";renderResults()});
   $("results").addEventListener("click",async function(e){
     var b=e.target.closest("button[data-id]");if(!b||!me)return;
+    pararPreviaMusica(); /* entrar na fila para a previa */
     b.disabled=true;
     var res=await entrarNaFila(b.getAttribute("data-id"),b.getAttribute("data-t"),b.getAttribute("data-a"));
     mostrarMsgFila($("msg"),res);
@@ -2457,6 +2786,7 @@ button{max-width:100%;min-width:0}
     return !!(me&&rows.some(function(r){return r.user_id===me.id&&r.youtube_id===vid&&(r.status==="aguardando"||r.status==="cantando")}));
   }
   function renderFavoritos(){
+    if(previaAtual&&previaAtual.vista==="favoritos")return; /* nao apaga o player da previa */
     var box=$("favLista");if(!box)return;
     $("favContador").textContent=String(favoritos.length);
     if($("viewFavoritos").hidden)return; // lista so monta quando a aba abre
@@ -2468,7 +2798,9 @@ button{max-width:100%;min-width:0}
       var naFila=favNaFila(f.video_id);
       return '<div class="fav-item"><div class="fav-item-top"><span><strong>'+esc(f.musica)+'</strong>'+(f.artista?'<small>'+esc(f.artista)+'</small>':"")+'</span>'
         +'<button type="button" class="fav-remover" data-fav-remover="'+esc(f.video_id)+'" aria-label="Remover dos favoritos" title="Remover"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button></div>'
-        +'<button type="button" class="fav-entrar" data-fav-fila="'+esc(f.video_id)+'"'+(naFila?" disabled":"")+' aria-label="'+(naFila?'Já está na fila':'Entrar na fila')+'" title="'+(naFila?'Já está na fila':'Entrar na fila')+'">'+ico(naFila?'check':'mic')+'</button></div>';
+        +slotPreviaHtml(f.video_id)
+        +'<div class="fav-botoes">'+botaoPreviaHtml(f.video_id,"")
+        +'<button type="button" class="fav-entrar" data-fav-fila="'+esc(f.video_id)+'"'+(naFila?" disabled":"")+' aria-label="'+(naFila?'Já está na fila':'Entrar na fila')+'" title="'+(naFila?'Já está na fila':'Entrar na fila')+'">'+ico(naFila?'check':'mic')+'<span>'+(naFila?'Já está na fila':'Entrar na fila')+'</span></button></div></div>';
     }).join("");
   }
   var favoritosEm=0;
@@ -2549,12 +2881,14 @@ button{max-width:100%;min-width:0}
   $("viewFavoritos").addEventListener("click",async function(e){
     var rem=e.target.closest("[data-fav-remover]");
     if(rem&&me){
+      pararPreviaMusica();
       var f=favoritos.find(function(x){return x.video_id===rem.getAttribute("data-fav-remover")});
       if(f)alternarFavorito(f.video_id,f.musica,f.artista);
       return;
     }
     var fila=e.target.closest("[data-fav-fila]");
     if(fila&&me&&!fila.disabled){
+      pararPreviaMusica(); /* entrar na fila para a previa */
       var fav=favoritos.find(function(x){return x.video_id===fila.getAttribute("data-fav-fila")});
       if(!fav)return;
       fila.disabled=true;fila.textContent="Entrando…";
@@ -2613,12 +2947,32 @@ button{max-width:100%;min-width:0}
   function autorRow(uid){return {user_id:uid,nome:(perfis[uid]&&perfis[uid].nome)||(membros[uid]&&membros[uid].nome)||"Cantor"}}
   /* ---------- mencoes (@membro) ---------- */
   function membrosMencao(){
+    /* v170: une perfis + membros ja carregados (antes so membros, que nem
+       sempre estavam carregados no Feed: a mencao ficava texto morto) */
     var vistos={},out=[];
-    Object.keys(membros||{}).forEach(function(uid){
-      var nome=nomePerfil(autorRow(uid)),chave=norm(nome);
-      if(nome&&nome!=="Cantor"&&!vistos[chave]){vistos[chave]=uid;out.push({user_id:uid,nome:nome})}
-    });
+    function juntar(uid,nome){
+      nome=String(nome||"").trim();
+      if(!uid||vistos[uid]||!nome||nome==="Cantor"||ehContaBarId(uid))return;
+      vistos[uid]=true;out.push({user_id:uid,nome:nome});
+    }
+    Object.keys(perfis||{}).forEach(function(uid){juntar(uid,perfis[uid]&&perfis[uid].nome)});
+    Object.keys(membros||{}).forEach(function(uid){juntar(uid,nomePerfil(autorRow(uid)))});
+    if(me)juntar(me.id,nomePerfil(meuRow()));
     return out.sort(function(a,b){return b.nome.length-a.nome.length||a.nome.localeCompare(b.nome)});
+  }
+  function resolverMencao(nome,lista){
+    /* nome completo exato (sem acento/caixa); senao primeiro nome unico */
+    var alvo=norm(String(nome||"").trim().replace(/\s+/g," "));
+    if(!alvo)return null;
+    lista=lista||membrosMencao();
+    var exatos=lista.filter(function(m){return norm(m.nome)===alvo});
+    if(exatos.length===1)return exatos[0];
+    if(exatos.length>1)return null; /* ambiguo: nao abre a pessoa errada */
+    if(alvo.indexOf(" ")<0){
+      var primeiros=lista.filter(function(m){return norm(m.nome).split(" ")[0]===alvo});
+      if(primeiros.length===1)return primeiros[0];
+    }
+    return null;
   }
   function mencoesNoTexto(texto){
     var t=String(texto||""),baixo=norm(t),matches=[];
@@ -2637,21 +2991,73 @@ button{max-width:100%;min-width:0}
     return Object.keys(achadas).map(function(uid){return achadas[uid]});
   }
   function textoComMencoes(texto){
+    /* v170: toda mencao vira botao dourado clicavel. Conhecida abre o perfil
+       direto (data-user); antiga/desconhecida guarda o nome e resolve no toque. */
     var t=String(texto||""),lista=membrosMencao(),out="",i=0;
     while(i<t.length){
-      var achou=null;
+      var achou=null,tamanho=0;
       if(t[i]==="@"&&(!i||!/[A-Za-z0-9_@]/.test(t[i-1]))){
         for(var k=0;k<lista.length;k++){
           var m=lista[k],trecho=t.slice(i+1,i+1+m.nome.length),depois=t[i+1+m.nome.length]||" ";
-          if(norm(trecho)===norm(m.nome)&&!/[A-Za-z0-9_]/.test(depois)){achou=m;break}
+          if(norm(trecho)===norm(m.nome)&&!/[A-Za-z0-9_]/.test(depois)){achou=m;tamanho=m.nome.length;break}
+        }
+        if(!achou){
+          /* nome com espacos: tenta 3, 2 e 1 palavras; depois so o primeiro nome unico */
+          var resto=t.slice(i+1).match(/^[\p{L}\p{M}][\p{L}\p{M}'-]*(?: [\p{L}\p{M}][\p{L}\p{M}'-]*){0,2}/u);
+          if(resto){
+            var palavras=resto[0].split(" ");
+            for(var q=palavras.length;q>=1&&!achou;q--){
+              var cand=palavras.slice(0,q).join(" "),res=resolverMencao(cand,lista);
+              if(res){achou=res;tamanho=cand.length}
+            }
+            if(!achou){
+              /* desconhecida: destaca @Nome (+ sobrenome com maiuscula) p/ resolver no toque */
+              var nomeDesc=palavras[0];
+              for(var w=1;w<palavras.length;w++){
+                if(/^[\p{Lu}]/u.test(palavras[w]))nomeDesc+=" "+palavras[w];else break;
+              }
+              out+='<button type="button" class="mencao-link" data-mencao-nome-click="'+esc(nomeDesc)+'" aria-label="Ver perfil de '+esc(nomeDesc)+'">@'+esc(nomeDesc)+'</button>';
+              i+=1+nomeDesc.length;continue;
+            }
+          }
         }
       }
       if(achou){
-        out+='<button type="button" class="mencao-link" data-user="'+esc(achou.user_id)+'">@'+esc(t.slice(i+1,i+1+achou.nome.length))+'</button>';
-        i+=1+achou.nome.length;
+        out+='<button type="button" class="mencao-link" data-user="'+esc(achou.user_id)+'" aria-label="Ver perfil de '+esc(achou.nome)+'">@'+esc(t.slice(i+1,i+1+tamanho))+'</button>';
+        i+=1+tamanho;
       }else{out+=esc(t[i]);i++}
     }
     return out;
+  }
+  var mencaoAvisoTimer=null;
+  function avisoMencao(msg){
+    var el=document.getElementById("mencaoAviso");
+    if(!el){el=document.createElement("div");el.id="mencaoAviso";el.className="mencao-aviso";el.setAttribute("role","status");document.body.appendChild(el)}
+    el.textContent=msg;el.hidden=false;
+    clearTimeout(mencaoAvisoTimer);mencaoAvisoTimer=setTimeout(function(){el.hidden=true},2600);
+  }
+  async function abrirMencaoPorNome(nome,btn){
+    var achou=resolverMencao(nome);
+    if(!achou){
+      if(btn)btn.disabled=true;
+      try{
+        await Promise.all([loadPerfis(true),loadMembros(true)]);
+        achou=resolverMencao(nome);
+        if(!achou){
+          var primeiro=String(nome||"").trim().split(" ")[0];
+          if(primeiro){
+            var r=await sb.from("perfis").select("user_id,nome,foto").ilike("nome",primeiro+"%").limit(20);
+            if(!r.error&&r.data){
+              r.data.forEach(function(p){if(p&&p.user_id&&!ehContaBarId(p.user_id))perfis[p.user_id]=p});
+              achou=resolverMencao(nome);
+            }
+          }
+        }
+      }catch(e){}
+      if(btn)btn.disabled=false;
+    }
+    if(achou&&achou.user_id)abrirPerfil(achou.user_id);
+    else avisoMencao("Não achei o perfil de @"+nome+".");
   }
   async function notificarMencoes(texto,publicacaoId,ehComentario){
     if(!me||!publicacaoId)return;
@@ -3353,6 +3759,7 @@ button{max-width:100%;min-width:0}
   }
   function showView(nome,semHistorico,manterRolagem){
     if(!semHistorico&&me){navIr({tipo:"aba",nome:nome});return}
+    if(typeof previaAtual!=="undefined"&&previaAtual&&previaAtual.vista!==nome)pararPreviaMusica();
     abaAtual=nome;
     $("viewFavoritos").hidden=nome!=="favoritos";
     $("viewInicio").hidden=nome!=="inicio";
@@ -3888,9 +4295,9 @@ button{max-width:100%;min-width:0}
     if(!me)return;
     if(feedCarregado&&!force&&Date.now()-feedEm<30000)return;
     /* v145: feed guardado no aparelho aparece na hora; rede atualiza atras */
-    if(!feedCarregado){try{var fc=localStorage.getItem("cantaai_feed_"+me.id);if(fc&&fc.length>50){$("feedLista").innerHTML=fc;observarMidias($("feedLista"))}}catch(e){}}
+    if(!feedCarregado){try{var fc=localStorage.getItem("cantaai_feed_v172_"+me.id);if(fc&&fc.length>50){$("feedLista").innerHTML=fc;observarMidias($("feedLista"))}}catch(e){}}
     if(!feedCarregado&&!$("feedLista").querySelector(".skel-post"))$("feedLista").innerHTML='<div class="post skel-post" aria-hidden="true"><div class="skel skel-avatar"></div><div class="skel skel-midia"></div><div class="skel skel-linha"></div></div>';
-    await Promise.all([carregarSeguindo(),loadPerfis(false)]);
+    await Promise.all([carregarSeguindo(),loadPerfis(false),loadMembros(false)]); /* v170: mencoes clicaveis ja na 1a pintura */
     var ids=[me.id].concat(Object.keys(seguindo).filter(function(uid){return !ehContaBarId(uid)}));
     var r=await sb.from("publicacoes").select("id,user_id,tipo,midia,legenda,criado_em").in("user_id",ids).order("criado_em",{ascending:false}).limit(20);
     if(r.error){
@@ -3903,7 +4310,7 @@ button{max-width:100%;min-width:0}
     await carregarInteracoes(r.data||[]);
     feedCarregado=true;feedEm=Date.now();$("feedLista").removeAttribute("aria-busy");
     var feedHtml=(r.data&&r.data.length)?r.data.map(postHtml).join(""):null;
-    if(feedHtml){$("feedLista").innerHTML=feedHtml;try{if(feedHtml.length<400000)localStorage.setItem("cantaai_feed_"+me.id,feedHtml)}catch(e){}}
+    if(feedHtml){$("feedLista").innerHTML=feedHtml;try{if(feedHtml.length<400000)localStorage.setItem("cantaai_feed_v172_"+me.id,feedHtml)}catch(e){}}
     else $("feedLista").innerHTML='<section class="card"><p class="muted" style="margin:0">Ainda não há publicações por aqui. Siga outros cantores tocando no nome deles na fila ou no ranking, ou poste a primeira foto ou vídeo acima! 📸</p></section>';
     observarMidias($("feedLista"));
     aplicarRolagemRestaurada("janela");
@@ -4282,6 +4689,8 @@ button{max-width:100%;min-width:0}
     }
     var bAbrirPost=e.target.closest("[data-abrir-post]");
     if(bAbrirPost&&me){abrirPost(Number(bAbrirPost.getAttribute("data-abrir-post")));return}
+    var bMencaoNome=e.target.closest("[data-mencao-nome-click]");
+    if(bMencaoNome&&me){abrirMencaoPorNome(bMencaoNome.getAttribute("data-mencao-nome-click"),bMencaoNome);return}
     var bUser=e.target.closest("[data-user]");
     if(bUser&&bUser.getAttribute("data-user")){abrirPerfil(bUser.getAttribute("data-user"));return}
     var bSeguir=e.target.closest("[data-seguir]");
@@ -4744,7 +5153,7 @@ button{max-width:100%;min-width:0}
   }
   function bolhaHtml(m){
     var minha=m.remetente_id===me.id;
-    return '<div class="bolha '+(minha?"minha":"dele")+'" data-msg-id="'+esc(m.id)+'">'+esc(m.texto)
+    return '<div class="bolha '+(minha?"minha":"dele")+'" data-msg-id="'+esc(m.id)+'">'+textoComMencoes(m.texto)
       +'<span class="bolha-hora">'+horaMsg(m.criado_em)+(minha&&m.lida?" · lida":"")
       +(minha?'<button type="button" class="bolha-apagar" data-apagar-msg="'+esc(m.id)+'" aria-label="Apagar mensagem" title="Apagar">apagar</button>':"")
       +'</span></div>';
