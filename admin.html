@@ -115,7 +115,7 @@ button.perigo{background:linear-gradient(180deg,rgba(255,138,122,.22),rgba(255,1
 <div class="confCaixa"><h2 id="confTitulo"></h2><p id="confTexto"></p>
 <div class="confBtns"><button class="perigo" id="confSim" type="button"></button>
 <button class="o" id="confNao" type="button">Cancelar</button></div></div></div>
-<p class="versao">v172 · painel novo</p>
+<p class="versao">v176 · painel novo</p>
 
 <script>
 "use strict";
@@ -271,8 +271,9 @@ async function carregarFila(){
 async function carregarRk(){
   var alvo=(org&&abertoId&&$("rkCard"))?$("rkCard"):$("rk");
   try{
-    var d=await api("/rest/v1/ranking?select=posicao,nome,media,apresentacoes&venue_id=eq."+encodeURIComponent(sel.id)+"&order=posicao.asc&limit=10");
+    var d=await api("/rest/v1/ranking?select=posicao,nome,media,apresentacoes&venue_id=eq."+encodeURIComponent(sel.id)+"&order=posicao.asc&limit=100");
     var rows=Array.isArray(d)?d:[];
+    rows=rows.map(function(x,i){return{x:x,i:i}}).sort(function(a,b){var ma=Number(a.x.media)||0,mb=Number(b.x.media)||0;if(mb!==ma)return mb-ma;var aa=Number(a.x.apresentacoes)||0,ab=Number(b.x.apresentacoes)||0;if(ab!==aa)return ab-aa;return (Number(a.x.posicao)||a.i+1)-(Number(b.x.posicao)||b.i+1)||a.i-b.i}).map(function(o){return o.x}).slice(0,10); /* v175 desempate músicas */
     alvo.innerHTML=rows.length?rows.map(function(r){
       return "<li><strong>"+esc(r.nome||"Cantor")+"</strong> · "+(r.media!=null?Number(r.media).toFixed(1).replace(".",","):"—")+" · "+(r.apresentacoes||0)+" música(s)</li>";
     }).join(""):'<li class="mut">Ainda sem notas neste evento.</li>';

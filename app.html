@@ -311,7 +311,7 @@ input:focus{border-color:rgba(255,213,79,.8);outline:none;box-shadow:0 0 0 3px r
 #results li{gap:10px}
 .resultado-info{flex:1;min-width:0;overflow-wrap:anywhere}
 .resultado-acoes{display:flex;flex-direction:column;gap:7px;flex:0 0 auto}
-/* v172: previa de 20s na busca/favoritos (esboco aprovado) */
+/* v173: previa de 20s na busca/favoritos (esboco aprovado) */
 #results li.resultado-item{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:13px 2px}
 .resultado-top{display:flex;gap:11px;align-items:flex-start;min-width:0}
 .resultado-thumb{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:11px;border:1px solid rgba(255,213,79,.35);background:#1c0710;flex:0 0 auto}
@@ -899,7 +899,7 @@ button{max-width:100%;min-width:0}
           <label class="pub-nativo" for="pubVideoInput" aria-label="Gravar vídeo" title="Gravar vídeo"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-video"></use></svg></label>
           <label class="pub-nativo" for="pubArquivo" aria-label="Escolher da galeria" title="Galeria"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-image"></use></svg></label>
         </div>
-        <span class="pub-versao" aria-label="Versão v172">v172</span>
+        <span class="pub-versao" aria-label="Versão v176">v176</span>
         <input id="pubFotoInput" class="pub-input-oculto" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
         <input id="pubVideoInput" class="pub-input-oculto" type="file" accept="video/mp4,video/webm" capture="environment" tabindex="-1" aria-hidden="true">
         <input id="pubArquivo" class="pub-input-oculto" type="file" accept="image/*,video/mp4,video/webm" tabindex="-1" aria-hidden="true">
@@ -930,6 +930,11 @@ button{max-width:100%;min-width:0}
     <div class="wrap">
       <button class="voltar" id="notifVoltar" type="button" aria-label="Voltar" title="Voltar"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-back"></use></svg></button>
       <h2 style="margin:0 0 14px">Notificações 🔔</h2>
+      <section class="card" id="pushCelularCard" style="margin-bottom:14px">
+        <p style="margin:0 0 6px"><strong>Notificações no celular</strong></p>
+        <p class="muted" id="pushCelularStatus" style="margin:0 0 10px">Ative para receber os avisos mesmo com o app fechado.</p>
+        <button type="button" class="btn" id="pushCelularBtn"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg> Ativar notificações no celular</button>
+      </section>
       <div id="notifLista"><p class="muted">Carregando…</p></div>
     </div>
   </div>
@@ -1247,9 +1252,10 @@ button{max-width:100%;min-width:0}
   try{
    var res=await Promise.allSettled([
     rest("/rest/v1/pedidos?select=id,musica,status,nome&venue_id=eq."+encodeURIComponent(adminSel.id)+"&status=in.(aguardando,cantando)&order=id.asc"),
-    rest("/rest/v1/ranking?select=posicao,nome,media,apresentacoes&venue_id=eq."+encodeURIComponent(adminSel.id)+"&order=posicao.asc&limit=10")]);
+    rest("/rest/v1/ranking?select=posicao,nome,media,apresentacoes&venue_id=eq."+encodeURIComponent(adminSel.id)+"&order=posicao.asc&limit=100")]);
    var rows=res[0].status==="fulfilled"&&Array.isArray(res[0].value)?res[0].value:[];
    var rk=res[1].status==="fulfilled"&&Array.isArray(res[1].value)?res[1].value:[];
+   rk=rk.map(function(x,i){return{x:x,i:i}}).sort(function(a,b){var ma=Number(a.x.media)||0,mb=Number(b.x.media)||0;if(mb!==ma)return mb-ma;var aa=Number(a.x.apresentacoes)||0,ab=Number(b.x.apresentacoes)||0;if(ab!==aa)return ab-aa;return (Number(a.x.posicao)||a.i+1)-(Number(b.x.posicao)||b.i+1)||a.i-b.i}).map(function(o){return o.x}).slice(0,10); /* v175 desempate músicas */
    function item(r,tag){return '<div style="margin-top:10px"><strong>'+esc(r.musica||"Música")+'</strong>'+(tag?' <span class="acesso-pill aprovado">'+tag+'</span>':"")
     +(r.nome?'<div class="muted">'+esc(r.nome)+'</div>':"")
     +'<div class="acesso-acoes">'+(r.status==="cantando"
@@ -1811,7 +1817,20 @@ button{max-width:100%;min-width:0}
   });
   function filaDoLocal(){return sb.from("fila").select("*").order("ordem").eq("venue_id",localAtual.id)}
   async function filaQuery(){return await filaDoLocal()}
-  async function rankingQuery(lim){return await sb.from("ranking").select("*").order("posicao").limit(lim).eq("venue_id",localAtual.id)}
+  /* v175: desempate do ranking = quantidade de músicas cantadas.
+     Maior média primeiro; empatou, mais músicas na frente; empatou
+     também, mantém a ordem anterior (posição que veio do banco). */
+  function ordenarRanking(rows){
+    return (rows||[]).map(function(x,i){return {x:x,i:i}}).sort(function(a,b){
+      var ma=Number(a.x.media)||0,mb=Number(b.x.media)||0;
+      if(mb!==ma)return mb-ma;
+      var aa=Number(a.x.apresentacoes)||0,ab=Number(b.x.apresentacoes)||0;
+      if(ab!==aa)return ab-aa;
+      var pa=Number(a.x.posicao)||a.i+1,pb=Number(b.x.posicao)||b.i+1;
+      return pa!==pb?pa-pb:a.i-b.i;
+    }).map(function(o,i){o.x.posicao=i+1;return o.x});
+  }
+  async function rankingQuery(lim){var r=await sb.from("ranking").select("*").order("posicao").limit(Math.max(lim,100)).eq("venue_id",localAtual.id);if(!r.error&&r.data)r.data=ordenarRanking(r.data).slice(0,lim);return r}
   /* v127: TODOS os eventos acontecendo agora aparecem na aba Evento.
      Entrar, so depois de escanear o QR do telao daquele evento
      (desbloqueado). Sem QR = cadeado, nao entra e nao mistura fila. */
@@ -2303,7 +2322,7 @@ button{max-width:100%;min-width:0}
     rankBusy=false;
     if(r.error)return;
     rankEm=Date.now();$("rank").removeAttribute("aria-busy");
-    var all=(r.data||[]).filter(function(x){return !ehContaBarId(x.user_id)}),top=all.slice(0,10);
+    var all=(r.data||[]).filter(function(x){return !ehContaBarId(x.user_id)});all.forEach(function(x,i){x.posicao=i+1});var top=all.slice(0,10);
     definirHtml("rank",top.length?top.map(function(x){
       var mine=me&&x.user_id===me.id;
       return '<li class="'+(mine?"me":"")+'"><span class="lead"><span class="pos">'+x.posicao+'</span><button type="button" class="user-link" data-user="'+esc(x.user_id||"")+'">'+avatarHtml(x)+'<span>'+esc(nomePerfil(x))+(mine?'<span class="tag">Você</span>':'')+'<small>'+x.apresentacoes+(x.apresentacoes===1?" música":" músicas")+'</small></span></button></span><strong style="color:var(--accent);font-size:1.2rem">'+(Number(x.media)>0?fmt(x.media):'—')+'</strong></li>';
@@ -2525,7 +2544,7 @@ button{max-width:100%;min-width:0}
     busy=false;renderResults();
   }
 
-  /* ---------- v172: previa de 20s (busca, Ver mais e Favoritos) ----------
+  /* ---------- v173: previa de 20s (busca, Ver mais e Favoritos) ----------
      So para conferir a versao: NAO entra na fila, nao conta pedido e
      nao gasta cota de busca. Uma previa por vez. */
   // PREVIA-PURA-INICIO
@@ -4268,7 +4287,7 @@ button{max-width:100%;min-width:0}
       var consultas=[
         sb.from("seguidores").select("seguidor_id").eq("seguido_id",me.id).limit(200),
         sb.from("pedidos").select("user_id,status").in("status",["cantando","concluido"]).order("id",{ascending:false}).limit(120),
-        sb.from("ranking").select("user_id,posicao").order("posicao").limit(20)
+        sb.from("ranking").select("user_id,posicao,media,apresentacoes").order("posicao").limit(100)
       ];
       if(seguindoIds.length)consultas.push(sb.from("seguidores").select("seguidor_id,seguido_id").in("seguidor_id",seguindoIds).limit(500));
       var res=await Promise.all(consultas);
@@ -4279,7 +4298,7 @@ button{max-width:100%;min-width:0}
       sugestoesLista=montarSugestoes({
         eu:me.id,perfis:membros,nomes:nomes,seguindo:seguindo,dispensadas:sugDispensadas(),
         meSeguem:(res[0].data||[]).map(function(x){return x.seguidor_id}),
-        recentes:res[1].data||[],ranking:res[2].data||[],
+        recentes:res[1].data||[],ranking:ordenarRanking(res[2].data||[]).slice(0,20),
         comuns:seguindoIds.length?(res[3].data||[]):[]
       });
       sugestoesEm=Date.now();sugestoesCarregado=true;
@@ -4295,7 +4314,7 @@ button{max-width:100%;min-width:0}
     if(!me)return;
     if(feedCarregado&&!force&&Date.now()-feedEm<30000)return;
     /* v145: feed guardado no aparelho aparece na hora; rede atualiza atras */
-    if(!feedCarregado){try{var fc=localStorage.getItem("cantaai_feed_v172_"+me.id);if(fc&&fc.length>50){$("feedLista").innerHTML=fc;observarMidias($("feedLista"))}}catch(e){}}
+    if(!feedCarregado){try{var fc=localStorage.getItem("cantaai_feed_v173_"+me.id);if(fc&&fc.length>50){$("feedLista").innerHTML=fc;observarMidias($("feedLista"))}}catch(e){}}
     if(!feedCarregado&&!$("feedLista").querySelector(".skel-post"))$("feedLista").innerHTML='<div class="post skel-post" aria-hidden="true"><div class="skel skel-avatar"></div><div class="skel skel-midia"></div><div class="skel skel-linha"></div></div>';
     await Promise.all([carregarSeguindo(),loadPerfis(false),loadMembros(false)]); /* v170: mencoes clicaveis ja na 1a pintura */
     var ids=[me.id].concat(Object.keys(seguindo).filter(function(uid){return !ehContaBarId(uid)}));
@@ -4310,7 +4329,7 @@ button{max-width:100%;min-width:0}
     await carregarInteracoes(r.data||[]);
     feedCarregado=true;feedEm=Date.now();$("feedLista").removeAttribute("aria-busy");
     var feedHtml=(r.data&&r.data.length)?r.data.map(postHtml).join(""):null;
-    if(feedHtml){$("feedLista").innerHTML=feedHtml;try{if(feedHtml.length<400000)localStorage.setItem("cantaai_feed_v172_"+me.id,feedHtml)}catch(e){}}
+    if(feedHtml){$("feedLista").innerHTML=feedHtml;try{if(feedHtml.length<400000)localStorage.setItem("cantaai_feed_v173_"+me.id,feedHtml)}catch(e){}}
     else $("feedLista").innerHTML='<section class="card"><p class="muted" style="margin:0">Ainda não há publicações por aqui. Siga outros cantores tocando no nome deles na fila ou no ranking, ou poste a primeira foto ou vídeo acima! 📸</p></section>';
     observarMidias($("feedLista"));
     aplicarRolagemRestaurada("janela");
@@ -4820,7 +4839,7 @@ button{max-width:100%;min-width:0}
   async function loadBadge(){
     if(!me){atualizarBadge(0);return}
     try{
-      var r=await sb.from("notificacoes").select("tipo,lida").eq("user_id",me.id).eq("lida",false).limit(100);
+      var r=await sb.from("notificacoes").select("tipo,lida").eq("user_id",me.id).neq("tipo","direct").eq("lida",false).limit(100);
       if(r.error){atualizarBadge(0);return}
       atualizarBadge(contarBadge(r.data||[]));
     }catch(e){atualizarBadge(0)}
@@ -4904,7 +4923,7 @@ button{max-width:100%;min-width:0}
       await loadMembros(false);
       var r=await sb.from("notificacoes").select("id,tipo,ator_id,publicacao_id,lida,criado_em").eq("user_id",me.id).order("criado_em",{ascending:false}).limit(50);
       if(r.error)throw r.error;
-      var notifs=r.data||[];
+      var notifs=(r.data||[]).filter(function(n){return n.tipo!=="direct"});
       var h="";
       if(notifs.length)
         h+='<div class="notif-toolbar"><span class="muted">Deslize uma notificação para o lado para apagar.</span>'
@@ -4925,7 +4944,67 @@ button{max-width:100%;min-width:0}
       $("notifLista").innerHTML='<section class="card"><p class="muted" style="margin:0">'+(semTabelaSocial(e)?"As notificações ainda não foram ativadas no banco. Peça ao organizador para rodar o arquivo seguir-direto.sql no Supabase.":"Não consegui carregar as notificações agora.")+'</p></section>';
     }
   }
-  $("sininho").addEventListener("click",abrirNotificacoes);
+
+  /* ---------- v173: push no celular (Web Push, app fechado) ---------- */
+  function pushStatus(txt,btnTxt,btnOff){
+    var s=$("pushCelularStatus"),b=$("pushCelularBtn");if(!s||!b)return;
+    s.textContent=txt;if(btnTxt)b.innerHTML='<svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg> '+btnTxt;
+    b.disabled=!!btnOff;
+  }
+  function chavePushBytes(b64){
+    var pad="=".repeat((4-b64.length%4)%4),raw=atob((b64+pad).replace(/-/g,"+").replace(/_/g,"/")),out=new Uint8Array(raw.length);
+    for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;
+  }
+  async function atualizarPushStatus(){
+    if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
+      pushStatus("Este aparelho/navegador não aceita notificação com o app fechado. No iPhone, instale o CantaAí na tela inicial primeiro.","Indisponível neste aparelho",true);return;
+    }
+    if(Notification.permission==="denied"){
+      pushStatus("As notificações estão bloqueadas nas configurações do celular para o CantaAí. Libere lá e volte aqui.","Bloqueado no celular",true);return;
+    }
+    try{
+      var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+      if(sub&&Notification.permission==="granted")pushStatus("Ativado neste celular. Você recebe os avisos mesmo com o app fechado.","Desativar neste celular",false);
+      else pushStatus("Ative para receber os avisos mesmo com o app fechado.","Ativar notificações no celular",false);
+    }catch(e){pushStatus("Ative para receber os avisos mesmo com o app fechado.","Ativar notificações no celular",false)}
+  }
+  async function alternarPushCelular(){
+    if(!me)return;
+    if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){atualizarPushStatus();return}
+    try{
+      var reg=await navigator.serviceWorker.ready,atual=await reg.pushManager.getSubscription();
+      if(atual&&Notification.permission==="granted"){
+        pushStatus("Desativando…","Aguarde",true);
+        await sb.from("push_assinaturas").delete().eq("endpoint",atual.endpoint).eq("user_id",me.id);
+        await atual.unsubscribe();atualizarPushStatus();return;
+      }
+      pushStatus("Pedindo permissão ao celular…","Aguarde",true);
+      var perm=await Notification.requestPermission();
+      if(perm!=="granted"){atualizarPushStatus();return}
+      pushStatus("Ativando neste celular…","Aguarde",true);
+      var r=await sb.functions.invoke("push-celular",{body:{acao:"chave"}});
+      if(r.error||!r.data||!r.data.chavePublica)throw new Error("chave");
+      var sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:chavePushBytes(r.data.chavePublica)});
+      var j=sub.toJSON();
+      var up=await sb.from("push_assinaturas").upsert({user_id:me.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_agent:navigator.userAgent.slice(0,200),atualizado_em:new Date().toISOString()},{onConflict:"endpoint"});
+      if(up.error)throw up.error;
+      pushStatus("Ativado neste celular. Você recebe os avisos mesmo com o app fechado.","Desativar neste celular",false);
+    }catch(e){
+      pushStatus("Não consegui ativar agora. Confira se o SQL e a função push-celular foram publicados no Supabase e tente de novo.","Ativar notificações no celular",false);
+    }
+  }
+  if($("pushCelularBtn"))$("pushCelularBtn").addEventListener("click",alternarPushCelular);
+  /* toque na notificacao do celular abre a tela certa */
+  (function(){
+    var destino=location.hash==="#direct"?"direct":location.hash==="#notificacoes"?"notif":null;
+    if(!destino)return;
+    var tentativas=0,t=setInterval(function(){
+      tentativas++;
+      if(me){clearInterval(t);if(destino==="direct")navIr({tipo:"direct"});else abrirNotificacoes()}
+      else if(tentativas>40)clearInterval(t);
+    },500);
+  })();
+  $("sininho").addEventListener("click",function(){abrirNotificacoes();atualizarPushStatus()});
   $("notifVoltar").addEventListener("click",navVoltar);
   $("storyCompartilhar").addEventListener("click",compartilharPreviewStory);
   $("storyBaixar").addEventListener("click",baixarPreviewStory);

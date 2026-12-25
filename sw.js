@@ -1,4 +1,4 @@
-var C = "cantaai-v172";
+var C = "cantaai-v176";
 var ARQUIVOS = ["app.html", "tv.html", "admin.html", "jurado1.webp", "jurado2.webp", "jurado3.webp", "jurado4.webp", "jurado5.webp", "jurado6.webp", "jurado7.webp", "jurado8.webp", "icon-192.png", "logo-cantaai.png", "stories-btn.png", "tv-192.png", "adm-192.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(C).then(function (c) {
@@ -38,4 +38,35 @@ self.addEventListener("fetch", function (e) {
       return caches.match("app.html");
     });
   }));
+});
+
+// v173: notificacao no celular com o app fechado (Web Push)
+self.addEventListener("push", function (e) {
+  var dados = { titulo: "CantaAí Karaokê", texto: "Você tem uma novidade no CantaAí.", url: "app.html#notificacoes" };
+  try { if (e.data) dados = Object.assign(dados, e.data.json()); } catch (err) {}
+  e.waitUntil(self.registration.showNotification(dados.titulo || "CantaAí Karaokê", {
+    body: dados.texto || "",
+    icon: "icon-192.png",
+    badge: "icon-192.png",
+    tag: dados.tag || "cantaai",
+    renotify: true,
+    data: { url: dados.url || "app.html#notificacoes" }
+  }));
+});
+self.addEventListener("notificationclick", function (e) {
+  e.notification.close();
+  var destino = new URL((e.notification.data && e.notification.data.url) || "app.html#notificacoes", self.registration.scope).href;
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (lista) {
+    for (var i = 0; i < lista.length; i++) {
+      if (lista[i].url.indexOf("app.html") !== -1 && "focus" in lista[i]) {
+        if ("navigate" in lista[i]) lista[i].navigate(destino).catch(function () {});
+        return lista[i].focus();
+      }
+    }
+    return clients.openWindow(destino);
+  }));
+});
+self.addEventListener("pushsubscriptionchange", function (e) {
+  // assinatura trocou/expirou: o app renova ao abrir o sininho e tocar em ativar
+  e.waitUntil(Promise.resolve());
 });

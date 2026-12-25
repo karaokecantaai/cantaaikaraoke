@@ -93,23 +93,28 @@ ol small{display:block;color:var(--muted)}
 #rk .rm{font-weight:800;font-size:clamp(.95rem,2vh,1.2rem);color:var(--accent)}
 #rk .vazio{color:var(--muted);display:block}
 #bolhas{--bs:1;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}
-/* v168: emojis dinamicos rapidos que somem tipo fumaca conforme sobem.
+/* v174: emojis igual ao prototipo do celular (aprovado 2026-12-24):
+   sem bolha colorida em volta, so o emoji subindo pela tela,
+   inclinando de leve e sumindo no topo. Frases continuam na pilula.
    Anti-travamento (tablet/telao): animacao so transform/opacity (GPU),
-   sem blur/filter animado (repaint caro), uma nevoa leve por emoji,
-   will-change contido e limite menor de simultaneos. */
-.bolha{position:absolute;bottom:-25vh;display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;border:3px solid transparent;background:linear-gradient(rgba(22,0,7,.85),rgba(22,0,7,.85)) padding-box,var(--rainbow) border-box;font-size:calc(2.6vw*var(--bs)*var(--tam,1));line-height:1;contain:layout paint;backface-visibility:hidden;will-change:transform,opacity;animation:subirFumaca 3.5s ease-in forwards}
-.bolha::before{content:"";position:absolute;inset:-16%;border-radius:50%;background:radial-gradient(circle,rgba(235,225,230,.45) 0%,rgba(200,185,195,.22) 45%,transparent 72%);opacity:0;pointer-events:none;will-change:transform,opacity;animation:nevoaFumaca var(--fumaca-dur,1.7s) ease-out forwards;animation-delay:var(--fumaca-em,1.9s)}
-.bolha.frase{width:auto;height:auto;border-radius:999px;padding:.35em .85em;font-size:calc(2.2vw*var(--bs)*var(--tam,1));font-weight:800;color:#fff;white-space:nowrap;max-width:88vw;animation-name:subirFrase}
-.bolha.frase::before{display:none}
-@keyframes subirFumaca{
-0%{transform:translate3d(0,0,0) scale(.65) rotate(calc(var(--rot,8deg)*-.7));opacity:0}
-7%{opacity:var(--op,1);transform:translate3d(calc(var(--dx1,2vw)*.4),-7vh,0) scale(1) rotate(0deg)}
-28%{transform:translate3d(var(--dx1,2vw),-30vh,0) scale(1.03) rotate(var(--rot,8deg));opacity:var(--op,1)}
-50%{transform:translate3d(var(--dx2,-3vw),-52vh,0) scale(1.1) rotate(calc(var(--rot,8deg)*-.8));opacity:calc(var(--op,1)*.88)}
-70%{transform:translate3d(var(--dx3,2vw),-73vh,0) scale(1.22) rotate(calc(var(--rot,8deg)*.6));opacity:calc(var(--op,1)*.55)}
-86%{transform:translate3d(calc(var(--dx3,2vw)*1.25),-90vh,0) scale(1.4) rotate(calc(var(--rot,8deg)*-.4));opacity:calc(var(--op,1)*.26)}
-100%{transform:translate3d(var(--dx4,0vw),-112vh,0) scale(1.62) rotate(0deg);opacity:0}}
-@keyframes nevoaFumaca{0%{opacity:0;transform:scale(.6) translate3d(0,8%,0)}35%{opacity:.8}100%{opacity:0;transform:scale(1.75) translate3d(0,-42%,0)}}
+   sem blur/filter animado, limite de simultaneos mantido. */
+.bolha{position:absolute;bottom:-18vh;display:grid;place-items:center;font-size:calc(3.4vw*var(--bs)*var(--tam,1));line-height:1;text-shadow:0 2px 10px rgba(0,0,0,.35);contain:layout paint;backface-visibility:hidden;will-change:transform,opacity;animation:subirOrganico 3.8s cubic-bezier(.22,.61,.36,1) forwards}
+.bolha .emo{display:block;will-change:transform,opacity}
+.bolha:not(.frase)::after{content:"";position:absolute;left:50%;top:50%;width:1.15em;height:1.15em;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.34) 0%,rgba(255,255,255,.16) 42%,rgba(255,255,255,0) 72%);opacity:0;transform:translate(-50%,-50%) scale(.45);will-change:transform,opacity;animation:fumacaTopo calc(var(--dur,3.8s)*.34) ease-out calc(var(--dur,3.8s)*.66 + var(--atraso,0s)) forwards;pointer-events:none}
+.bolha.frase{border-radius:999px;border:3px solid transparent;background:linear-gradient(rgba(22,0,7,.85),rgba(22,0,7,.85)) padding-box,var(--rainbow) border-box;padding:.35em .85em;font-size:calc(2.2vw*var(--bs)*var(--tam,1));font-weight:800;color:#fff;white-space:nowrap;max-width:88vw;text-shadow:none;animation-name:subirFrase}
+@keyframes subirOrganico{
+0%{transform:translate3d(0,0,0) scale(.55) rotate(calc(var(--rot,6deg)*-.8));opacity:0}
+7%{opacity:var(--op,1);transform:translate3d(calc(var(--dx1,2vw)*.25),-6vh,0) scale(1.18) rotate(calc(var(--rot,6deg)*.35))}
+14%{transform:translate3d(calc(var(--dx1,2vw)*.55),-15vh,0) scale(.98) rotate(calc(var(--rot,6deg)*-.25));opacity:var(--op,1)}
+32%{transform:translate3d(var(--dx1,2vw),-36vh,0) scale(1.03) rotate(var(--rot,6deg));opacity:var(--op,1)}
+50%{transform:translate3d(var(--dx2,-3vw),-55vh,0) scale(1.06) rotate(calc(var(--rot,6deg)*-.75));opacity:calc(var(--op,1)*.96)}
+68%{transform:translate3d(var(--dx3,2vw),-74vh,0) scale(1.12) rotate(calc(var(--rot,6deg)*.45));opacity:calc(var(--op,1)*.78)}
+84%{transform:translate3d(calc((var(--dx3,2vw) + var(--dx4,0vw))*.5),-91vh,0) scale(1.32) rotate(calc(var(--rot,6deg)*-.2));opacity:calc(var(--op,1)*.38)}
+100%{transform:translate3d(var(--dx4,0vw),-108vh,0) scale(1.62) rotate(0deg);opacity:0}}
+@keyframes fumacaTopo{
+0%{opacity:0;transform:translate(-50%,-42%) scale(.45)}
+28%{opacity:.5}
+100%{opacity:0;transform:translate(-50%,-118%) scale(2.35)}}
 @keyframes subirFrase{
 0%{transform:translate3d(0,0,0) scale(.8) rotate(calc(var(--rot,4deg)*-.6));opacity:0}
 8%{opacity:1;transform:translate3d(calc(var(--dx1,1.5vw)*.4),-7vh,0) scale(1) rotate(0deg)}
@@ -720,11 +725,24 @@ ol small{display:block;color:var(--muted)}
       loadPerfis(false).then(function(){if(perfisEm!==antes){sideSig="";rankSig="";renderSide();loadRank(true);if(gap)renderGap(nextWaiting())}});
     }finally{loadBusy=false;if(loadQueued){loadQueued=false;scheduleLoad()}}
   }
+  /* v175: desempate do ranking = quantidade de músicas cantadas.
+     Maior média primeiro; empatou, mais músicas na frente; empatou
+     também, mantém a ordem anterior (posição que veio do banco). */
+  function ordenarRanking(rows){
+    return (rows||[]).map(function(x,i){return {x:x,i:i}}).sort(function(a,b){
+      var ma=Number(a.x.media)||0,mb=Number(b.x.media)||0;
+      if(mb!==ma)return mb-ma;
+      var aa=Number(a.x.apresentacoes)||0,ab=Number(b.x.apresentacoes)||0;
+      if(ab!==aa)return ab-aa;
+      var pa=Number(a.x.posicao)||a.i+1,pb=Number(b.x.posicao)||b.i+1;
+      return pa!==pb?pa-pb:a.i-b.i;
+    }).map(function(o,i){o.x.posicao=i+1;return o.x});
+  }
   var rankData=[],rankSig="",rankAt=0;
   async function loadRank(force){
     if(!force&&Date.now()-rankAt<8000)return;
     rankAt=Date.now();
-    var r=await sb.from("ranking").select("*").order("posicao").limit(10).eq("venue_id",localAtual.id);
+    var r=await sb.from("ranking").select("*").order("posicao").limit(100).eq("venue_id",localAtual.id); if(!r.error&&r.data)r.data=ordenarRanking(r.data).slice(0,10);
     if(r.error)return;
     var sig=(r.data||[]).map(function(x){return x.posicao+":"+(x.user_id||x.nome)+":"+x.apresentacoes+":"+(x.media==null?"":x.media)}).join("|")+"#"+perfisEm;
     if(sig===rankSig)return;rankSig=sig;
@@ -995,9 +1013,10 @@ ol small{display:block;color:var(--muted)}
     try{localStorage.setItem("cantaai_bs",String(bs))}catch(e){}
   }
   setBs(bs);
-  /* v168: trajetoria curva propria por reacao + dissipacao em fumaca, subida rapida.
-     Limite de simultaneos e limpeza garantida p/ nao travar o telao. */
-  var BOLHAS_MAX=10; /* v168: menos simultaneos = mais leve no tablet */
+  /* v176: emojis organicos aprovados — layout original intocado.
+     Posicoes/tempos variados, balanco proprio, laterais e fumaca no topo.
+     Performance: transform/opacity, sem blur animado, maximo 12 simultaneos. */
+  var BOLHAS_MAX=12, ultimaBolha=0, rajada=0;
   function preparaBolha(b,dur){
     function vw(v){return v.toFixed(2)+"vw"}
     var amp=1.6+Math.random()*3.6, sinal=Math.random()<0.5?-1:1;
@@ -1005,21 +1024,26 @@ ol small{display:block;color:var(--muted)}
     b.style.setProperty("--dx2",vw(-sinal*amp*(0.7+Math.random()*0.8)));
     b.style.setProperty("--dx3",vw(sinal*amp*(0.4+Math.random()*0.9)));
     b.style.setProperty("--dx4",vw((Math.random()-0.5)*amp*1.6));
-    b.style.setProperty("--rot",((Math.random()*20)-10).toFixed(1)+"deg");
+    b.style.setProperty("--rot",((Math.random()*14)-7).toFixed(1)+"deg"); /* v174: inclinacao leve */
     b.style.setProperty("--tam",(Math.random()<0.16?1.28+Math.random()*0.25:0.78+Math.random()*0.42).toFixed(2));
     b.style.setProperty("--op",(0.82+Math.random()*0.18).toFixed(2));
-    b.style.setProperty("--fumaca-em",(dur*0.52).toFixed(2)+"s");
-    b.style.setProperty("--fumaca-dur",(dur*0.48).toFixed(2)+"s");
+    var agora=Date.now();rajada=(agora-ultimaBolha<420)?Math.min(rajada+1,5):0;ultimaBolha=agora;
+    var atraso=rajada*(0.09+Math.random()*0.1)+Math.random()*0.16;
+    b.style.setProperty("--dur",dur.toFixed(2)+"s");
+    b.style.setProperty("--atraso",atraso.toFixed(2)+"s");
     b.style.animationDuration=dur.toFixed(2)+"s";
+    b.style.animationDelay=atraso.toFixed(2)+"s";
     var limpa=function(){if(b.parentNode)b.remove()};
     b.addEventListener("animationend",function(e){if(e.target===b)limpa()});
-    setTimeout(limpa,(dur+0.6)*1000);
+    setTimeout(limpa,(dur+atraso+0.7)*1000);
   }
   function bolha(t){
     var box=$("bolhas");if(!box||box.children.length>=BOLHAS_MAX)return;
-    var b=document.createElement("div");b.className="bolha";b.textContent=t;
-    b.style.left=(3+Math.random()*86)+"%";
-    preparaBolha(b,2.8+Math.random()*1.4); /* v168: 2,8-4,2s (antes 5,6-9s) */
+    var b=document.createElement("div");b.className="bolha";
+    var emo=document.createElement("span");emo.className="emo";emo.textContent=t;b.appendChild(emo);
+    var zona=Math.random();
+    b.style.left=(zona<0.42?2+Math.random()*22:zona<0.88?60+Math.random()*29:28+Math.random()*26)+"%";
+    preparaBolha(b,3.4+Math.random()*1.7); /* v176: 3,4-5,1s organico */
     box.appendChild(b);
   }
   function bolhaFrase(t){
