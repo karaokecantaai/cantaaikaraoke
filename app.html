@@ -903,7 +903,7 @@ button{max-width:100%;min-width:0}
           <label class="pub-nativo" for="pubVideoInput" aria-label="Gravar vídeo" title="Gravar vídeo"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-video"></use></svg></label>
           <label class="pub-nativo" for="pubArquivo" aria-label="Escolher da galeria" title="Galeria"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-image"></use></svg></label>
         </div>
-        <span class="pub-versao" aria-label="Versão v179">v179</span>
+        <span class="pub-versao" aria-label="Versão v182">v182</span>
         <input id="pubFotoInput" class="pub-input-oculto" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
         <input id="pubVideoInput" class="pub-input-oculto" type="file" accept="video/mp4,video/webm" capture="environment" tabindex="-1" aria-hidden="true">
         <input id="pubArquivo" class="pub-input-oculto" type="file" accept="image/*,video/mp4,video/webm" tabindex="-1" aria-hidden="true">
@@ -1260,7 +1260,7 @@ button{max-width:100%;min-width:0}
     rest("/rest/v1/ranking?select=posicao,nome,media,apresentacoes&venue_id=eq."+encodeURIComponent(adminSel.id)+"&order=posicao.asc&limit=100")]);
    var rows=res[0].status==="fulfilled"&&Array.isArray(res[0].value)?res[0].value:[];
    var rk=res[1].status==="fulfilled"&&Array.isArray(res[1].value)?res[1].value:[];
-   rk=rk.map(function(x,i){return{x:x,i:i}}).sort(function(a,b){var ma=Number(a.x.media)||0,mb=Number(b.x.media)||0;if(mb!==ma)return mb-ma;var aa=Number(a.x.apresentacoes)||0,ab=Number(b.x.apresentacoes)||0;if(ab!==aa)return ab-aa;return (Number(a.x.posicao)||a.i+1)-(Number(b.x.posicao)||b.i+1)||a.i-b.i}).map(function(o){return o.x}).slice(0,10); /* v175 desempate músicas */
+   rk=rk.map(function(x,i){return{x:x,i:i}}).sort(function(a,b){var ma=Number((Number(a.x.media)||0).toFixed(1)),mb=Number((Number(b.x.media)||0).toFixed(1));if(mb!==ma)return mb-ma;var aa=Number(a.x.apresentacoes)||0,ab=Number(b.x.apresentacoes)||0;if(ab!==aa)return ab-aa;return (Number(a.x.posicao)||a.i+1)-(Number(b.x.posicao)||b.i+1)||a.i-b.i}).map(function(o){return o.x}).slice(0,10); /* v182 desempate: média 1 casa, depois músicas */
    function item(r,tag){return '<div style="margin-top:10px"><strong>'+esc(r.musica||"Música")+'</strong>'+(tag?' <span class="acesso-pill aprovado">'+tag+'</span>':"")
     +(r.nome?'<div class="muted">'+esc(r.nome)+'</div>':"")
     +'<div class="acesso-acoes">'+(r.status==="cantando"
@@ -1822,12 +1822,15 @@ button{max-width:100%;min-width:0}
   });
   function filaDoLocal(){return sb.from("fila").select("*").order("ordem").eq("venue_id",localAtual.id)}
   async function filaQuery(){return await filaDoLocal()}
-  /* v175: desempate do ranking = quantidade de músicas cantadas.
-     Maior média primeiro; empatou, mais músicas na frente; empatou
-     também, mantém a ordem anterior (posição que veio do banco). */
+  /* v182: desempate do ranking = quantidade de músicas cantadas.
+     Maior média ARREDONDADA em 1 casa (a que aparece na tela) primeiro;
+     empatou na média exibida, mais músicas na frente; empatou também,
+     mantém a ordem anterior (posição que veio do banco). Antes a
+     comparação usava a média crua, com casas ocultas: 9,44 ficava
+     acima de 9,38 mesmo os dois aparecendo 9,4. */
   function ordenarRanking(rows){
     return (rows||[]).map(function(x,i){return {x:x,i:i}}).sort(function(a,b){
-      var ma=Number(a.x.media)||0,mb=Number(b.x.media)||0;
+      var ma=Number((Number(a.x.media)||0).toFixed(1)),mb=Number((Number(b.x.media)||0).toFixed(1));
       if(mb!==ma)return mb-ma;
       var aa=Number(a.x.apresentacoes)||0,ab=Number(b.x.apresentacoes)||0;
       if(ab!==aa)return ab-aa;
@@ -2321,7 +2324,7 @@ button{max-width:100%;min-width:0}
   });
   var rankEm=0,rankBusy=false;
   async function loadRank(force){
-    if(rankBusy||(!force&&rankEm&&Date.now()-rankEm<10000))return; // nao repete a mesma consulta em rajada
+    if(rankBusy||(!force&&rankEm&&Date.now()-rankEm<3000))return; // nao repete a mesma consulta em rajada
     rankBusy=true;
     var r=await rankingQuery(100);
     rankBusy=false;
@@ -4719,13 +4722,14 @@ button{max-width:100%;min-width:0}
     if(bUser&&bUser.getAttribute("data-user")){abrirPerfil(bUser.getAttribute("data-user"));return}
     var bSeguir=e.target.closest("[data-seguir]");
     if(bSeguir&&me){
-      var uid=bSeguir.getAttribute("data-seguir");bSeguir.disabled=true;
+      var uid=bSeguir.getAttribute("data-seguir");
       var eraSeguindo=!!seguindo[uid];
+      if(eraSeguindo)delete seguindo[uid];else seguindo[uid]=true;
+      atualizarBotoesSeguir(uid);renderMembros(); // otimista: responde no toque
       try{
-        if(seguindo[uid]){ // mesmo botao: deixa de seguir
+        if(eraSeguindo){ // mesmo botao: deixa de seguir
           var rd=await sb.from("seguidores").delete().eq("seguidor_id",me.id).eq("seguido_id",uid);
           if(rd.error)throw rd.error;
-          delete seguindo[uid];
         }else{ // seguir direto, sem aprovacao: entra aceito na hora
           var ri=await sb.from("seguidores").insert({seguidor_id:me.id,seguido_id:uid,status:"aceito"});
           if(ri.error&&/duplicate|23505/i.test(((ri.error.message)||"")+" "+((ri.error.code)||""))){
@@ -4753,10 +4757,11 @@ button{max-width:100%;min-width:0}
         if(perfilAbertoId===uid&&!$("perfilOverlay").hidden)abrirPerfil(uid,true); // publicacoes liberam/travam na hora
         renderMembros();
       }catch(err){
+        if(eraSeguindo)seguindo[uid]=true;else delete seguindo[uid];
         bSeguir.textContent="Tente de novo";
         setTimeout(function(){atualizarBotoesSeguir(uid);renderMembros();if(listaAtual)renderListaAmizade()},1600);
       }
-      bSeguir.disabled=false;return;
+      return;
     }
     var bStory=e.target.closest("[data-story]");
     if(bStory&&me){compartilharStory(postsPorId[Number(bStory.getAttribute("data-story"))],bStory);return}
@@ -4764,19 +4769,18 @@ button{max-width:100%;min-width:0}
     if(bCurtir&&me){
       var pid=Number(bCurtir.getAttribute("data-curtir"));
       var cur=curtidasPorPost[pid]||{total:0,eu:false};
-      bCurtir.disabled=true;
+      var curAntes={total:cur.total,eu:cur.eu};
+      cur.eu=!cur.eu;cur.total=Math.max(0,cur.total+(cur.eu?1:-1));
+      curtidasPorPost[pid]=cur;atualizarPost(pid); // otimista: responde no toque
       try{
-        if(cur.eu){
+        if(curAntes.eu){
           var rdc=await sb.from("curtidas").delete().eq("publicacao_id",pid).eq("user_id",me.id);
           if(rdc.error)throw rdc.error;
-          cur.eu=false;cur.total=Math.max(0,cur.total-1);
         }else{
           var ric=await sb.from("curtidas").insert({publicacao_id:pid,user_id:me.id});
-          if(ric.error)throw ric.error;
-          cur.eu=true;cur.total++;
+          if(ric.error&&!/duplicate|23505/i.test(((ric.error.message)||"")+" "+((ric.error.code)||"")))throw ric.error;
         }
-        curtidasPorPost[pid]=cur;atualizarPost(pid);
-      }catch(err){bCurtir.disabled=false}
+      }catch(err){curtidasPorPost[pid]=curAntes;atualizarPost(pid)}
       return;
     }
     var bVer=e.target.closest("[data-vercomentarios]");
@@ -4920,10 +4924,11 @@ button{max-width:100%;min-width:0}
     if(topo&&topo.tipo==="notif"&&!$("notifOverlay").hidden){renderNotificacoes();return}
     navIr({tipo:"notif"});
   }
-  async function renderNotificacoes(){
+  async function renderNotificacoes(silencioso){
     $("notifOverlay").hidden=false;
-    if(!navRestaurando)$("notifOverlay").scrollTop=0;
-    $("notifLista").innerHTML='<p class="muted">Carregando…</p>';
+    var rolagemAntes=$("notifOverlay").scrollTop;
+    if(!navRestaurando&&!silencioso)$("notifOverlay").scrollTop=0;
+    if(!silencioso)$("notifLista").innerHTML='<p class="muted">Carregando…</p>';
     try{
       await loadMembros(false);
       var r=await sb.from("notificacoes").select("id,tipo,ator_id,publicacao_id,lida,criado_em").eq("user_id",me.id).order("criado_em",{ascending:false}).limit(50);
@@ -4941,12 +4946,12 @@ button{max-width:100%;min-width:0}
           }).join("");
       $("notifLista").innerHTML=h||'<section class="card"><p class="muted" style="margin:0">Nenhuma notificação por aqui. Quando alguém começar a seguir você ou postar no feed, aparece aqui. 🔔</p></section>';
       ligarArrastoNotif();
-      aplicarRolagemRestaurada("notif");
+      if(silencioso)$("notifOverlay").scrollTop=rolagemAntes;else aplicarRolagemRestaurada("notif");
       // abrir a lista marca como lidas e zera o numero do sininho
       await sb.from("notificacoes").update({lida:true}).eq("user_id",me.id).eq("lida",false);
       atualizarBadge(0);
     }catch(e){
-      $("notifLista").innerHTML='<section class="card"><p class="muted" style="margin:0">'+(semTabelaSocial(e)?"As notificações ainda não foram ativadas no banco. Peça ao organizador para rodar o arquivo seguir-direto.sql no Supabase.":"Não consegui carregar as notificações agora.")+'</p></section>';
+      if(!silencioso)$("notifLista").innerHTML='<section class="card"><p class="muted" style="margin:0">'+(semTabelaSocial(e)?"As notificações ainda não foram ativadas no banco. Peça ao organizador para rodar o arquivo seguir-direto.sql no Supabase.":"Não consegui carregar as notificações agora.")+'</p></section>';
     }
   }
 
@@ -5020,9 +5025,151 @@ button{max-width:100%;min-width:0}
   $("storyFechar").addEventListener("click",navVoltar);
   $("lupaMembros").addEventListener("click",abrirMembros);
   $("membrosVoltar").addEventListener("click",navVoltar);
-  $("buscaMembros").addEventListener("input",debounce(renderMembros,140));
-  setInterval(function(){if(me&&!document.hidden){loadBadge();loadDirectBadge()}},60000);
+  var buscaMembrosRefreshEm=0;
+  $("buscaMembros").addEventListener("input",function(){
+    renderMembros(); // cache local: resultado enquanto digita, sem esperar rede
+    if(me&&Date.now()-sugestoesEm>15000&&Date.now()-buscaMembrosRefreshEm>15000){buscaMembrosRefreshEm=Date.now();loadSugestoes(true)}
+  });
+  /* v180: notificacoes instantaneas (Realtime) + fallback curto.
+     Antes: badge so a cada 60s e lista so ao abrir -> precisava atualizar a pagina.
+     Precisa do SQL notificacoes-instantaneas-v180.sql (publicacao realtime);
+     sem ele o canal nao entrega e vale o fallback de 10s abaixo. */
+  var notifRealtimeCanal=null,notifRealtimeUid=null,notifRealtimeOk=false,notifRealtimeTimer=null;
+  function notifMudou(payload){
+    var novo=payload&&payload.new,velho=payload&&payload.old;
+    if(novo&&novo.tipo==="direct")return; // direct tem badge proprio
+    if(payload&&payload.eventType==="UPDATE"&&novo&&novo.lida){loadBadge();return} // marcar lida nao redesenha (evita loop)
+    clearTimeout(notifRealtimeTimer);
+    notifRealtimeTimer=setTimeout(function(){
+      loadBadge();
+      if(me&&!$("notifOverlay").hidden&&!document.querySelector(".notif-swipe.saindo"))renderNotificacoes(true);
+    },300);
+  }
+  function ligarNotifRealtime(){
+    if(!sb.channel)return;
+    if(!me){ // saiu: fecha canal do usuario anterior
+      if(notifRealtimeCanal){try{sb.removeChannel(notifRealtimeCanal)}catch(e){}notifRealtimeCanal=null;notifRealtimeUid=null;notifRealtimeOk=false}
+      return;
+    }
+    if(notifRealtimeCanal&&notifRealtimeUid===me.id)return;
+    if(notifRealtimeCanal){try{sb.removeChannel(notifRealtimeCanal)}catch(e){}notifRealtimeCanal=null;notifRealtimeOk=false}
+    notifRealtimeUid=me.id;
+    try{
+      notifRealtimeCanal=sb.channel("notificacoes-"+me.id)
+        .on("postgres_changes",{event:"INSERT",schema:"public",table:"notificacoes",filter:"user_id=eq."+me.id},notifMudou)
+        .on("postgres_changes",{event:"UPDATE",schema:"public",table:"notificacoes",filter:"user_id=eq."+me.id},notifMudou)
+        .on("postgres_changes",{event:"DELETE",schema:"public",table:"notificacoes",filter:"user_id=eq."+me.id},notifMudou)
+        .subscribe(function(status){
+          notifRealtimeOk=(status==="SUBSCRIBED");
+          if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
+            var canal=notifRealtimeCanal;notifRealtimeCanal=null;notifRealtimeUid=null;
+            if(canal){try{sb.removeChannel(canal)}catch(e){}}
+            setTimeout(ligarNotifRealtime,5000); // tenta de novo; enquanto isso vale o fallback
+          }
+        });
+    }catch(e){notifRealtimeCanal=null;notifRealtimeUid=null;notifRealtimeOk=false}
+  }
+  setInterval(ligarNotifRealtime,3000);
+  document.addEventListener("visibilitychange",function(){if(me&&!document.hidden){loadBadge();ligarNotifRealtime()}});
+  window.addEventListener("focus",function(){if(me)loadBadge()});
+  var notifPollTick=0;
+  setInterval(function(){
+    if(!me||document.hidden)return;
+    notifPollTick++;
+    loadDirectBadge();
+    if(notifRealtimeOk&&notifPollTick%6!==0)return; // realtime de pe: so conferencia a cada 60s
+    loadBadge(); // fallback: 10s sem realtime
+    if(!notifRealtimeOk&&!$("notifOverlay").hidden&&!document.querySelector(".notif-swipe.saindo"))renderNotificacoes(true);
+  },10000);
 
+
+
+  /* v181: app instantaneo geral (Realtime) + fallback curto.
+     Feed/curtidas/comentarios, seguidores, perfis (membro novo), eventos
+     e favoritos atualizam sem atualizar a pagina. Fila/pedidos, Direct,
+     acessos e notificacoes ja tinham canal proprio. Precisa do SQL
+     app-instantaneo-v181.sql; sem ele vale o fallback de 15s abaixo.
+     Tabelas sociais ja sao legiveis por quem esta logado (mesma regra do
+     Feed); favoritos filtrado pelo proprio usuario. Votos NAO entram
+     (votacao anonima): ranking atualiza via pedidos + conferencia. */
+  var appRtCanal=null,appRtUid=null,appRtOk=false,appRtTimers={};
+  function appRtDebounce(chave,fn,ms){clearTimeout(appRtTimers[chave]);appRtTimers[chave]=setTimeout(fn,ms||400)}
+  function feedOcupado(){
+    var ae=document.activeElement;
+    if(ae&&ae.closest&&ae.closest("#feedLista")&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA"))return true;
+    var vids=document.querySelectorAll("#feedLista video");
+    for(var i=0;i<vids.length;i++)if(!vids[i].paused&&!vids[i].ended)return true;
+    return false;
+  }
+  function atualizarFeedRt(){
+    feedEm=0;
+    if(document.hidden||abaAtual!=="feed")return; // proxima abertura ja vem fresca
+    if(feedOcupado()){appRtDebounce("feed",atualizarFeedRt,5000);return} // nao interrompe video/comentario
+    var y=window.scrollY;
+    Promise.resolve(loadFeed(true)).then(function(){window.scrollTo(0,y)});
+  }
+  function socialMudou(){appRtDebounce("feed",atualizarFeedRt,400)}
+  function seguidoresMudou(){
+    appRtDebounce("seguidores",function(){
+      carregarSeguindo(true).then(function(){
+        renderMembros();feedEm=0;
+        if(abaAtual==="feed")atualizarFeedRt();
+      });
+      sugestoesEm=0;if(!$("membrosOverlay").hidden)loadSugestoes(true);
+    },400);
+  }
+  function perfisMudou(){
+    appRtDebounce("perfis",function(){
+      loadPerfis(true).then(function(){renderWho();renderNow();renderQueue();renderMembros()});
+      membrosEm=0;sugestoesEm=0;
+      if(!$("membrosOverlay").hidden)loadSugestoes(true);
+    },600);
+  }
+  function locaisMudou(){
+    appRtDebounce("locais",function(){
+      locaisCache=null;
+      var v=$("viewLocal");if(me&&v&&!v.hidden)pintaLocais();
+    },400);
+  }
+  function favoritosMudou(){appRtDebounce("favoritos",function(){if(me)loadFavoritos(true)},400)}
+  function ligarAppRealtime(){
+    if(!sb.channel)return;
+    if(!me){
+      if(appRtCanal){try{sb.removeChannel(appRtCanal)}catch(e){}appRtCanal=null;appRtUid=null;appRtOk=false}
+      return;
+    }
+    if(appRtCanal&&appRtUid===me.id)return;
+    if(appRtCanal){try{sb.removeChannel(appRtCanal)}catch(e){}appRtCanal=null;appRtOk=false}
+    appRtUid=me.id;
+    try{
+      appRtCanal=sb.channel("app-instantaneo-"+me.id)
+        .on("postgres_changes",{event:"*",schema:"public",table:"publicacoes"},socialMudou)
+        .on("postgres_changes",{event:"*",schema:"public",table:"curtidas"},socialMudou)
+        .on("postgres_changes",{event:"*",schema:"public",table:"comentarios"},socialMudou)
+        .on("postgres_changes",{event:"*",schema:"public",table:"seguidores"},seguidoresMudou)
+        .on("postgres_changes",{event:"*",schema:"public",table:"perfis"},perfisMudou)
+        .on("postgres_changes",{event:"*",schema:"public",table:"locais"},locaisMudou)
+        .on("postgres_changes",{event:"*",schema:"public",table:"favoritos",filter:"user_id=eq."+me.id},favoritosMudou)
+        .subscribe(function(status){
+          appRtOk=(status==="SUBSCRIBED");
+          if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
+            var canal=appRtCanal;appRtCanal=null;appRtUid=null;
+            if(canal){try{sb.removeChannel(canal)}catch(e){}}
+            setTimeout(ligarAppRealtime,5000);
+          }
+        });
+    }catch(e){appRtCanal=null;appRtUid=null;appRtOk=false}
+  }
+  setInterval(ligarAppRealtime,3000);
+  document.addEventListener("visibilitychange",function(){
+    if(me&&!document.hidden){ligarAppRealtime();if(abaAtual==="feed")atualizarFeedRt()}
+  });
+  setInterval(function(){ // fallback so com canal caido e tela visivel
+    if(!me||document.hidden||appRtOk)return;
+    if(abaAtual==="feed")atualizarFeedRt();
+    if(!$("membrosOverlay").hidden)loadSugestoes(true);
+    var v=$("viewLocal");if(v&&!v.hidden){locaisCache=null;pintaLocais()}
+  },15000);
 
   /* ---------- Direct: conversas 1 a 1 (estilo Instagram) ---------- */
   var directConversas=[],conversaAbertaId=null,chatPollTimer=null,chatUltimaId=null,directSemTabela=false;
