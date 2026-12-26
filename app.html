@@ -208,6 +208,10 @@ label.btn{cursor:pointer;text-align:center}
 .notif-item .txt{flex:1;min-width:0;overflow-wrap:anywhere}
 .notif-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
 .notif-toolbar .muted{font-size:.85rem}
+.push-ativado-pill{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:.85rem;color:var(--muted)}
+.push-ativado-pill[hidden],#pushCelularCard[hidden]{display:none}
+.push-ativado-pill .ico-svg{width:15px;height:15px;vertical-align:-2px;margin-right:6px}
+.push-desativar{background:none;border:0;color:var(--muted);font:inherit;font-size:.82rem;text-decoration:underline;padding:2px 0;cursor:pointer;flex:none}
 .btn-apagar-tudo{border:1px solid #ff8a80;background:rgba(255,59,48,.16);color:#ffb3a7;border-radius:999px;padding:9px 16px;font-weight:800;flex:0 0 auto;cursor:pointer}
 .btn-apagar-tudo:disabled{opacity:.55}
 .notif-swipe{position:relative;border-radius:16px;margin-bottom:10px;overflow:hidden;transition:height .28s ease,margin .28s ease,opacity .28s ease}
@@ -899,7 +903,7 @@ button{max-width:100%;min-width:0}
           <label class="pub-nativo" for="pubVideoInput" aria-label="Gravar vídeo" title="Gravar vídeo"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-video"></use></svg></label>
           <label class="pub-nativo" for="pubArquivo" aria-label="Escolher da galeria" title="Galeria"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-image"></use></svg></label>
         </div>
-        <span class="pub-versao" aria-label="Versão v178">v178</span>
+        <span class="pub-versao" aria-label="Versão v179">v179</span>
         <input id="pubFotoInput" class="pub-input-oculto" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
         <input id="pubVideoInput" class="pub-input-oculto" type="file" accept="video/mp4,video/webm" capture="environment" tabindex="-1" aria-hidden="true">
         <input id="pubArquivo" class="pub-input-oculto" type="file" accept="image/*,video/mp4,video/webm" tabindex="-1" aria-hidden="true">
@@ -935,6 +939,7 @@ button{max-width:100%;min-width:0}
         <p class="muted" id="pushCelularStatus" style="margin:0 0 10px">Ative para receber os avisos mesmo com o app fechado.</p>
         <button type="button" class="btn" id="pushCelularBtn"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg> Ativar notificações no celular</button>
       </section>
+      <div class="push-ativado-pill" id="pushAtivadoPill" hidden><span><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg>Notificações ativadas neste celular</span><button type="button" class="push-desativar" id="pushDesativarBtn">Desativar</button></div>
       <div id="notifLista"><p class="muted">Carregando…</p></div>
     </div>
   </div>
@@ -4946,8 +4951,11 @@ button{max-width:100%;min-width:0}
   }
 
   /* ---------- v173: push no celular (Web Push, app fechado) ---------- */
-  function pushStatus(txt,btnTxt,btnOff){
-    var s=$("pushCelularStatus"),b=$("pushCelularBtn");if(!s||!b)return;
+  function pushStatus(txt,btnTxt,btnOff,ativado){
+    var s=$("pushCelularStatus"),b=$("pushCelularBtn"),card=$("pushCelularCard"),pill=$("pushAtivadoPill");
+    if(card)card.hidden=!!ativado;
+    if(pill)pill.hidden=!ativado;
+    if(!s||!b)return;
     s.textContent=txt;if(btnTxt)b.innerHTML='<svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg> '+btnTxt;
     b.disabled=!!btnOff;
   }
@@ -4964,7 +4972,7 @@ button{max-width:100%;min-width:0}
     }
     try{
       var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
-      if(sub&&Notification.permission==="granted")pushStatus("Ativado neste celular. Você recebe os avisos mesmo com o app fechado.","Desativar neste celular",false);
+      if(sub&&Notification.permission==="granted")pushStatus("Ativado neste celular. Você recebe os avisos mesmo com o app fechado.","Desativar neste celular",false,true);
       else pushStatus("Ative para receber os avisos mesmo com o app fechado.","Ativar notificações no celular",false);
     }catch(e){pushStatus("Ative para receber os avisos mesmo com o app fechado.","Ativar notificações no celular",false)}
   }
@@ -4988,12 +4996,13 @@ button{max-width:100%;min-width:0}
       var j=sub.toJSON();
       var up=await sb.from("push_assinaturas").upsert({user_id:me.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_agent:navigator.userAgent.slice(0,200),atualizado_em:new Date().toISOString()},{onConflict:"endpoint"});
       if(up.error)throw up.error;
-      pushStatus("Ativado neste celular. Você recebe os avisos mesmo com o app fechado.","Desativar neste celular",false);
+      pushStatus("Ativado neste celular. Você recebe os avisos mesmo com o app fechado.","Desativar neste celular",false,true);
     }catch(e){
       pushStatus("Não consegui ativar agora. Confira se o SQL e a função de notificação foram publicados no Supabase e tente de novo.","Ativar notificações no celular",false);
     }
   }
   if($("pushCelularBtn"))$("pushCelularBtn").addEventListener("click",alternarPushCelular);
+  if($("pushDesativarBtn"))$("pushDesativarBtn").addEventListener("click",alternarPushCelular);
   /* toque na notificacao do celular abre a tela certa */
   (function(){
     var destino=location.hash==="#direct"?"direct":location.hash==="#notificacoes"?"notif":null;
