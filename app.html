@@ -899,7 +899,7 @@ button{max-width:100%;min-width:0}
           <label class="pub-nativo" for="pubVideoInput" aria-label="Gravar vídeo" title="Gravar vídeo"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-video"></use></svg></label>
           <label class="pub-nativo" for="pubArquivo" aria-label="Escolher da galeria" title="Galeria"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-image"></use></svg></label>
         </div>
-        <span class="pub-versao" aria-label="Versão v177">v177</span>
+        <span class="pub-versao" aria-label="Versão v178">v178</span>
         <input id="pubFotoInput" class="pub-input-oculto" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
         <input id="pubVideoInput" class="pub-input-oculto" type="file" accept="video/mp4,video/webm" capture="environment" tabindex="-1" aria-hidden="true">
         <input id="pubArquivo" class="pub-input-oculto" type="file" accept="image/*,video/mp4,video/webm" tabindex="-1" aria-hidden="true">
@@ -4982,7 +4982,7 @@ button{max-width:100%;min-width:0}
       var perm=await Notification.requestPermission();
       if(perm!=="granted"){atualizarPushStatus();return}
       pushStatus("Ativando neste celular…","Aguarde",true);
-      var r=await sb.functions.invoke("push-celular",{body:{acao:"chave"}});
+      var r=await sb.functions.invoke("smooth-api",{body:{acao:"chave"}});
       if(r.error||!r.data||!r.data.chavePublica)throw new Error("chave");
       var sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:chavePushBytes(r.data.chavePublica)});
       var j=sub.toJSON();
@@ -4990,7 +4990,7 @@ button{max-width:100%;min-width:0}
       if(up.error)throw up.error;
       pushStatus("Ativado neste celular. Você recebe os avisos mesmo com o app fechado.","Desativar neste celular",false);
     }catch(e){
-      pushStatus("Não consegui ativar agora. Confira se o SQL e a função push-celular foram publicados no Supabase e tente de novo.","Ativar notificações no celular",false);
+      pushStatus("Não consegui ativar agora. Confira se o SQL e a função de notificação foram publicados no Supabase e tente de novo.","Ativar notificações no celular",false);
     }
   }
   if($("pushCelularBtn"))$("pushCelularBtn").addEventListener("click",alternarPushCelular);
