@@ -903,7 +903,7 @@ button{max-width:100%;min-width:0}
           <label class="pub-nativo" for="pubVideoInput" aria-label="Gravar vídeo" title="Gravar vídeo"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-video"></use></svg></label>
           <label class="pub-nativo" for="pubArquivo" aria-label="Escolher da galeria" title="Galeria"><svg class="ico-svg" aria-hidden="true" focusable="false"><use href="#i-image"></use></svg></label>
         </div>
-        <span class="pub-versao" aria-label="Versão v182">v182</span>
+        <span class="pub-versao" aria-label="Versão v183">v183</span>
         <input id="pubFotoInput" class="pub-input-oculto" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
         <input id="pubVideoInput" class="pub-input-oculto" type="file" accept="video/mp4,video/webm" capture="environment" tabindex="-1" aria-hidden="true">
         <input id="pubArquivo" class="pub-input-oculto" type="file" accept="image/*,video/mp4,video/webm" tabindex="-1" aria-hidden="true">
@@ -1260,7 +1260,7 @@ button{max-width:100%;min-width:0}
     rest("/rest/v1/ranking?select=posicao,nome,media,apresentacoes&venue_id=eq."+encodeURIComponent(adminSel.id)+"&order=posicao.asc&limit=100")]);
    var rows=res[0].status==="fulfilled"&&Array.isArray(res[0].value)?res[0].value:[];
    var rk=res[1].status==="fulfilled"&&Array.isArray(res[1].value)?res[1].value:[];
-   rk=rk.map(function(x,i){return{x:x,i:i}}).sort(function(a,b){var ma=Number((Number(a.x.media)||0).toFixed(1)),mb=Number((Number(b.x.media)||0).toFixed(1));if(mb!==ma)return mb-ma;var aa=Number(a.x.apresentacoes)||0,ab=Number(b.x.apresentacoes)||0;if(ab!==aa)return ab-aa;return (Number(a.x.posicao)||a.i+1)-(Number(b.x.posicao)||b.i+1)||a.i-b.i}).map(function(o){return o.x}).slice(0,10); /* v182 desempate: média 1 casa, depois músicas */
+   rk=rk.map(function(x,i){return{x:x,i:i}}).sort(function(a,b){var ma=Number((Number(a.x.media)||0).toFixed(1)),mb=Number((Number(b.x.media)||0).toFixed(1));if(mb!==ma)return mb-ma;var aa=Number(a.x.apresentacoes)||0,ab=Number(b.x.apresentacoes)||0;if(ab!==aa)return ab-aa;return (Number(a.x.posicao)||a.i+1)-(Number(b.x.posicao)||b.i+1)||a.i-b.i}).map(function(o){return o.x}).slice(0,10); /* v183 desempate: média 1 casa, depois músicas */
    function item(r,tag){return '<div style="margin-top:10px"><strong>'+esc(r.musica||"Música")+'</strong>'+(tag?' <span class="acesso-pill aprovado">'+tag+'</span>':"")
     +(r.nome?'<div class="muted">'+esc(r.nome)+'</div>':"")
     +'<div class="acesso-acoes">'+(r.status==="cantando"
@@ -1822,7 +1822,7 @@ button{max-width:100%;min-width:0}
   });
   function filaDoLocal(){return sb.from("fila").select("*").order("ordem").eq("venue_id",localAtual.id)}
   async function filaQuery(){return await filaDoLocal()}
-  /* v182: desempate do ranking = quantidade de músicas cantadas.
+  /* v183: desempate do ranking = quantidade de músicas cantadas.
      Maior média ARREDONDADA em 1 casa (a que aparece na tela) primeiro;
      empatou na média exibida, mais músicas na frente; empatou também,
      mantém a ordem anterior (posição que veio do banco). Antes a
